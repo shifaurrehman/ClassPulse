@@ -51,6 +51,12 @@ import {
 import { getSupabaseBrowserClient } from "@/lib/supabase/client";
 import { useSchoolStore } from "@/lib/school-store";
 
+const attendanceStatusClasses: Record<AttendanceStatus, string> = {
+  present: "bg-status-present-bg text-status-present-text",
+  absent: "bg-status-absent-bg text-status-absent-text",
+  late: "bg-status-pending-bg text-status-pending-text",
+};
+
 function SessionDetail({
   schoolId,
   sessionId,
@@ -148,7 +154,7 @@ function SessionDetail({
                 <TableRow key={r.id}>
                   <TableCell className="font-medium">{r.student?.full_name ?? "—"}</TableCell>
                   <TableCell>
-                    <span className={ATTENDANCE_STATUS_META[r.status].color}>
+                    <span className={`rounded-md px-2 py-1 text-xs font-medium ${attendanceStatusClasses[r.status]}`}>
                       {pending ? (
                         <s className="opacity-60">{ATTENDANCE_STATUS_META[r.status].label}</s>
                       ) : (
@@ -340,12 +346,20 @@ function AttendanceContent() {
                       >
                         <TableCell className="font-medium">{row.class_name}</TableCell>
                         <TableCell>
-                          {row.is_submitted ? <Badge>Submitted</Badge> : <Badge variant="outline" className="text-amber-600">Not submitted</Badge>}
+                          {row.is_submitted ? (
+                            <Badge className="border-transparent bg-status-present-bg text-status-present-text hover:bg-status-present-bg">
+                              Submitted
+                            </Badge>
+                          ) : (
+                            <Badge className="border-transparent bg-status-pending-bg text-status-pending-text hover:bg-status-pending-bg">
+                              Not submitted
+                            </Badge>
+                          )}
                         </TableCell>
-                        <TableCell className="text-right">{row.total_students ?? "—"}</TableCell>
-                        <TableCell className="text-right text-emerald-600">{row.present_count ?? "—"}</TableCell>
-                        <TableCell className="text-right text-red-600">{row.absent_count ?? "—"}</TableCell>
-                        <TableCell className="text-right text-amber-600">{row.late_count ?? "—"}</TableCell>
+                        <TableCell className="text-right tabular-nums">{row.total_students ?? "—"}</TableCell>
+                        <TableCell className="text-right tabular-nums text-status-present-text">{row.present_count ?? "—"}</TableCell>
+                        <TableCell className="text-right tabular-nums text-status-absent-text">{row.absent_count ?? "—"}</TableCell>
+                        <TableCell className="text-right tabular-nums text-status-pending-text">{row.late_count ?? "—"}</TableCell>
                       </TableRow>
                     ))}
                   </TableBody>

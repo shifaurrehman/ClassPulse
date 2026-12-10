@@ -5,13 +5,14 @@ import {
   ScrollView,
   Text,
   TextInput,
+  useColorScheme,
   View,
 } from "react-native";
 import { SafeAreaView } from "react-native-safe-area-context";
 
 export function Screen({ children }: PropsWithChildren) {
   return (
-    <SafeAreaView className="flex-1 bg-slate-50">
+    <SafeAreaView className="flex-1 bg-slate-50 dark:bg-[#090D16]">
       <ScrollView
         className="flex-1"
         contentContainerClassName="mx-auto w-full max-w-xl gap-5 px-5 py-5"
@@ -32,9 +33,9 @@ export function Heading({
 }) {
   return (
     <View className="gap-1">
-      <Text className="text-2xl font-bold text-slate-950">{title}</Text>
+      <Text className="text-2xl font-bold tracking-tight text-slate-950 dark:text-slate-50">{title}</Text>
       {description ? (
-        <Text className="text-sm leading-5 text-slate-600">{description}</Text>
+        <Text className="text-sm leading-5 text-slate-600 dark:text-slate-400">{description}</Text>
       ) : null}
     </View>
   );
@@ -45,7 +46,7 @@ export function Card({
   className = "",
 }: PropsWithChildren<{ className?: string }>) {
   return (
-    <View className={`gap-3 rounded-2xl border border-slate-200 bg-white p-4 ${className}`}>
+    <View className={`gap-3 rounded-2xl border border-slate-200 bg-white p-4 dark:border-slate-800 dark:bg-gray-900 ${className}`}>
       {children}
     </View>
   );
@@ -65,11 +66,14 @@ export function PrimaryButton({
   variant?: "primary" | "outline" | "danger";
 }) {
   const colors = {
-    primary: "bg-pulse-600",
-    outline: "border border-slate-300 bg-white",
-    danger: "bg-red-600",
+    primary: "bg-brand-600 dark:bg-brand-500",
+    outline: "border border-slate-300 bg-white dark:border-slate-700 dark:bg-slate-800",
+    danger: "bg-red-600 dark:bg-red-500",
   }[variant];
-  const textColor = variant === "outline" ? "text-slate-900" : "text-white";
+  const textColor = variant === "outline"
+    ? "text-slate-900 dark:text-slate-100"
+    : "text-white";
+  const outlineSpinnerColor = useColorScheme() === "dark" ? "#f8fafc" : "#0f172a";
   return (
     <Pressable
       accessibilityRole="button"
@@ -81,7 +85,7 @@ export function PrimaryButton({
       onPress={onPress}
     >
       {loading ? (
-        <ActivityIndicator color={variant === "outline" ? "#0f172a" : "#ffffff"} />
+        <ActivityIndicator color={variant === "outline" ? outlineSpinnerColor : "#ffffff"} />
       ) : (
         <Text className={`font-semibold ${textColor}`}>{label}</Text>
       )}
@@ -110,23 +114,24 @@ export function TextField({
   keyboardType?: "default" | "email-address";
   autoCapitalize?: "none" | "words" | "sentences";
 }) {
+  const colorScheme = useColorScheme();
   return (
     <View className="gap-1.5">
-      <Text className="text-sm font-medium text-slate-800">{label}</Text>
+      <Text className="text-sm font-medium text-slate-800 dark:text-slate-200">{label}</Text>
       <TextInput
         accessibilityLabel={label}
         autoCapitalize={autoCapitalize}
         autoCorrect={false}
-        className="min-h-12 rounded-xl border border-slate-300 bg-white px-3 text-base text-slate-950"
+        className="min-h-12 rounded-xl border border-slate-300 bg-white px-3 text-base text-slate-950 dark:border-slate-700 dark:bg-slate-800 dark:text-slate-50"
         keyboardType={keyboardType}
         onBlur={onBlur}
         onChangeText={onChangeText}
         placeholder={placeholder}
-        placeholderTextColor="#94a3b8"
+        placeholderTextColor={colorScheme === "dark" ? "#64748b" : "#94a3b8"}
         secureTextEntry={secureTextEntry}
         value={value}
       />
-      {error ? <Text className="text-sm text-red-700">{error}</Text> : null}
+      {error ? <Text className="text-sm text-status-absent-text dark:text-status-absent-dark-text">{error}</Text> : null}
     </View>
   );
 }
@@ -136,13 +141,22 @@ export function Notice({
   variant = "error",
 }: PropsWithChildren<{ variant?: "error" | "info" | "success" }>) {
   const styles = {
-    error: "border-red-200 bg-red-50 text-red-800",
-    info: "border-blue-200 bg-blue-50 text-blue-900",
-    success: "border-emerald-200 bg-emerald-50 text-emerald-900",
+    error: {
+      container: "border-status-absent-bg bg-status-absent-bg dark:border-status-absent-dark-bg dark:bg-status-absent-dark-bg",
+      text: "text-status-absent-text dark:text-status-absent-dark-text",
+    },
+    info: {
+      container: "border-brand-100 bg-brand-50 dark:border-slate-700 dark:bg-slate-800",
+      text: "text-slate-900 dark:text-slate-100",
+    },
+    success: {
+      container: "border-status-present-bg bg-status-present-bg dark:border-status-present-dark-bg dark:bg-status-present-dark-bg",
+      text: "text-status-present-text dark:text-status-present-dark-text",
+    },
   }[variant];
   return (
-    <View className={`rounded-xl border px-3 py-2.5 ${styles.split(" ").slice(0, 2).join(" ")}`}>
-      <Text className={`text-sm leading-5 ${styles.split(" ").slice(2).join(" ")}`}>
+    <View className={`rounded-xl border px-3 py-2.5 ${styles.container}`}>
+      <Text className={`text-sm leading-5 ${styles.text}`}>
         {children}
       </Text>
     </View>
@@ -152,8 +166,8 @@ export function Notice({
 export function LoadingState({ label = "Loading…" }: { label?: string }) {
   return (
     <View className="flex-row items-center gap-3 py-4">
-      <ActivityIndicator color="#2563eb" />
-      <Text className="text-sm text-slate-600">{label}</Text>
+      <ActivityIndicator color={useColorScheme() === "dark" ? "#6366f1" : "#4f46e5"} />
+      <Text className="text-sm text-slate-600 dark:text-slate-400">{label}</Text>
     </View>
   );
 }
@@ -174,7 +188,7 @@ export function InlineAction({
       disabled={disabled}
       onPress={onPress}
     >
-      <Text className={`font-semibold ${disabled ? "text-slate-400" : "text-pulse-700"}`}>
+      <Text className={`font-semibold ${disabled ? "text-slate-400" : "text-brand-700 dark:text-brand-400"}`}>
         {label}
       </Text>
     </Pressable>
@@ -182,5 +196,5 @@ export function InlineAction({
 }
 
 export function SectionTitle({ children }: { children: ReactNode }) {
-  return <Text className="text-base font-semibold text-slate-900">{children}</Text>;
+  return <Text className="text-base font-semibold text-slate-900 dark:text-slate-100">{children}</Text>;
 }

@@ -166,7 +166,7 @@ export default function LoginScreen() {
     <Screen>
       <View className="gap-5 pt-10">
         <View className="gap-2">
-          <Text className="text-xs font-bold uppercase tracking-[3px] text-pulse-700">
+          <Text className="text-xs font-bold uppercase tracking-[3px] text-brand-700 dark:text-brand-400">
             ClassPulse
           </Text>
           <Heading
@@ -228,7 +228,7 @@ export default function LoginScreen() {
             <PrimaryButton label="Sign in" onPress={submitSignIn} loading={busy} />
             <View className="flex-row flex-wrap justify-between">
               <Pressable onPress={() => setMode("signup")}>
-                <Text className="text-sm font-medium text-pulse-700">Create an account</Text>
+                <Text className="text-sm font-medium text-brand-700 dark:text-brand-400">Create an account</Text>
               </Pressable>
               <Pressable
                 onPress={() => {
@@ -236,7 +236,7 @@ export default function LoginScreen() {
                   setMode("reset");
                 }}
               >
-                <Text className="text-sm font-medium text-pulse-700">Forgot password?</Text>
+                <Text className="text-sm font-medium text-brand-700 dark:text-brand-400">Forgot password?</Text>
               </Pressable>
             </View>
           </View>
@@ -288,7 +288,7 @@ export default function LoginScreen() {
             />
             <PrimaryButton label="Create account" onPress={submitSignUp} loading={busy} />
             <Pressable onPress={backToSignIn}>
-              <Text className="text-center text-sm font-medium text-pulse-700">
+              <Text className="text-center text-sm font-medium text-brand-700 dark:text-brand-400">
                 Back to sign in
               </Text>
             </Pressable>
@@ -313,7 +313,7 @@ export default function LoginScreen() {
             />
             <PrimaryButton label="Send reset link" onPress={submitReset} loading={busy} />
             <Pressable onPress={backToSignIn}>
-              <Text className="text-center text-sm font-medium text-pulse-700">
+              <Text className="text-center text-sm font-medium text-brand-700 dark:text-brand-400">
                 Back to sign in
               </Text>
             </Pressable>
@@ -343,7 +343,7 @@ export default function LoginScreen() {
             />
             <Link href={mobileRoutes.schools()} asChild>
               <Pressable>
-                <Text className="text-center text-sm font-medium text-pulse-700">
+                <Text className="text-center text-sm font-medium text-brand-700 dark:text-brand-400">
                   Cancel
                 </Text>
               </Pressable>

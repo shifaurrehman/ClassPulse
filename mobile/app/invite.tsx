@@ -110,7 +110,7 @@ export default function InviteScreen() {
           />
           <Link href={mobileRoutes.schools()} asChild>
             <Pressable>
-              <Text className="py-2 text-center font-semibold text-pulse-700">
+              <Text className="py-2 text-center font-semibold text-brand-700 dark:text-brand-400">
                 All my Schools
               </Text>
             </Pressable>

@@ -43,6 +43,21 @@ const nextStatus: Record<AttendanceStatus, AttendanceStatus> = {
   late: "present",
 };
 
+const statusClasses: Record<AttendanceStatus, { background: string; text: string }> = {
+  present: {
+    background: "bg-status-present-bg dark:bg-status-present-dark-bg",
+    text: "text-status-present-text dark:text-status-present-dark-text",
+  },
+  absent: {
+    background: "bg-status-absent-bg dark:bg-status-absent-dark-bg",
+    text: "text-status-absent-text dark:text-status-absent-dark-text",
+  },
+  late: {
+    background: "bg-status-pending-bg dark:bg-status-pending-dark-bg",
+    text: "text-status-pending-text dark:text-status-pending-dark-text",
+  },
+};
+
 function SessionRecords({
   schoolId,
   sessionId,
@@ -60,7 +75,7 @@ function SessionRecords({
     return <Notice>{parseClassPulseError(records.error).message}</Notice>;
   }
   if (!records.data?.length) {
-    return <Text className="text-sm text-slate-600">No records were returned.</Text>;
+    return <Text className="text-sm text-slate-600 dark:text-slate-400">No records were returned.</Text>;
   }
 
   return (
@@ -68,7 +83,7 @@ function SessionRecords({
       {records.data.map((record) => (
         <View
           key={record.id}
-          className="flex-row items-start justify-between border-t border-slate-100 py-2"
+          className="flex-row items-start justify-between border-t border-slate-100 py-2 dark:border-slate-800"
         >
           <Pressable
             accessibilityRole="button"
@@ -79,23 +94,17 @@ function SessionRecords({
               )
             }
           >
-            <Text className="font-medium text-pulse-700">
+            <Text className="font-medium text-brand-700 dark:text-brand-400">
               {record.student?.full_name ?? "Student"} · history
             </Text>
             {record.correction_note ? (
-              <Text className="text-xs text-slate-500">
+              <Text className="text-xs text-slate-500 dark:text-slate-400">
                 Correction: {record.correction_note}
               </Text>
             ) : null}
           </Pressable>
           <Text
-            className={`text-sm font-semibold ${
-              record.status === "present"
-                ? "text-emerald-700"
-                : record.status === "absent"
-                  ? "text-red-700"
-                  : "text-amber-700"
-            }`}
+            className={`rounded-md px-2 py-1 text-xs font-semibold ${statusClasses[record.status].background} ${statusClasses[record.status].text}`}
           >
             {ATTENDANCE_STATUS_META[record.status].label}
           </Text>
@@ -124,23 +133,25 @@ function StudentHistory({
     return <Notice>{parseClassPulseError(history.error).message}</Notice>;
   }
   if (!history.data?.length) {
-    return <Text className="text-xs text-slate-500">No recent records for this student.</Text>;
+    return <Text className="text-xs text-slate-500 dark:text-slate-400">No recent records for this student.</Text>;
   }
 
   return (
-    <View className="rounded-xl bg-slate-50 p-3">
-      <Text className="mb-2 text-sm font-semibold text-slate-900">
+    <View className="rounded-xl bg-slate-50 p-3 dark:bg-slate-800">
+      <Text className="mb-2 text-sm font-semibold text-slate-900 dark:text-slate-100">
         Student history · last 30 days
       </Text>
       {history.data.map((record) => (
         <View
           key={record.id}
-          className="flex-row justify-between border-t border-slate-200 py-2"
+          className="flex-row justify-between border-t border-slate-200 py-2 dark:border-slate-700"
         >
-          <Text className="flex-1 pr-2 text-xs text-slate-600">
+          <Text className="flex-1 pr-2 text-xs text-slate-600 dark:text-slate-400">
             {record.session?.class?.name ?? "Class"} · {record.session?.session_date ?? ""}
           </Text>
-          <Text className="text-xs font-semibold text-slate-800">
+          <Text
+            className={`rounded-md px-2 py-1 text-xs font-semibold ${statusClasses[record.status].background} ${statusClasses[record.status].text}`}
+          >
             {ATTENDANCE_STATUS_META[record.status].label}
           </Text>
         </View>
@@ -276,14 +287,20 @@ export default function AttendanceScreen() {
             <Card key={row.class_id}>
               <View className="flex-row items-start justify-between gap-3">
                 <View className="flex-1">
-                  <Text className="font-semibold text-slate-950">{row.class_name}</Text>
-                  <Text className="text-sm text-slate-600">
+                  <Text className="font-semibold text-slate-950 dark:text-slate-50">{row.class_name}</Text>
+                  <Text className="text-sm text-slate-600 dark:text-slate-400">
                     {row.is_submitted
                       ? `${row.present_count ?? 0} present · ${row.absent_count ?? 0} absent · ${row.late_count ?? 0} late`
                       : `${row.total_students ?? 0} students · not submitted`}
                   </Text>
                 </View>
-                <Text className="text-xs font-semibold text-slate-600">
+                <Text
+                  className={`rounded-md px-2 py-1 text-xs font-semibold ${
+                    row.is_submitted
+                      ? "bg-status-present-bg text-status-present-text dark:bg-status-present-dark-bg dark:text-status-present-dark-text"
+                      : "bg-status-pending-bg text-status-pending-text dark:bg-status-pending-dark-bg dark:text-status-pending-dark-text"
+                  }`}
+                >
                   {row.is_submitted ? "Submitted" : "Pending"}
                 </Text>
               </View>
@@ -308,11 +325,11 @@ export default function AttendanceScreen() {
                   accessibilityRole="button"
                   onPress={() => setSelectedClassId(assignment.class_id)}
                 >
-                  <Card className={isSelected ? "border-pulse-500 bg-blue-50" : ""}>
-                    <Text className="font-semibold text-slate-950">
+                  <Card className={isSelected ? "border-brand-500 bg-brand-50 dark:bg-brand-900/40" : ""}>
+                    <Text className="font-semibold text-slate-950 dark:text-slate-50">
                       {assignment.class?.name ?? "Class"}
                     </Text>
-                    <Text className="text-xs text-slate-500">
+                    <Text className="text-xs text-slate-500 dark:text-slate-400">
                       {isSelected ? "Selected class" : "Tap to select"}
                     </Text>
                   </Card>
@@ -359,15 +376,15 @@ export default function AttendanceScreen() {
                 return (
                   <View
                     key={enrollment.id}
-                    className="flex-row items-center justify-between border-t border-slate-100 py-2"
+                    className="flex-row items-center justify-between border-t border-slate-100 py-2 dark:border-slate-800"
                   >
-                    <Text className="flex-1 pr-3 font-medium text-slate-900">
+                    <Text className="flex-1 pr-3 font-medium text-slate-900 dark:text-slate-100">
                       {enrollment.student?.full_name ?? "Student"}
                     </Text>
                     <Pressable
                       accessibilityRole="button"
                       accessibilityLabel={`${enrollment.student?.full_name ?? "Student"}: ${ATTENDANCE_STATUS_META[status].label}. Tap to change status.`}
-                      className="min-w-28 rounded-lg border border-slate-200 px-3 py-2"
+                      className={`min-w-28 rounded-lg border border-slate-200 px-3 py-2 dark:border-slate-700 ${statusClasses[status].background}`}
                       onPress={() =>
                         setStatuses((current) => ({
                           ...current,
@@ -375,15 +392,7 @@ export default function AttendanceScreen() {
                         }))
                       }
                     >
-                      <Text
-                        className={`text-center text-sm font-semibold ${
-                          status === "present"
-                            ? "text-emerald-700"
-                            : status === "absent"
-                              ? "text-red-700"
-                              : "text-amber-700"
-                        }`}
-                      >
+                      <Text className={`text-center text-sm font-semibold ${statusClasses[status].text}`}>
                         {ATTENDANCE_STATUS_META[status].label}
                       </Text>
                     </Pressable>
@@ -423,7 +432,7 @@ export default function AttendanceScreen() {
           <Notice>{parseClassPulseError(history.error).message}</Notice>
         ) : null}
         {!history.isLoading && !history.error && !history.data?.length ? (
-          <Text className="text-sm text-slate-600">No submitted sessions in this period.</Text>
+          <Text className="text-sm text-slate-600 dark:text-slate-400">No submitted sessions in this period.</Text>
         ) : null}
         {(history.data ?? []).map((session) => (
           <Pressable
@@ -435,14 +444,14 @@ export default function AttendanceScreen() {
               )
             }
           >
-            <View className="flex-row items-center justify-between border-t border-slate-100 py-3">
+            <View className="flex-row items-center justify-between border-t border-slate-100 py-3 dark:border-slate-800">
               <View className="flex-1 pr-3">
-                <Text className="font-medium text-slate-900">
+                <Text className="font-medium text-slate-900 dark:text-slate-100">
                   {session.class?.name ?? "Class"}
                 </Text>
-                <Text className="text-xs text-slate-500">{session.session_date}</Text>
+                <Text className="text-xs text-slate-500 dark:text-slate-400">{session.session_date}</Text>
               </View>
-              <Text className="text-xs font-semibold text-pulse-700">
+              <Text className="text-xs font-semibold text-brand-700 dark:text-brand-400">
                 {selectedSessionId === session.id ? "Close" : "View"}
               </Text>
             </View>

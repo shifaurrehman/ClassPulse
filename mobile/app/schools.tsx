@@ -4,7 +4,7 @@ import { zodResolver } from "@hookform/resolvers/zod";
 import { Picker } from "@react-native-picker/picker";
 import { Redirect, router } from "expo-router";
 import { useMutation, useQueryClient } from "@tanstack/react-query";
-import { Pressable, Text, View } from "react-native";
+import { Pressable, Text, useColorScheme, View } from "react-native";
 
 import {
   createSchoolSchema,
@@ -37,6 +37,7 @@ function deviceTimezone() {
 
 export default function SchoolsScreen() {
   const { session, loading: authLoading, signOut } = useAuth();
+  const colorScheme = useColorScheme();
   const schools = useMySchools();
   const queryClient = useQueryClient();
   const setActive = useSchoolStore((state) => state.setActive);
@@ -115,7 +116,7 @@ export default function SchoolsScreen() {
       <View className="flex-row items-start justify-between gap-4">
         <Heading title="My Schools" description="Choose a workspace or create a School." />
         <Pressable onPress={() => void handleSignOut()} className="py-2">
-          <Text className="font-semibold text-pulse-700">Sign out</Text>
+          <Text className="font-semibold text-brand-700 dark:text-brand-400">Sign out</Text>
         </Pressable>
       </View>
 
@@ -131,14 +132,14 @@ export default function SchoolsScreen() {
           accessibilityRole="button"
           onPress={() => openSchool(membership)}
         >
-          <Card className="active:border-pulse-500">
-            <Text className="text-lg font-semibold text-slate-950">
+          <Card className="active:border-brand-500">
+            <Text className="text-lg font-semibold text-slate-950 dark:text-slate-50">
               {membership.school.name}
             </Text>
-            <Text className="text-sm capitalize text-slate-600">
+            <Text className="text-sm capitalize text-slate-600 dark:text-slate-400">
               {membership.role} · {membership.school.timezone}
             </Text>
-            <Text className="text-sm font-semibold text-pulse-700">Open workspace →</Text>
+            <Text className="text-sm font-semibold text-brand-700 dark:text-brand-400">Open workspace →</Text>
           </Card>
         </Pressable>
       ))}
@@ -161,8 +162,8 @@ export default function SchoolsScreen() {
           )}
         />
         <View className="gap-1">
-          <Text className="text-sm font-medium text-slate-800">School timezone</Text>
-          <View className="overflow-hidden rounded-xl border border-slate-300 bg-white">
+          <Text className="text-sm font-medium text-slate-800 dark:text-slate-200">School timezone</Text>
+          <View className="overflow-hidden rounded-xl border border-slate-300 bg-white dark:border-slate-700 dark:bg-slate-800">
             <Controller
               control={form.control}
               name="timezone"
@@ -171,6 +172,7 @@ export default function SchoolsScreen() {
                   selectedValue={field.value}
                   onValueChange={(value) => field.onChange(String(value))}
                   accessibilityLabel="School timezone"
+                  style={{ color: colorScheme === "dark" ? "#f8fafc" : "#0f172a" }}
                 >
                   {TIMEZONES.map((timezone) => (
                     <Picker.Item key={timezone} label={timezone} value={timezone} />
@@ -180,11 +182,11 @@ export default function SchoolsScreen() {
             />
           </View>
           {form.formState.errors.timezone ? (
-            <Text className="text-sm text-red-700">
+            <Text className="text-sm text-status-absent-text dark:text-status-absent-dark-text">
               {form.formState.errors.timezone.message}
             </Text>
           ) : null}
-          <Text className="text-xs leading-5 text-slate-500">
+          <Text className="text-xs leading-5 text-slate-500 dark:text-slate-400">
             Attendance uses this School&apos;s local date.
           </Text>
         </View>

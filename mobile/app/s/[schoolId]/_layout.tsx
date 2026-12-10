@@ -1,5 +1,6 @@
 import { useEffect } from "react";
 import { ActivityIndicator, Text, View } from "react-native";
+import { useColorScheme } from "react-native";
 import { Tabs, useLocalSearchParams, useRouter } from "expo-router";
 
 import { mobileRoutes, parseClassPulseError } from "@classpulse/shared";
@@ -9,6 +10,7 @@ import { useAuth } from "@/lib/auth-context";
 import { useSchoolStore } from "@/lib/school-store";
 
 export default function SchoolLayout() {
+  const colorScheme = useColorScheme();
   const { schoolId } = useLocalSearchParams<{ schoolId: string }>();
   const { session, loading: authLoading } = useAuth();
   const schools = useMySchools();
@@ -48,16 +50,16 @@ export default function SchoolLayout() {
   if (authLoading || schools.isLoading || !active || active.schoolId !== schoolId) {
     if (schools.error) {
       return (
-        <View className="flex-1 items-center justify-center bg-slate-50 px-6">
-          <Text className="text-center text-red-700">
+        <View className="flex-1 items-center justify-center bg-slate-50 px-6 dark:bg-[#090D16]">
+          <Text className="text-center text-status-absent-text dark:text-status-absent-dark-text">
             {parseClassPulseError(schools.error).message}
           </Text>
         </View>
       );
     }
     return (
-      <View className="flex-1 items-center justify-center bg-slate-50">
-        <ActivityIndicator color="#2563eb" />
+      <View className="flex-1 items-center justify-center bg-slate-50 dark:bg-[#090D16]">
+        <ActivityIndicator color={colorScheme === "dark" ? "#6366f1" : "#4f46e5"} />
       </View>
     );
   }
@@ -66,9 +68,12 @@ export default function SchoolLayout() {
     <Tabs
       screenOptions={{
         headerShown: false,
-        tabBarActiveTintColor: "#1d4ed8",
-        tabBarInactiveTintColor: "#64748b",
-        tabBarStyle: { backgroundColor: "#ffffff", borderTopColor: "#e2e8f0" },
+        tabBarActiveTintColor: colorScheme === "dark" ? "#818cf8" : "#4338ca",
+        tabBarInactiveTintColor: colorScheme === "dark" ? "#94a3b8" : "#64748b",
+        tabBarStyle: {
+          backgroundColor: colorScheme === "dark" ? "#111827" : "#ffffff",
+          borderTopColor: colorScheme === "dark" ? "#1e293b" : "#e2e8f0",
+        },
       }}
     >
       <Tabs.Screen name="dashboard" options={{ title: "Dashboard" }} />

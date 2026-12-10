@@ -43,10 +43,10 @@ export default function ClassesScreen() {
       {principal
         ? (classes.data ?? []).map((classItem) => (
             <Card key={classItem.id}>
-              <Text className="text-lg font-semibold text-slate-950">
+              <Text className="text-lg font-semibold text-slate-950 dark:text-slate-50">
                 {classItem.name}
               </Text>
-              <Text className="text-sm text-slate-500">Current academic year</Text>
+              <Text className="text-sm text-slate-500 dark:text-slate-400">Current academic year</Text>
             </Card>
           ))
         : (assignments.data ?? []).map((assignment) => (
@@ -56,16 +56,16 @@ export default function ClassesScreen() {
               asChild
             >
               <Pressable>
-                <Card className="active:border-pulse-500">
+                <Card className="active:border-brand-500">
                   <View className="flex-row items-center justify-between">
-                    <Text className="text-lg font-semibold text-slate-950">
+                    <Text className="text-lg font-semibold text-slate-950 dark:text-slate-50">
                       {assignment.class?.name ?? "Class"}
                     </Text>
-                    <Text className="text-sm font-semibold text-pulse-700">
+                    <Text className="text-sm font-semibold text-brand-700 dark:text-brand-400">
                       Attendance →
                     </Text>
                   </View>
-                  <Text className="text-sm text-slate-500">
+                  <Text className="text-sm text-slate-500 dark:text-slate-400">
                     View roster and take today&apos;s attendance.
                   </Text>
                 </Card>
@@ -75,14 +75,14 @@ export default function ClassesScreen() {
 
       {!loading && !error && principal && classes.data?.length === 0 ? (
         <Card>
-          <Text className="text-sm text-slate-600">
+          <Text className="text-sm text-slate-600 dark:text-slate-400">
             No active classes. Principals manage classes on the web app.
           </Text>
         </Card>
       ) : null}
       {!loading && !error && !principal && assignments.data?.length === 0 ? (
         <Card>
-          <Text className="text-sm text-slate-600">
+          <Text className="text-sm text-slate-600 dark:text-slate-400">
             No classes are assigned to you yet.
           </Text>
         </Card>

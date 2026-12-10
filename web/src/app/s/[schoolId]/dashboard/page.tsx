@@ -83,19 +83,19 @@ export default function DashboardPage() {
             <Card>
               <CardHeader className="pb-2">
                 <CardDescription>Classes</CardDescription>
-                <CardTitle className="text-2xl">{(summary.data ?? []).length}</CardTitle>
+                <CardTitle className="text-2xl tabular-nums">{(summary.data ?? []).length}</CardTitle>
               </CardHeader>
             </Card>
             <Card>
               <CardHeader className="pb-2">
                 <CardDescription>Submitted today</CardDescription>
-                <CardTitle className="text-2xl">{submitted.length}</CardTitle>
+                <CardTitle className="text-2xl tabular-nums">{submitted.length}</CardTitle>
               </CardHeader>
             </Card>
             <Card>
               <CardHeader className="pb-2">
                 <CardDescription>Not submitted</CardDescription>
-                <CardTitle className="text-2xl text-amber-600">{notSubmitted.length}</CardTitle>
+                <CardTitle className="text-2xl tabular-nums text-status-pending-text">{notSubmitted.length}</CardTitle>
               </CardHeader>
             </Card>
           </div>
@@ -135,17 +135,19 @@ export default function DashboardPage() {
                         <TableCell className="font-medium">{row.class_name}</TableCell>
                         <TableCell>
                           {row.is_submitted ? (
-                            <Badge>Submitted</Badge>
+                            <Badge className="border-transparent bg-status-present-bg text-status-present-text hover:bg-status-present-bg">
+                              Submitted
+                            </Badge>
                           ) : (
-                            <Badge variant="outline" className="text-amber-600">
+                            <Badge className="border-transparent bg-status-pending-bg text-status-pending-text hover:bg-status-pending-bg">
                               Not submitted
                             </Badge>
                           )}
                         </TableCell>
-                        <TableCell className="text-right">{row.total_students ?? "—"}</TableCell>
-                        <TableCell className="text-right text-emerald-600">{row.present_count ?? "—"}</TableCell>
-                        <TableCell className="text-right text-red-600">{row.absent_count ?? "—"}</TableCell>
-                        <TableCell className="text-right text-amber-600">{row.late_count ?? "—"}</TableCell>
+                        <TableCell className="text-right tabular-nums">{row.total_students ?? "—"}</TableCell>
+                        <TableCell className="text-right tabular-nums text-status-present-text">{row.present_count ?? "—"}</TableCell>
+                        <TableCell className="text-right tabular-nums text-status-absent-text">{row.absent_count ?? "—"}</TableCell>
+                        <TableCell className="text-right tabular-nums text-status-pending-text">{row.late_count ?? "—"}</TableCell>
                       </TableRow>
                     ))}
                   </TableBody>

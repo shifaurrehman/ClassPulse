@@ -7,6 +7,7 @@ import { usePathname, useRouter } from "next/navigation";
 import { webRoutes, type Role } from "@classpulse/shared";
 
 import { Button } from "@/components/ui/button";
+import { ThemeToggle } from "@/components/theme-toggle";
 import {
   Select,
   SelectContent,
@@ -109,6 +110,7 @@ export function SchoolShell({
           </nav>
 
           <div className="ml-auto flex items-center gap-3">
+            <ThemeToggle />
             <div className="relative">
               <Button variant="ghost" size="sm" onClick={() => setMenuOpen((v) => !v)}>
                 {email}

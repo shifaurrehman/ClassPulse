@@ -3,11 +3,13 @@ import { QueryClient, QueryClientProvider } from "@tanstack/react-query";
 import { Stack } from "expo-router";
 import { StatusBar } from "expo-status-bar";
 import { SafeAreaProvider } from "react-native-safe-area-context";
+import { useColorScheme } from "react-native";
 
 import { AuthProvider } from "@/lib/auth-context";
 import "../global.css";
 
 export default function RootLayout() {
+  const colorScheme = useColorScheme();
   const [queryClient] = useState(
     () =>
       new QueryClient({
@@ -21,11 +23,13 @@ export default function RootLayout() {
     <QueryClientProvider client={queryClient}>
       <SafeAreaProvider>
         <AuthProvider>
-          <StatusBar style="dark" />
+          <StatusBar style="auto" />
           <Stack
             screenOptions={{
               headerShown: false,
-              contentStyle: { backgroundColor: "#f8fafc" },
+              contentStyle: {
+                backgroundColor: colorScheme === "dark" ? "#090d16" : "#f8fafc",
+              },
             }}
           >
             <Stack.Screen name="index" />

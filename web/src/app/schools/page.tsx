@@ -18,6 +18,7 @@ import {
 } from "@classpulse/shared";
 
 import { Button } from "@/components/ui/button";
+import { ThemeToggle } from "@/components/theme-toggle";
 import {
   Card,
   CardContent,
@@ -174,6 +175,7 @@ export default function SchoolsPage() {
         <div className="mx-auto flex max-w-4xl items-center justify-between px-4 py-3">
           <span className="font-semibold">ClassPulse</span>
           <div className="flex items-center gap-3 text-sm text-muted-foreground">
+            <ThemeToggle />
             <span>{session?.user?.email}</span>
             <Button variant="ghost" size="sm" onClick={() => void signOut()}>
               Sign out
