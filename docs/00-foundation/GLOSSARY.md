@@ -90,7 +90,7 @@ Signatures and error contracts are specified in `02-database/RPC_FUNCTIONS.md` (
 
 | Function | Purpose |
 |---|---|
-| `send-school-invitation` | Sends the invitation email for an invitation created by `create_school_invitation`; uses Auth Admin operations server-side. Contract in `03-backend/EDGE_FUNCTIONS.md` (planned). |
+| `send-school-invitation` | Sends the invitation email for an invitation created by `create_school_invitation`; verifies the caller is the inviting Principal and the token hash; holds the service-role key server-side. Contract in `03-backend/EDGE_FUNCTIONS.md`. |
 
 ### Routes
 

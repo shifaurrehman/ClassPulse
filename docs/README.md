@@ -30,13 +30,13 @@ One account can belong to many Schools, with a different role in each. Principal
 
 | Document | Status |
 |---|---|
-| DATABASE_DESIGN.md · ERD.md · TABLES_AND_RELATIONSHIPS.md · DATABASE_CONSTRAINTS.md · RLS_POLICIES.md · RPC_FUNCTIONS.md · MIGRATION_STRATEGY.md | 🕘 (Phase 3) |
+| [DATABASE_DESIGN.md](02-database/DATABASE_DESIGN.md) · [ERD.md](02-database/ERD.md) · [TABLES_AND_RELATIONSHIPS.md](02-database/TABLES_AND_RELATIONSHIPS.md) · [DATABASE_CONSTRAINTS.md](02-database/DATABASE_CONSTRAINTS.md) · [RLS_POLICIES.md](02-database/RLS_POLICIES.md) · [RPC_FUNCTIONS.md](02-database/RPC_FUNCTIONS.md) · [MIGRATION_STRATEGY.md](02-database/MIGRATION_STRATEGY.md) | ✅ |
 
 ### 03 — Backend
 
 | Document | Status |
 |---|---|
-| BACKEND_DESIGN.md · API_CONTRACTS.md · EDGE_FUNCTIONS.md · ATTENDANCE_WORKFLOW.md · INVITATION_WORKFLOW.md | 🕘 (Phase 3) |
+| [BACKEND_DESIGN.md](03-backend/BACKEND_DESIGN.md) · [API_CONTRACTS.md](03-backend/API_CONTRACTS.md) · [EDGE_FUNCTIONS.md](03-backend/EDGE_FUNCTIONS.md) · [ATTENDANCE_WORKFLOW.md](03-backend/ATTENDANCE_WORKFLOW.md) · [INVITATION_WORKFLOW.md](03-backend/INVITATION_WORKFLOW.md) | ✅ |
 
 ### 04 — Frontend
 
@@ -66,7 +66,8 @@ One account can belong to many Schools, with a different role in each. Principal
 
 | Document | Status |
 |---|---|
-| IMPLEMENTATION_PHASES.md · TWO_DAY_EXECUTION_PLAN.md · DEPLOYMENT_GUIDE.md · ENVIRONMENT_VARIABLES.md · RELEASE_CHECKLIST.md | 🕘 (Phase 7) |
+| [IMPLEMENTATION_PHASES.md](08-delivery/IMPLEMENTATION_PHASES.md) · [TWO_DAY_EXECUTION_PLAN.md](08-delivery/TWO_DAY_EXECUTION_PLAN.md) | ✅ (pulled forward) |
+| DEPLOYMENT_GUIDE.md · ENVIRONMENT_VARIABLES.md · RELEASE_CHECKLIST.md | 🕘 (Phase 7) |
 
 ### 09 — Future
 
