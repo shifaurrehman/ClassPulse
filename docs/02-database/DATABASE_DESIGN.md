@@ -98,6 +98,7 @@ The single most important table in this document. "Principal/Teacher" means *of 
 Two deliberate consequences (both documented as MVP trade-offs):
 
 - **Class transfer** (FR-STUDENT-05) is two client writes (set old Enrollment inactive, insert new). A partial failure leaves the Student unenrolled in the new Class — recoverable by retry; flagged in `09-future/TECHNICAL_DEBT.md`.
+- **Student deactivation** ends all active Enrollments before setting `inactive_at`, also as two client writes. If the second write fails, the Student remains active but unenrolled until retry; the app refreshes affected queries on either outcome.
 - **Invitation revocation** (FR-TEACHER-05) is a column-privilege-scoped UPDATE (`status`), with a trigger permitting only `pending → revoked`.
 
 ## 4. Timestamps and timezone handling

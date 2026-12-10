@@ -18,10 +18,14 @@ Delivers the invitation email for an invitation created by [`create_school_invit
 | Property | Value |
 |---|---|
 | Path | `https://<project>.supabase.co/functions/v1/send-school-invitation` |
-| Method | `POST` |
+| Method | `POST` (`OPTIONS` for browser CORS preflight) |
 | Caller auth | Supabase JWT of the inviting Principal (client uses `supabase.functions.invoke` — attaches automatically) |
 | Runtime config | `verify_jwt = true` |
-| Secrets (server only) | `SUPABASE_SERVICE_ROLE_KEY`, `SUPABASE_URL` (injected), `RESEND_API_KEY`, `APP_URL` |
+| Secrets / configuration (server only) | `SUPABASE_SERVICE_ROLE_KEY`, `SUPABASE_URL` (injected), `RESEND_API_KEY`, `APP_URL`, `INVITATION_FROM_EMAIL` |
+
+Set `INVITATION_FROM_EMAIL` to an address/domain verified in Resend for normal delivery. If unset, the function uses `ClassPulse <onboarding@resend.dev>`, which Resend may restrict to its account owner's test recipient.
+
+Browser preflight requests are answered without requiring a JWT. CORS allows any origin so web clients can call the function from local, preview and production deployments; this is not an authorization mechanism. The actual `POST` still requires the caller's verified Supabase JWT, and the function does not use browser cookies. Native clients do not rely on CORS.
 
 ### Request
 
@@ -43,7 +47,7 @@ Delivers the invitation email for an invitation created by [`create_school_invit
 ### Action
 
 1. Compose email: subject `"You're invited to join <School name> on ClassPulse"`, body with one CTA button linking `<<APP_URL>/invite?token=<token>>` (deep link on mobile — see `04-frontend/ROUTING_AND_NAVIGATION.md`, planned).
-2. Send via Resend (`https://api.resend.com/emails`, `from: ClassPulse <noreply@…>`, documented per AD-09).
+2. Send via Resend (`https://api.resend.com/emails`, using `INVITATION_FROM_EMAIL`; see AD-09).
 3. On success: service-role update `school_invitations.email_sent_at = now()`.
 4. Respond `200 { "sent": true }`.
 
@@ -61,7 +65,7 @@ Delivers the invitation email for an invitation created by [`create_school_invit
 
 ```bash
 supabase functions deploy send-school-invitation --no-verify-jwt false
-supabase secrets set RESEND_API_KEY=… APP_URL=https://…
+supabase secrets set RESEND_API_KEY=… APP_URL=https://… INVITATION_FROM_EMAIL="ClassPulse <noreply@verified-domain>"
 ```
 
 Full variable reference: `08-delivery/ENVIRONMENT_VARIABLES.md` (planned). Development: Resend's onboarding key is acceptable for local testing; production sends need a verified domain (watch item [OQ-01](../00-foundation/ASSUMPTIONS_AND_CONSTRAINTS.md#5-open-questions-and-watch-items)).

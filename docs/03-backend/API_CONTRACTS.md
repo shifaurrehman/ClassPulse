@@ -44,7 +44,7 @@ The complete client↔backend call surface: every auth operation, table read/wri
 | Create class | `.from('classes').insert({ school_id, academic_year_id, name })` | unique year+name error → friendly message |
 | Rename / archive class | `.from('classes').update({ name } | { archived_at: new Date().toISOString() }).eq('id', id)` | |
 | Create / edit student | `.from('students').insert({ school_id, full_name })` / `.update({ full_name })` | |
-| Deactivate student | `.from('students').update({ inactive_at: now }).eq('id', id)` | |
+| Deactivate student | End active `class_students` enrollments (`status: 'inactive', ended_at: now`), then set `students.inactive_at` | Two writes; known non-atomic MVP trade-off. Attendance history is preserved. |
 | Enroll student | `.from('class_students').insert({ school_id, class_id, student_id, academic_year_id })` | partial-unique violation ⇒ already actively enrolled |
 | End enrollment / transfer | `.update({ status:'inactive', ended_at: now }).eq('id', id)` then new insert | two calls — known non-atomic trade-off ([DATABASE_DESIGN.md](../02-database/DATABASE_DESIGN.md#3-write-access-matrix)) |
 | Unassign teacher | `.from('teacher_assignments').update({ ended_at: now }).eq('id', id)` | column-grant scoped |

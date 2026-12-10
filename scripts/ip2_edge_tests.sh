@@ -1,7 +1,6 @@
 #!/usr/bin/env bash
 # IP-2 Edge Function verification: fail-closed guard chain per EDGE_FUNCTIONS.md.
-# The happy-path email send requires a real RESEND_API_KEY (cloud or local);
-# with a dummy key the documented 502 email_failed path is exercised instead.
+# This script never sends invitation tokens to the external mail provider.
 set -uo pipefail
 
 DB="postgresql://postgres:postgres@127.0.0.1:54322/postgres"
@@ -51,8 +50,32 @@ call() { # jwt, body -> "HTTP<code> <body>"
     -d "$2" -w " HTTP%{http_code}"
 }
 
+APP_URL=${APP_URL:-$(sed -n 's/^APP_URL=//p' supabase/.env.local 2>/dev/null | head -1)}
+APP_URL=${APP_URL#\"}
+APP_URL=${APP_URL%\"}
+APP_URL=${APP_URL:-http://localhost:3000}
+APP_ORIGIN=$(python3 -c 'import sys; from urllib.parse import urlsplit; u=urlsplit(sys.argv[1]); print(f"{u.scheme}://{u.netloc}")' "$APP_URL")
+
 echo
 echo "== guard chain (fail-closed, in order) =="
+R=$(curl -s -i -X OPTIONS "$FN" \
+  -H "Origin: $APP_ORIGIN" \
+  -H "Access-Control-Request-Method: POST" \
+  -H "Access-Control-Request-Headers: authorization, apikey, content-type")
+echo "$R" | grep -q "HTTP/1.1 200" \
+  && echo "$R" | grep -qi "Access-Control-Allow-Origin:" \
+  && echo "$R" | grep -qi "Access-Control-Allow-Headers:.*authorization" \
+  && echo "$R" | grep -qi "Access-Control-Allow-Methods:.*POST" \
+  && ok "browser CORS preflight → 200 with required headers" || bad "CORS preflight" "$R"
+
+R=$(curl -s -i -X POST "$FN" \
+  -H "Origin: $APP_ORIGIN" \
+  -H "Authorization: Bearer $P_TOKEN" \
+  -H "Content-Type: application/json" -d '{}')
+echo "$R" | grep -q "HTTP/1.1 400" \
+  && echo "$R" | grep -qi "Access-Control-Allow-Origin: \*" \
+  && ok "function response includes wildcard CORS origin" || bad "function CORS response" "$R"
+
 R=$(curl -s -X POST "$FN" -H "Content-Type: application/json" -d '{}' -w " HTTP%{http_code}")
 echo "$R" | grep -q "HTTP401" && ok "no JWT → 401" || bad "no JWT" "$R"
 
@@ -72,11 +95,8 @@ R=$(call "$T_TOKEN" "{\"invitationId\":\"$INV_ID\",\"token\":\"$TOKEN\"}")
 echo "$R" | grep -q "HTTP403" && echo "$R" | grep -q "forbidden" && ok "non-principal caller → 403 forbidden" || bad "non-principal" "$R"
 
 echo
-echo "== email path (dummy Resend key → documented 502) =="
-R=$(call "$P_TOKEN" "{\"invitationId\":\"$INV_ID\",\"token\":\"$TOKEN\"}")
-echo "$R" | grep -q "HTTP502" && echo "$R" | grep -q "email_failed" && ok "Resend failure → 502 email_failed" || bad "email_failed" "$R"
-SENT=$(psql "$DB" -Atc "select coalesce(email_sent_at::text,'NOT-STAMPED') from public.school_invitations where id='$INV_ID';")
-echo "$SENT" | grep -q "NOT-STAMPED" && ok "email_sent_at NOT stamped on failure (retry remains available)" || bad "stamped on failure" "$SENT"
+echo "== email delivery safety =="
+echo "  SKIP: delivery is tested only with an explicitly authorized real inbox."
 
 # teacher accepts, then invitation is no longer sendable
 run_as "$T_ID" "select public.accept_school_invitation('$TOKEN');" >/dev/null 2>&1
