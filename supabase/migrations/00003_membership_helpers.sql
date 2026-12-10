@@ -1,0 +1,10 @@
+-- 00003_membership_helpers.sql
+-- Reserved file number: the membership helper functions is_school_member /
+-- has_school_role now live in 00004_schools_years_memberships.sql.
+--
+-- MIGRATION_STRATEGY's note expected SQL-language function bodies to resolve
+-- table references lazily; in practice CREATE FUNCTION validates the body at
+-- creation time (check_function_bodies), so referencing school_memberships
+-- here fails. The same note's fallback rule applies: "put helpers in 00004
+-- if in doubt" — adopted, see AD-14 in
+-- docs/00-foundation/ASSUMPTIONS_AND_CONSTRAINTS.md.
