@@ -1,0 +1,155 @@
+// send-school-invitation — the MVP's single Edge Function.
+// Contract: docs/03-backend/EDGE_FUNCTIONS.md
+// Exists to hold the service-role key server-side and send the invitation
+// email. Verification is fail-closed, in the documented order.
+
+import { createClient } from "https://esm.sh/@supabase/supabase-js@2";
+
+const UUID_RE =
+  /^[0-9a-f]{8}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{12}$/i;
+
+function jsonResponse(status: number, body: Record<string, unknown>): Response {
+  return new Response(JSON.stringify(body), {
+    status,
+    headers: { "Content-Type": "application/json" },
+  });
+}
+
+async function sha256Hex(input: string): Promise<string> {
+  const data = new TextEncoder().encode(input);
+  const digest = await crypto.subtle.digest("SHA-256", data);
+  return Array.from(new Uint8Array(digest))
+    .map((b) => b.toString(16).padStart(2, "0"))
+    .join("");
+}
+
+function callerSub(req: Request): string | null {
+  // verify_jwt = true at the platform level rejects unauthenticated calls;
+  // here we only extract the caller's sub to identify the Principal.
+  const auth = req.headers.get("Authorization") ?? "";
+  const token = auth.replace(/^Bearer\s+/i, "");
+  const parts = token.split(".");
+  if (parts.length !== 3) return null;
+  try {
+    const payload = JSON.parse(atob(parts[1].replace(/-/g, "+").replace(/_/g, "/")));
+    return typeof payload.sub === "string" ? payload.sub : null;
+  } catch {
+    return null;
+  }
+}
+
+function escapeHtml(s: string): string {
+  return s.replace(/[&<>"']/g, (c) =>
+    ({ "&": "&amp;", "<": "&lt;", ">": "&gt;", '"': "&quot;", "'": "&#39;" })[c] as string
+  );
+}
+
+Deno.serve(async (req) => {
+  // 1. body shape
+  let body: { invitationId?: unknown; token?: unknown };
+  try {
+    body = await req.json();
+  } catch {
+    return jsonResponse(400, { error: "invalid_input" });
+  }
+  const invitationId = typeof body.invitationId === "string" ? body.invitationId : "";
+  const token = typeof body.token === "string" ? body.token : "";
+  if (!UUID_RE.test(invitationId) || token.length === 0 || token.length > 128) {
+    return jsonResponse(400, { error: "invalid_input" });
+  }
+
+  // 2. caller identity
+  const sub = callerSub(req);
+  if (!sub) {
+    return jsonResponse(401, { error: "unauthorized" });
+  }
+
+  const supabaseUrl = Deno.env.get("SUPABASE_URL");
+  const serviceRoleKey = Deno.env.get("SUPABASE_SERVICE_ROLE_KEY");
+  if (!supabaseUrl || !serviceRoleKey) {
+    return jsonResponse(500, { error: "misconfigured" });
+  }
+  const admin = createClient(supabaseUrl, serviceRoleKey, {
+    auth: { persistSession: false, autoRefreshToken: false },
+  });
+
+  // 3. service-role read of the invitation row
+  const { data: invitation, error: invError } = await admin
+    .from("school_invitations")
+    .select("id, school_id, email, token_hash, status, expires_at, school:schools(name)")
+    .eq("id", invitationId)
+    .maybeSingle();
+  if (invError || !invitation) {
+    return jsonResponse(404, { error: "invitation_not_found" });
+  }
+
+  // 4. recompute sha256(token); must equal stored hash — stops any
+  //    authenticated user from spam-triggering emails for others' invitations
+  const computedHash = await sha256Hex(token);
+  if (computedHash !== invitation.token_hash) {
+    return jsonResponse(403, { error: "token_mismatch" });
+  }
+
+  // 5. caller is Principal of the invitation's school
+  const { data: membership } = await admin
+    .from("school_memberships")
+    .select("id")
+    .eq("school_id", invitation.school_id)
+    .eq("profile_id", sub)
+    .eq("role", "principal")
+    .maybeSingle();
+  if (!membership) {
+    return jsonResponse(403, { error: "forbidden" });
+  }
+
+  // 6. pending and unexpired
+  const expiresAt = new Date(invitation.expires_at);
+  if (invitation.status !== "pending" || expiresAt.getTime() <= Date.now()) {
+    return jsonResponse(409, { error: "invitation_not_sendable" });
+  }
+
+  // send via Resend (AD-09)
+  const resendKey = Deno.env.get("RESEND_API_KEY");
+  const appUrl = (Deno.env.get("APP_URL") ?? "http://localhost:3000").replace(/\/$/, "");
+  const from = Deno.env.get("INVITATION_FROM_EMAIL") ?? "ClassPulse <onboarding@resend.dev>";
+  if (!resendKey) {
+    return jsonResponse(500, { error: "email_failed" });
+  }
+
+  const schoolName = (invitation.school as { name?: string } | null)?.name ?? "your school";
+  const acceptUrl = `${appUrl}/invite?token=${encodeURIComponent(token)}`;
+  const html = [
+    `<div style="font-family:system-ui,sans-serif;max-width:480px;margin:0 auto">`,
+    `<h2>You're invited to join ${escapeHtml(schoolName)} on ClassPulse</h2>`,
+    `<p>A Principal has invited you as a Teacher. Click the button below to accept.</p>`,
+    `<p><a href="${acceptUrl}" style="display:inline-block;background:#16a34a;color:#fff;padding:12px 24px;border-radius:8px;text-decoration:none;font-weight:600">Accept invitation</a></p>`,
+    `<p style="color:#6b7280;font-size:13px">This link is single-use and expires in 7 days.</p>`,
+    `</div>`,
+  ].join("");
+
+  const res = await fetch("https://api.resend.com/emails", {
+    method: "POST",
+    headers: {
+      Authorization: `Bearer ${resendKey}`,
+      "Content-Type": "application/json",
+    },
+    body: JSON.stringify({
+      from,
+      to: [invitation.email],
+      subject: `You're invited to join ${schoolName} on ClassPulse`,
+      html,
+    }),
+  });
+  if (!res.ok) {
+    // invitation unchanged, still pending — Principal can retry (BACKEND_DESIGN)
+    return jsonResponse(502, { error: "email_failed" });
+  }
+
+  // stamp email_sent_at (idempotent-safe: overwritten on resend, nothing else)
+  await admin
+    .from("school_invitations")
+    .update({ email_sent_at: new Date().toISOString() })
+    .eq("id", invitationId);
+
+  return jsonResponse(200, { sent: true });
+});
