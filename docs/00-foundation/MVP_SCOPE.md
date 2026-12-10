@@ -1,0 +1,93 @@
+# MVP Scope
+
+| | |
+|---|---|
+| **Status** | ✅ Written — Phase 1 |
+| **Audience** | Implementing developer, reviewers, stakeholders |
+| **Depends on** | [PROJECT_OVERVIEW.md](PROJECT_OVERVIEW.md), [PRODUCT_REQUIREMENTS.md](PRODUCT_REQUIREMENTS.md), [GLOSSARY.md](GLOSSARY.md) |
+| **Feeds** | All later documents — this is the scope contract |
+
+## Purpose
+
+Define exactly what the 48-hour MVP contains and, just as importantly, what it does not. Every feature below has a testable done-when. If a capability is not listed here as MVP ✅, it must not appear in implementation, and documents must not assume it. Deferred items are tracked with IDs (`Dnn`) so later documents can reference them without re-litigating.
+
+## In scope — the 16 MVP features
+
+Surfaces: **W** = web, **M** = mobile. Feature IDs `F01`–`F16` are referenced throughout the documentation.
+
+| ID | Feature | Actors | Surface | Done when |
+|---|---|---|---|---|
+| F01 | Authentication (sign up / log in / log out, password reset) | Anyone | W, M | New user can create an account and log in; FR-AUTH-01…05 hold. |
+| F02 | School creation (self-service) | Authenticated user | W, M | `create_school` makes the School + current academic year + creator's Principal Membership in one transaction. |
+| F03 | Multiple School memberships per account | Principal, Teacher | W, M | One account can hold Memberships in several Schools simultaneously, each with its own role. |
+| F04 | School switcher | All members | W, M | User sees exactly their member Schools; selecting one enters that workspace and clears the previous School's caches. |
+| F05 | School-specific role resolution | All members | W, M, DB | Role always derives from the selected School's Membership server-side; nav and permissions adapt. |
+| F06 | Class management | Principal | W | Principal can create, rename, archive classes in the current academic year. |
+| F07 | Student management | Principal | W | Principal can create/edit Students, enroll them (one active Enrollment per academic year), deactivate, and transfer preserving history. |
+| F08 | Teacher invitation | Principal (inviter), Teacher (invitee) | W, M, DB, EF | Invitation email sent; acceptance creates a Teacher Membership; pending invitations grant nothing. |
+| F09 | Teacher-class assignment | Principal | W | `assign_teacher_to_class` links a Teacher Membership to a Class; duplicates rejected; assignment can end. |
+| F10 | Teacher class list | Teacher | M (W read-only) | Teacher sees exactly their assigned classes in the selected School. |
+| F11 | Student roster | Teacher, Principal | M, W | Active roster per class is visible while taking attendance and in management views. |
+| F12 | Daily attendance submission | Teacher | M | Teacher submits one atomic session per class per date; defaults `present`, marks exceptions; rules in [Attendance rules](#attendance-rules). |
+| F13 | Principal attendance overview | Principal | W, M | Per-class day summary (`class_day_summary`) shows submitted/not-submitted and status counts. |
+| F14 | Basic attendance history | Teacher, Principal | W, M | Per-class date-range view and per-student view of past sessions. |
+| F15 | Principal attendance correction | Principal | W | `correct_attendance` updates records of a submitted session, audited (who/when/note). |
+| F16 | Role-aware navigation (web + mobile) | All members | W, M | Principals and Teachers each get correct nav for the selected School; Teachers are read-only on web. |
+
+Deliberate boundary decisions inside these features (all adopted defaults, see [ASSUMPTIONS_AND_CONSTRAINTS.md](ASSUMPTIONS_AND_CONSTRAINTS.md#4-adopted-defaults-register)): academic years are auto-created at School creation with no management UI (AD-03); invitations create Teacher Memberships only (AD-05); corrections have no time window (AD-08); Teachers get a read-only web view (AD-02); a `/invite` route exists on both apps (AD-12).
+
+## Attendance rules
+
+Locked domain rules for F12–F15. These are product law: later design documents (→ `03-backend/ATTENDANCE_WORKFLOW.md`, `02-database/DATABASE_CONSTRAINTS.md`, planned) must satisfy every line.
+
+**Statuses:** `present` · `absent` · `late` — no others.
+
+| # | Rule |
+|---|---|
+| AR-01 | One Attendance session per Class per date (uniqueness enforced by the database). |
+| AR-02 | A submission covers all students with an active Enrollment in the Class at submission time. |
+| AR-03 | Default status is `present`; the Teacher marks exceptions only. |
+| AR-04 | Submission is atomic through the `submit_attendance` RPC: session + all records, or nothing. |
+| AR-05 | Teachers cannot overwrite a submitted session; re-submission for the same Class/date is rejected. |
+| AR-06 | Principals may correct a submitted session through the authorized `correct_attendance` operation; every correction is audited. |
+| AR-07 | Teachers can submit only for classes with an active Teacher assignment of theirs. |
+| AR-08 | Teacher submission is limited to the School's current local date, computed server-side from the School timezone. |
+| AR-09 | Mobile submission requires network connectivity; there is no offline queue (D10). |
+| AR-10 | No direct client writes to attendance tables under any role (RPC is the only write path). |
+
+## Deferred capabilities
+
+Consciously out of the MVP. Each item lists what the MVP does instead, so the boundary is unambiguous. Post-MVP sequencing: `09-future/POST_MVP_ROADMAP.md` (planned).
+
+| ID | Capability | MVP behavior instead |
+|---|---|---|
+| D01 | Billing & subscriptions | Every School is free-tier; no plan concept anywhere in the schema. |
+| D02 | Fees & invoices | Nothing. No tables, no UI. |
+| D03 | Parent portal | Parents do not exist as accounts; Students have no login. |
+| D04 | Student portal | Same as D03. |
+| D05 | Exams & grading | Attendance is the only recorded academic activity. |
+| D06 | Timetables | A Teacher sees "today's classes" as simply their assigned classes; no time-of-day scheduling. |
+| D07 | Messaging | No in-app or email messaging outside the single invitation email. |
+| D08 | Push notifications | No push of any kind; refresh-based UI only. |
+| D09 | Multiple campuses | One campus per School; no campus entity. |
+| D10 | Offline attendance sync | Online-only submission with explicit connectivity errors (NFR-COMP-01). |
+| D11 | Advanced analytics | Counts and lists only (F13, F14); no trends, exports or dashboards beyond the day view. |
+| D12 | Bulk CSV import | Students and classes are entered manually, one at a time. |
+
+Adjacent configuration-level deferrals (not product features): custom SMTP is swapped in post-MVP if Supabase built-in email limits bite (AD-09); platform superadmin tooling does not exist (D13, operational scope).
+
+## Scope guardrails
+
+Hard boundaries protecting the 48-hour budget — violations are defects, not enhancements:
+
+1. **No new roles.** Exactly `principal` and `teacher`. No school Admin, no superadmin UI.
+2. **No second backend.** Supabase only: Auth, PostgreSQL with RLS, RPCs, one Edge Function. No custom API server.
+3. **No changes to the locked stack** (see [ASSUMPTIONS_AND_CONSTRAINTS.md](ASSUMPTIONS_AND_CONSTRAINTS.md#1-technology-constraints-locked)). Substitutions require an ADR in `01-architecture/ARCHITECTURE_DECISIONS.md` (planned).
+4. **No direct attendance writes** from clients — ever, for any role (AR-10).
+5. **No feature ships half-in**: a deferred item must not leave orphan tables, dead UI or stub endpoints behind.
+6. **English-only UI** in the MVP.
+
+## Non-goals vs deferred
+
+- *Deferred* (D01–D13): planned for post-MVP, tracked in the roadmap.
+- *Non-goals*: things this product may never do or that are out of its problem space (e.g. hosting other tenants' custom apps). The MVP documentation only tracks deferrals.

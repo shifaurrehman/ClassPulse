@@ -1,0 +1,83 @@
+# Assumptions and Constraints
+
+| | |
+|---|---|
+| **Status** | ✅ Written — Phase 1 |
+| **Audience** | Implementing developer, reviewers |
+| **Depends on** | [PROJECT_OVERVIEW.md](PROJECT_OVERVIEW.md), [MVP_SCOPE.md](MVP_SCOPE.md), [GLOSSARY.md](GLOSSARY.md) |
+| **Feeds** | Every later document — constraints bind all design decisions |
+
+## Purpose
+
+Record (1) the locked constraints the system must obey, (2) the assumptions the design leans on, and (3) the **adopted defaults** for points the locked decisions left underspecified. Nothing here may be silently changed later; changes require updating this register first.
+
+## 1. Technology constraints (locked)
+
+The stack is locked. Substitution requires an Architecture Decision Record in `01-architecture/ARCHITECTURE_DECISIONS.md` (planned).
+
+| Area | Constraint |
+|---|---|
+| Auth | Supabase Auth, email + password, one global account per person |
+| Tenancy | One shared PostgreSQL database; School = tenant; `school_id` on School-owned rows; role per Membership |
+| Roles | `principal`, `teacher` only |
+| Data access | Supabase JS + PostgreSQL RPC functions; Row Level Security on all exposed tenant tables |
+| Web | Next.js, React, TypeScript, Tailwind CSS, shadcn/ui |
+| Mobile | React Native, Expo, Expo Router, TypeScript, NativeWind |
+| Shared | TanStack Query, Zustand, React Hook Form, Zod, shared TypeScript package |
+| Server-side | Supabase Edge Functions only where Auth Admin / email delivery is required; **no custom backend server** |
+| Deployment | Single Supabase project (one region), Vercel for web, EAS for mobile (→ `08-delivery/DEPLOYMENT_GUIDE.md`, planned) |
+
+## 2. Delivery constraints
+
+- **One experienced developer, ~48 hours total.** Every design choice in these documents is biased toward: platform-provided features over custom code, one Edge Function over several, defaults over configuration.
+- **Documentation precedes implementation.** No migrations or code exist yet; documents must be self-sufficient to build from.
+- **Greenfield repository.** Nothing to preserve, nothing to migrate.
+
+## 3. Product assumptions
+
+Assumed, not enforced. If reality diverges, the design still holds but performance targets ([PRODUCT_REQUIREMENTS.md](PRODUCT_REQUIREMENTS.md#3-non-functional-requirements)) may need revisiting.
+
+| # | Assumption |
+|---|---|
+| PA-01 | A School has ≤ ~50 staff, ≤ ~40 classes, ≤ ~1,000 students. |
+| PA-02 | Single campus per School (D09). |
+| PA-03 | Teachers have a personal smartphone with connectivity when taking attendance. |
+| PA-04 | One attendance session per class per day (not per period). |
+| PA-05 | English-only UI (MVP). |
+| PA-06 | Invitee emails are trusted to reach the right person; invitation acceptance is the security boundary, not email secrecy. |
+| PA-07 | Small schools can tolerate Supabase built-in email sending limits (a few invitation emails per day). |
+
+## 4. Adopted defaults register
+
+Points the locked decisions left **underspecified**. Each was given an explicit default at documentation time rather than silently guessed; the user may override any entry — update this register and the documents listed under "impacts" together. Status **Adopted** means: design documents proceed on this default.
+
+| ID | Underspecified point | Adopted default | Rationale | Impacts |
+|---|---|---|---|---|
+| AD-01 | "School's current local date" needs a timezone source, but no column was specified | `schools.timezone` (IANA name, e.g. `Asia/Karachi`), set by the creator at School creation, editable by Principal | AR-08 cannot be enforced without a server-side timezone; IANA names are unambiguous | `02-database/TABLES_AND_RELATIONSHIPS.md`, `05-features/SCHOOL_CREATION_AND_SWITCHING.md` |
+| AD-02 | "Web is primarily for Principals" vs. "role-aware web navigation" — what do Teachers see on web? | Teachers can log in on web: School switcher + their class list + attendance history, **read-only**, no submission UI, no management screens | Avoids building/duplicating submission UI on web while honoring FR-NAV-01 | `04-frontend/WEB_APPLICATION.md`, `04-frontend/ROUTING_AND_NAVIGATION.md` |
+| AD-03 | Academic years are "data foundation" but not an MVP feature — how does the first one exist? | `create_school` auto-creates exactly one current academic year (label from current dates, e.g. "2026–2027"); no academic-year UI in MVP | Everything (classes, enrollments) hangs off an academic year; seeding it in the same transaction is cheapest | `02-database/RPC_FUNCTIONS.md`, `05-features/SCHOOL_CREATION_AND_SWITCHING.md` |
+| AD-04 | New-teacher invitations: pre-create the auth user, or send an invite link? | Edge Function uses Auth Admin `generateLink({ type: "invite" })`; the inviter never sets or sees a password; existing users get an authenticated deep-link accept flow instead | Avoids the inviter handling credentials; Supabase-native; safe for existing accounts | `03-backend/EDGE_FUNCTIONS.md`, `03-backend/INVITATION_WORKFLOW.md` |
+| AD-05 | Can a Principal invite another Principal in MVP? | No — invitations create Teacher Memberships only | Smallest permission surface; additional Principals are post-MVP | `02-database/RPC_FUNCTIONS.md`, `05-features/TEACHER_MANAGEMENT.md` |
+| AD-06 | Invitation token rules unspecified | Opaque random token (URL-safe, ≥ 128 bits), single-use, 7-day expiry, only a hash stored at rest, reject on reuse/expiry/revocation | Tokens are bearer credentials; hashing + single-use bounds blast radius | `02-database/TABLES_AND_RELATIONSHIPS.md`, `03-backend/INVITATION_WORKFLOW.md` |
+| AD-07 | Correction audit trail, but the canonical 11-table list should stay exhaustive | No new tables: corrections audited via `corrected_by` / `corrected_at` / `correction_note` columns on `attendance_records` (and session-level `last_corrected_at`) | Keeps the canonical schema exhaustive while still answering "who changed what" | `02-database/TABLES_AND_RELATIONSHIPS.md`, `05-features/ATTENDANCE.md` |
+| AD-08 | Time window limiting Principal corrections? | No window — any submitted session correctable, always audited | Simplest honest rule for small schools; window is post-MVP refinement | `05-features/ATTENDANCE.md` |
+| AD-09 | Email delivery channel for invitations | Supabase built-in SMTP for MVP; custom SMTP is an environment-variable swap post-MVP | Zero-configuration; PA-07 keeps volume inside limits | `03-backend/EDGE_FUNCTIONS.md`, `08-delivery/ENVIRONMENT_VARIABLES.md` |
+| AD-10 | Is password reset in MVP? | Yes — Supabase built-in reset flow, included as FR-AUTH-04 | Email/password auth without recovery is a support burden; cost is near zero | `05-features/AUTHENTICATION.md` |
+| AD-11 | Email confirmation on signup? | Disabled for MVP signup; anyone can create an account, but an account alone grants access to nothing until invited / creating a school | Removes a dead-end from the invitation-first flow; security impact is minimal because accounts are inert | `05-features/AUTHENTICATION.md`, `03-backend/INVITATION_WORKFLOW.md` |
+| AD-12 | Locked route lists contain no invitation-acceptance route, yet F08 requires acceptance | `/invite` exists on web and mobile (accept screen, token in query/deep link) | Derived necessity of locked feature F08, not new scope | `04-frontend/ROUTING_AND_NAVIGATION.md` |
+
+## 5. Open questions and watch items
+
+No question is currently blocking documentation. Watch items (revisit at implementation or post-MVP):
+
+| ID | Item |
+|---|---|
+| OQ-01 | Supabase built-in email rate limits — fine for PA-07 volumes; if a School onboards 20 teachers in one afternoon, invitations may throttle. Watch at implementation; fallback is the AD-09 SMTP swap. |
+| OQ-02 | Timezone data quality — Principals may pick the wrong timezone at creation; UI should default to the device timezone and show it prominently. |
+| OQ-03 | Expo Go vs development build for NativeWind — confirm at implementation kickoff (`08-delivery/IMPLEMENTATION_PHASES.md`); a dev-client fallback changes setup time by ~1 hour, not the design. |
+
+## 6. Documentation constraints
+
+- Documents describe the **to-be-built** system; none may claim something is implemented until code exists and is verified.
+- Canonical naming lives in [GLOSSARY.md](GLOSSARY.md); all documents use it verbatim.
+- Underspecified decisions get an `AD-nn` entry here **before** other documents rely on them; genuinely undecided items are marked inline as ⚠️ **OQ-nn**.
