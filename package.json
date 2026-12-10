@@ -1,0 +1,14 @@
+{
+  "name": "classpulse",
+  "private": true,
+  "workspaces": [
+    "packages/shared",
+    "web",
+    "mobile"
+  ],
+  "scripts": {
+    "web": "npm run dev --workspace web",
+    "mobile": "npm run start --workspace mobile",
+    "build:shared": "npm run build --workspace @classpulse/shared"
+  }
+}
