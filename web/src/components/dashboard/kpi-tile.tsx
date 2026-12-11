@@ -1,0 +1,98 @@
+"use client";
+
+import type { LucideIcon } from "lucide-react";
+import { TrendingDownIcon, TrendingUpIcon } from "lucide-react";
+import { Area, AreaChart, ResponsiveContainer } from "recharts";
+
+import { cn } from "cn";
+
+import { Card } from "@/components/ui/card";
+import { useCountUp } from "@/hooks/use-count-up";
+
+export interface KpiDelta {
+  /** Signed, pre-formatted delta text, e.g. "+2.1 pp" or "−3". */
+  text: string;
+  direction: "up" | "down";
+  /** Whether this direction is good (colors the pill by goodness, not direction). */
+  good: boolean;
+}
+
+export function KpiTile({
+  label,
+  icon: Icon,
+  value,
+  format,
+  delta,
+  spark,
+  loading = false,
+}: {
+  label: string;
+  icon: LucideIcon;
+  /** Numeric value (counted up); null renders "—" (never a fake 0 or NaN). */
+  value: number | null;
+  format?: (n: number) => string;
+  delta: KpiDelta | null;
+  /** Last-7-days values for the sparkline (oldest → newest; null = no data that day). */
+  spark?: Array<number | null>;
+  loading?: boolean;
+}) {
+  const animated = useCountUp(value ?? 0);
+  const display =
+    value === null ? "—" : (format ? format(animated) : String(animated));
+
+  return (
+    <Card size="sm" className="gap-1">
+      <div className="flex items-center justify-between px-(--card-spacing) pt-(--card-spacing)">
+        <div className="flex items-center gap-2.5">
+          <span className="flex size-8 shrink-0 items-center justify-center rounded-lg bg-brand-soft text-brand">
+            <Icon aria-hidden="true" className="size-4" />
+          </span>
+          <span className="text-sm text-ink-secondary">{label}</span>
+        </div>
+        {delta && (
+          <span
+            className={cn(
+              "inline-flex items-center gap-1 text-xs font-medium",
+              delta.good ? "text-status-present-text" : "text-status-absent-text",
+            )}
+          >
+            {delta.direction === "up" ? (
+              <TrendingUpIcon aria-hidden="true" className="size-3" />
+            ) : (
+              <TrendingDownIcon aria-hidden="true" className="size-3" />
+            )}
+            <span className="tabular">{delta.text}</span>
+          </span>
+        )}
+      </div>
+      <div className="flex items-end justify-between gap-3 px-(--card-spacing) pb-(--card-spacing)">
+        {loading ? (
+          <span className="text-3xl font-display font-semibold tracking-tight text-ink-muted">
+            ···
+          </span>
+        ) : (
+          <span className="text-3xl font-display font-semibold tracking-tight tabular">
+            {display}
+          </span>
+        )}
+        {spark && spark.length > 1 && (
+          <span className="h-9 w-24 shrink-0" aria-hidden="true">
+            <ResponsiveContainer width="100%" height="100%">
+              <AreaChart data={spark.map((v) => ({ v }))} margin={{ top: 2, right: 0, bottom: 0, left: 0 }}>
+                <Area
+                  dataKey="v"
+                  stroke="var(--brand-primary)"
+                  fill="var(--brand-soft)"
+                  strokeWidth={1.5}
+                  isAnimationActive={false}
+                  dot={false}
+                  connectNulls
+                />
+              </AreaChart>
+            </ResponsiveContainer>
+          </span>
+        )}
+      </div>
+    </Card>
+  );
+}

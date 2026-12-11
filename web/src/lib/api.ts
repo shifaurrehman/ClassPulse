@@ -5,7 +5,10 @@ import { useQuery, useQueryClient } from "@tanstack/react-query";
 import { qk, type ClassDaySummaryRow } from "@classpulse/shared";
 import type {
   AcademicYear,
+  AttendanceActivityItem,
   AttendanceRecord,
+  AttendanceTrend,
+  AttendanceTrendPoint,
   AttendanceSession,
   Enrollment,
   MembershipWithProfile,
@@ -257,6 +260,89 @@ export function useHistory(schoolId: string, fromIso: string, toIso: string) {
         .order("session_date", { ascending: false });
       if (error) throw error;
       return (data ?? []) as unknown as AttendanceSession[];
+    },
+  });
+}
+
+/**
+ * Client-side rollup of attendance over a date range (dashboard premium view).
+ * The RPC surface is locked to the 7 canonical functions, so this aggregates
+ * RLS-gated reads in JS — one query, volumes are tiny per School.
+ */
+export function useAttendanceTrend(schoolId: string, fromIso: string, toIso: string) {
+  const supabase = getSupabaseBrowserClient();
+  return useQuery({
+    queryKey: qk.school(schoolId).trend(fromIso, toIso),
+    queryFn: async (): Promise<AttendanceTrend> => {
+      const { data, error } = await supabase
+        .from("attendance_sessions")
+        .select(
+          "id, session_date, submitted_at, last_corrected_at, class:classes(id, name), attendance_records(status)",
+        )
+        .eq("school_id", schoolId)
+        .gte("session_date", fromIso)
+        .lte("session_date", toIso)
+        .order("session_date");
+      if (error) throw error;
+
+      // Bucket every calendar day in range so gaps stay visible on the x-axis.
+      const points: AttendanceTrendPoint[] = [];
+      const byDate = new Map<string, AttendanceTrendPoint>();
+      for (let d = fromIso; d <= toIso; ) {
+        const point: AttendanceTrendPoint = {
+          date: d,
+          present: 0,
+          late: 0,
+          absent: 0,
+          total: 0,
+          submittedSessions: 0,
+        };
+        points.push(point);
+        byDate.set(d, point);
+        const next = new Date(`${d}T00:00:00Z`);
+        next.setUTCDate(next.getUTCDate() + 1);
+        d = next.toISOString().slice(0, 10);
+      }
+
+      const activity: AttendanceActivityItem[] = [];
+      for (const session of (data ?? []) as unknown as Array<{
+        id: string;
+        session_date: string;
+        submitted_at: string;
+        last_corrected_at: string | null;
+        class: { id: string; name: string } | null;
+        attendance_records: Array<{ status: string }>;
+      }>) {
+        const bucket = byDate.get(session.session_date);
+        if (!bucket) continue; // query is date-range-filtered; defensive only
+        for (const record of session.attendance_records ?? []) {
+          if (record.status === "present") bucket.present += 1;
+          else if (record.status === "late") bucket.late += 1;
+          else if (record.status === "absent") bucket.absent += 1;
+        }
+        bucket.total = bucket.present + bucket.late + bucket.absent;
+        bucket.submittedSessions += 1;
+        const className = session.class?.name ?? "Class";
+        activity.push({
+          sessionId: session.id,
+          className,
+          sessionDate: session.session_date,
+          kind: "submitted",
+          at: session.submitted_at,
+        });
+        if (session.last_corrected_at) {
+          activity.push({
+            sessionId: session.id,
+            className,
+            sessionDate: session.session_date,
+            kind: "corrected",
+            at: session.last_corrected_at,
+          });
+        }
+      }
+
+      activity.sort((a, b) => (a.at < b.at ? 1 : -1));
+      return { points, activity };
     },
   });
 }

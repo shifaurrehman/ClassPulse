@@ -182,3 +182,27 @@ export interface SubmitAttendanceResult {
   absent: number;
   late: number;
 }
+
+/** One school-day of aggregated attendance counts (client-side rollup). */
+export interface AttendanceTrendPoint {
+  date: string; // ISO YYYY-MM-DD (school-local)
+  present: number;
+  late: number;
+  absent: number;
+  total: number; // present + late + absent
+  submittedSessions: number;
+}
+
+/** Feed item derived from sessions (submissions + corrections). */
+export interface AttendanceActivityItem {
+  sessionId: string;
+  className: string;
+  sessionDate: string;
+  kind: "submitted" | "corrected";
+  at: string; // submitted_at or last_corrected_at
+}
+
+export interface AttendanceTrend {
+  points: AttendanceTrendPoint[]; // ascending by date, one per calendar day in range
+  activity: AttendanceActivityItem[]; // descending by `at`
+}

@@ -90,10 +90,8 @@ function SessionDetail({
     },
     onSuccess: () => {
       queryClient.invalidateQueries({ queryKey: qk.school(schoolId).session(sessionId) });
-      const date = detail.data?.session.session_date;
-      if (date) {
-        queryClient.invalidateQueries({ queryKey: qk.school(schoolId).summary(date) });
-      }
+      // Prefix-match summary(date) + trend(...) in one call (session covered above).
+      queryClient.invalidateQueries({ queryKey: qk.school(schoolId).attendance });
       toast.success("Correction saved (audited).");
       setEditing(false);
       setDraft({});

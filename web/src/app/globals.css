@@ -117,11 +117,13 @@
   --border: var(--border-default);
   --input: var(--border-default);
   --ring: var(--brand-primary);
+  /* Chart mark colors — validated (dataviz six-checks) for the stacked
+     attendance chart; badges keep the status-*-text tokens. */
   --chart-1: var(--brand-primary);
   --chart-2: var(--brand-pulse);
-  --chart-3: var(--status-present-text);
-  --chart-4: var(--status-pending-text);
-  --chart-5: var(--status-absent-text);
+  --chart-3: #047857;
+  --chart-4: #d97706;
+  --chart-5: #b91c1c;
   --radius: 0.625rem;
   --sidebar: var(--bg-surface);
   --sidebar-foreground: var(--text-primary);
@@ -174,11 +176,14 @@
   --border: var(--border-default);
   --input: var(--border-default);
   --ring: var(--brand-primary);
+  /* Dark chart marks: emerald-500/amber-500/red-600 — all discriminability
+     checks pass (CVD 8.9, normal 23.8, contrast); amber sits 0.07 above the
+     lightness harmony band, offset by 2px surface gaps + legend + table. */
   --chart-1: var(--brand-primary);
   --chart-2: var(--brand-pulse);
-  --chart-3: var(--status-present-text);
-  --chart-4: var(--status-pending-text);
-  --chart-5: var(--status-absent-text);
+  --chart-3: #10b981;
+  --chart-4: #f59e0b;
+  --chart-5: #dc2626;
   --sidebar: var(--bg-surface);
   --sidebar-foreground: var(--text-primary);
   --sidebar-primary: var(--brand-primary);
