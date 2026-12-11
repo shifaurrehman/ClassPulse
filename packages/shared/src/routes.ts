@@ -24,6 +24,8 @@ export const webRoutes = {
       : `${schoolBase(schoolId)}/attendance`,
   attendanceSession: (schoolId: string, sessionId: string) =>
     `${schoolBase(schoolId)}/attendance?session=${sessionId}`,
+  reports: (schoolId: string) => `${schoolBase(schoolId)}/reports`,
+  settings: (schoolId: string) => `${schoolBase(schoolId)}/settings`,
 };
 
 export const mobileRoutes = {

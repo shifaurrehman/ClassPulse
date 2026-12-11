@@ -9,6 +9,15 @@ import { webRoutes } from "@classpulse/shared";
 import { Badge } from "@/components/ui/badge";
 import { Button } from "@/components/ui/button";
 import { Card, CardContent, CardDescription, CardHeader, CardTitle } from "@/components/ui/card";
+import {
+  Table,
+  TableBody,
+  TableCell,
+  TableHead,
+  TableHeader,
+  TableRow,
+} from "@/components/ui/table";
+import { useAssignments, useMembers } from "@/lib/api";
 
 function submittedTime(submittedAt: string, timeZone: string): string {
   return new Intl.DateTimeFormat("en-US", {
@@ -18,7 +27,7 @@ function submittedTime(submittedAt: string, timeZone: string): string {
   }).format(new Date(submittedAt));
 }
 
-/** Empty-state block shared by the submission and table cards. */
+/** Empty-state block for a school with no classes. */
 function EmptyClasses({ schoolId }: { schoolId: string }) {
   return (
     <div className="flex flex-col items-center gap-3 py-10 text-center">
@@ -49,7 +58,21 @@ export function SubmissionStatus({
   timeZone: string;
   isLoading: boolean;
 }) {
-  if (!isLoading && rows.length === 0) {
+  // Teacher names per class come from active assignments + members.
+  const assignments = useAssignments(schoolId);
+  const members = useMembers(schoolId);
+  const teacherByClass = new Map<string, string[]>();
+  const nameByMembership = new Map(
+    (members.data ?? []).map((m) => [m.id, m.profile?.display_name ?? m.profile?.email ?? ""]),
+  );
+  for (const a of assignments.data ?? []) {
+    if (a.ended_at || !a.class?.id) continue;
+    const name = nameByMembership.get(a.membership_id);
+    if (!name) continue;
+    teacherByClass.set(a.class.id, [...(teacherByClass.get(a.class.id) ?? []), name]);
+  }
+
+  if (!isLoading && !assignments.isLoading && rows.length === 0) {
     return (
       <Card>
         <CardHeader>
@@ -95,37 +118,56 @@ export function SubmissionStatus({
           />
         </div>
       </CardHeader>
-      <CardContent className="pb-(--card-spacing)">
-        {isLoading ? (
-          <p className="text-sm text-muted-foreground">Loading…</p>
+      <CardContent className="pb-0">
+        {isLoading || assignments.isLoading ? (
+          <p className="pb-(--card-spacing) text-sm text-muted-foreground">Loading…</p>
         ) : (
-          <ul className="divide-y divide-(--border)">
-            {ordered.map((row) => (
-              <li key={row.class_id}>
-                <Link
-                  href={webRoutes.attendance(schoolId, today)}
-                  className="group -mx-2 flex items-center justify-between gap-3 rounded-md px-2 py-2.5 transition-colors hover:bg-subtle/60"
-                >
-                  <span className="flex min-w-0 items-center gap-3">
-                    <span className="truncate text-sm font-medium text-ink-primary">{row.class_name}</span>
-                    {row.is_submitted && row.submitted_at ? (
-                      <span className="shrink-0 text-xs tabular text-ink-muted">
-                        {submittedTime(row.submitted_at, timeZone)}
-                      </span>
+          <Table>
+            <TableHeader>
+              <TableRow className="bg-subtle/60 hover:bg-subtle/60">
+                <TableHead className="text-[11px] font-medium uppercase tracking-wide">Class</TableHead>
+                <TableHead className="text-[11px] font-medium uppercase tracking-wide">Status</TableHead>
+                <TableHead className="text-[11px] font-medium uppercase tracking-wide">Teacher</TableHead>
+                <TableHead className="text-[11px] font-medium uppercase tracking-wide">Last updated</TableHead>
+                <TableHead className="w-10" />
+              </TableRow>
+            </TableHeader>
+            <TableBody>
+              {ordered.map((row) => (
+                <TableRow key={row.class_id}>
+                  <TableCell className="font-medium">{row.class_name}</TableCell>
+                  <TableCell>
+                    {row.is_submitted ? (
+                      <Badge className="border-transparent bg-status-present-bg text-status-present-text hover:bg-status-present-bg">
+                        Submitted
+                      </Badge>
                     ) : (
                       <Badge className="border-transparent bg-status-pending-bg text-status-pending-text hover:bg-status-pending-bg">
                         Not submitted
                       </Badge>
                     )}
-                  </span>
-                  <ArrowRightIcon
-                    aria-hidden="true"
-                    className="size-4 shrink-0 text-ink-muted opacity-0 transition-opacity group-hover:opacity-100"
-                  />
-                </Link>
-              </li>
-            ))}
-          </ul>
+                  </TableCell>
+                  <TableCell className="text-ink-secondary">
+                    {teacherByClass.get(row.class_id)?.join(", ") ?? "—"}
+                  </TableCell>
+                  <TableCell className="tabular text-ink-secondary">
+                    {row.is_submitted && row.submitted_at
+                      ? submittedTime(row.submitted_at, timeZone)
+                      : "—"}
+                  </TableCell>
+                  <TableCell>
+                    <Link
+                      href={webRoutes.attendance(schoolId, today)}
+                      aria-label={`Open ${row.class_name} in the day view`}
+                      className="flex size-8 items-center justify-center rounded-md text-ink-muted transition-colors hover:bg-subtle hover:text-ink-primary"
+                    >
+                      <ArrowRightIcon aria-hidden="true" className="size-4" />
+                    </Link>
+                  </TableCell>
+                </TableRow>
+              ))}
+            </TableBody>
+          </Table>
         )}
       </CardContent>
     </Card>

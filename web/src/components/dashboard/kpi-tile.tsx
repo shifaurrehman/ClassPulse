@@ -2,6 +2,7 @@
 
 import type { LucideIcon } from "lucide-react";
 import { TrendingDownIcon, TrendingUpIcon } from "lucide-react";
+import { useId } from "react";
 import { Area, AreaChart, ResponsiveContainer } from "recharts";
 
 import { cn } from "cn";
@@ -39,6 +40,7 @@ export function KpiTile({
   const animated = useCountUp(value ?? 0);
   const display =
     value === null ? "—" : (format ? format(animated) : String(animated));
+  const gradientId = useId();
 
   return (
     <Card size="sm" className="gap-1">
@@ -78,14 +80,33 @@ export function KpiTile({
         {spark && spark.length > 1 && (
           <span className="h-9 w-24 shrink-0" aria-hidden="true">
             <ResponsiveContainer width="100%" height="100%">
-              <AreaChart data={spark.map((v) => ({ v }))} margin={{ top: 2, right: 0, bottom: 0, left: 0 }}>
+              <AreaChart data={spark.map((v) => ({ v }))} margin={{ top: 2, right: 3, bottom: 0, left: 0 }}>
+            <defs>
+              <linearGradient id={gradientId} x1="0" y1="0" x2="0" y2="1">
+                <stop offset="0%" stopColor="var(--brand-primary)" stopOpacity={0.28} />
+                <stop offset="100%" stopColor="var(--brand-primary)" stopOpacity={0.02} />
+              </linearGradient>
+            </defs>
                 <Area
                   dataKey="v"
                   stroke="var(--brand-primary)"
-                  fill="var(--brand-soft)"
+                  fill={`url(#${gradientId})`}
                   strokeWidth={1.5}
                   isAnimationActive={false}
-                  dot={false}
+                  dot={(dotProps: { cx?: number; cy?: number; index?: number }) =>
+                    dotProps.index === spark.length - 1 ? (
+                      <circle
+                        cx={dotProps.cx}
+                        cy={dotProps.cy}
+                        r={2.8}
+                        fill="var(--brand-primary)"
+                        stroke="var(--card)"
+                        strokeWidth={1}
+                      />
+                    ) : (
+                      <g key={dotProps.index} />
+                    )
+                  }
                   connectNulls
                 />
               </AreaChart>

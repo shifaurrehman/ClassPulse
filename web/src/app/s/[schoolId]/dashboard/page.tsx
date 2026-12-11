@@ -1,7 +1,7 @@
 "use client";
 
 import type { AttendanceTrendPoint, ClassDaySummaryRow } from "@classpulse/shared";
-import { addDays, humanDate, schoolToday, webRoutes } from "@classpulse/shared";
+import { addDays, humanDate, schoolToday, shortDate, webRoutes } from "@classpulse/shared";
 import {
   CheckCheckIcon,
   Clock3Icon,
@@ -11,8 +11,7 @@ import {
   UserXIcon,
   UsersIcon,
 } from "lucide-react";
-import Link from "next/link";
-import { useParams, useRouter } from "next/navigation";
+import { useParams } from "next/navigation";
 import { useMemo } from "react";
 
 import { cn } from "cn";
@@ -23,18 +22,7 @@ import { KpiRowSkeleton } from "@/components/dashboard/dashboard-skeletons";
 import { KpiTile, type KpiDelta } from "@/components/dashboard/kpi-tile";
 import { MyClasses } from "@/components/dashboard/my-classes";
 import { SubmissionStatus } from "@/components/dashboard/submission-status";
-import { Badge } from "@/components/ui/badge";
-import { Button } from "@/components/ui/button";
 import { Card, CardContent, CardDescription, CardHeader, CardTitle } from "@/components/ui/card";
-import { Skeleton } from "@/components/ui/skeleton";
-import {
-  Table,
-  TableBody,
-  TableCell,
-  TableHead,
-  TableHeader,
-  TableRow,
-} from "@/components/ui/table";
 import { useAttendanceTrend, useDaySummary, useMyTeacherAssignments, useTeacherAttendance } from "@/lib/api";
 import { useSchoolStore } from "@/lib/school-store";
 
@@ -111,123 +99,6 @@ function DashboardHeader({ schoolName, today, timeZone }: { schoolName: string; 
   );
 }
 
-function InlineRowsSkeleton({ rows = 4 }: { rows?: number }) {
-  return (
-    <div className="space-y-2.5">
-      {Array.from({ length: rows }, (_, i) => (
-        <Skeleton key={i} className="h-9 w-full" />
-      ))}
-    </div>
-  );
-}
-
-function TodayTable({
-  schoolId,
-  rows,
-  today,
-  isLoading,
-}: {
-  schoolId: string;
-  rows: ClassDaySummaryRow[];
-  today: string;
-  isLoading: boolean;
-}) {
-  const router = useRouter();
-  const submitted = rows.filter((r) => r.is_submitted);
-  const notSubmitted = rows.filter((r) => !r.is_submitted);
-  const ordered = notSubmitted.concat(submitted);
-  const totals = totalsFor(rows);
-  const attended = totals.present + totals.late;
-  const pct = totals.total > 0 ? Math.round((attended / totals.total) * 100) : 0;
-
-  return (
-    <Card>
-      <CardHeader className="gap-2">
-        <div className="flex flex-row items-center justify-between space-y-0">
-          <div>
-            <CardTitle className="text-base">Today&apos;s attendance</CardTitle>
-            <CardDescription>Per-class status for {humanDate(today)}.</CardDescription>
-          </div>
-          <Button variant="outline" size="sm" asChild>
-            <Link href={webRoutes.attendance(schoolId, today)}>Open day view</Link>
-          </Button>
-        </div>
-        {totals.total > 0 ? (
-          <div className="flex items-center gap-3">
-            <div
-              className="h-2 flex-1 overflow-hidden rounded-full bg-brand-soft"
-              role="progressbar"
-              aria-valuemin={0}
-              aria-valuemax={totals.total}
-              aria-valuenow={attended}
-              aria-label={`${attended} of ${totals.total} students attended today`}
-            >
-              <div
-                className="h-full rounded-full bg-brand transition-[width] duration-500"
-                style={{ width: `${pct}%` }}
-              />
-            </div>
-            <span className="shrink-0 text-sm text-ink-secondary">
-              <span className="font-medium tabular text-ink-primary">{attended}</span> of{" "}
-              <span className="tabular">{totals.total}</span> attended
-            </span>
-          </div>
-        ) : (
-          <p className="text-xs text-muted-foreground">Attendance appears here as classes submit.</p>
-        )}
-      </CardHeader>
-      <CardContent>
-        {isLoading ? (
-          <InlineRowsSkeleton />
-        ) : rows.length === 0 ? (
-          <p className="text-sm text-ink-secondary">
-            No active classes yet — create one under Classes.
-          </p>
-        ) : (
-          <Table>
-            <TableHeader>
-              <TableRow className="bg-subtle/60 hover:bg-subtle/60">
-                <TableHead className="text-[11px] font-medium uppercase tracking-wide">Class</TableHead>
-                <TableHead className="text-[11px] font-medium uppercase tracking-wide">Status</TableHead>
-                <TableHead className="text-right text-[11px] font-medium uppercase tracking-wide">Roster</TableHead>
-                <TableHead className="text-right text-[11px] font-medium uppercase tracking-wide">Present</TableHead>
-                <TableHead className="text-right text-[11px] font-medium uppercase tracking-wide">Absent</TableHead>
-                <TableHead className="text-right text-[11px] font-medium uppercase tracking-wide">Late</TableHead>
-              </TableRow>
-            </TableHeader>
-            <TableBody>
-              {ordered.map((row) => (
-                <TableRow
-                  key={row.class_id}
-                  className="cursor-pointer transition-colors"
-                  onClick={() => router.push(webRoutes.attendance(schoolId, today))}
-                >
-                  <TableCell className="font-medium">{row.class_name}</TableCell>
-                  <TableCell>
-                    {row.is_submitted ? (
-                      <Badge className="border-transparent bg-status-present-bg text-status-present-text hover:bg-status-present-bg">
-                        Submitted
-                      </Badge>
-                    ) : (
-                      <Badge className="border-transparent bg-status-pending-bg text-status-pending-text hover:bg-status-pending-bg">
-                        Not submitted
-                      </Badge>
-                    )}
-                  </TableCell>
-                  <TableCell className="text-right tabular-nums">{row.total_students ?? "—"}</TableCell>
-                  <TableCell className="text-right tabular-nums text-status-present-text">{row.present_count ?? "—"}</TableCell>
-                  <TableCell className="text-right tabular-nums text-status-absent-text">{row.absent_count ?? "—"}</TableCell>
-                  <TableCell className="text-right tabular-nums text-status-pending-text">{row.late_count ?? "—"}</TableCell>
-                </TableRow>
-              ))}
-            </TableBody>
-          </Table>
-        )}
-      </CardContent>
-    </Card>
-  );
-}
-
 function rateSeries(points: AttendanceTrendPoint[]): Array<number | null> {
   return points.map((p) => (p.total > 0 ? Math.round(((p.present + p.late) / p.total) * 100) : null));
 }
@@ -269,6 +140,14 @@ export default function DashboardPage() {
   const teacherRecords = teacherAttendance.data?.records;
   const teachersPresent = teacherRecords?.filter((r) => r.status === "present").length ?? null;
   const teachersAbsent = teacherRecords?.filter((r) => r.status === "absent").length ?? null;
+
+  // Arc-meter inputs (Recent Activity card): week coverage + pending count.
+  const weekLogged = useMemo(
+    () => (trend.data?.points ?? []).reduce((sum, p) => sum + p.submittedSessions, 0),
+    [trend.data],
+  );
+  const weekExpected = (summary.data ?? []).length * 7;
+  const pendingClasses = (summary.data ?? []).filter((r) => !r.is_submitted).length;
 
   return (
     <div className="space-y-6">
@@ -327,27 +206,27 @@ export default function DashboardPage() {
                   spark={rateSeries(trend.data?.points ?? [])}
                 />
                 <KpiTile
-                  label="Present"
+                  label="Students Present"
                   icon={UsersIcon}
                   value={totals.total > 0 ? totals.present : null}
                   delta={hasYesterday ? delta(totals.present, prevTotals.present, true) : null}
                   spark={(trend.data?.points ?? []).map((p) => p.present)}
                 />
                 <KpiTile
-                  label="Absent"
+                  label="Students Absent"
                   icon={UserXIcon}
                   value={totals.total > 0 ? totals.absent : null}
                   delta={hasYesterday ? delta(totals.absent, prevTotals.absent, false) : null}
                   spark={(trend.data?.points ?? []).map((p) => p.absent)}
                 />
                 <KpiTile
-                  label="Teachers present"
+                  label="Teachers Present"
                   icon={UserCheckIcon}
                   value={teachersPresent}
                   delta={null}
                 />
                 <KpiTile
-                  label="Teachers absent"
+                  label="Teachers Absent"
                   icon={UserXIcon}
                   value={teachersAbsent}
                   delta={null}
@@ -359,9 +238,28 @@ export default function DashboardPage() {
           <Section index={1}>
             <div className="grid gap-4 lg:grid-cols-3">
               <Card className="lg:col-span-2">
-                <CardHeader>
-                  <CardTitle className="text-base">Last 7 days</CardTitle>
-                  <CardDescription>Daily attendance composition across the School.</CardDescription>
+                <CardHeader className="flex-row items-center justify-between space-y-0">
+                  <div>
+                    <CardTitle className="text-base">Last 7 days</CardTitle>
+                    <CardDescription>
+                      Daily attendance composition ({shortDate(weekAgo)} – {shortDate(today)}).
+                    </CardDescription>
+                  </div>
+                  {/* Legend chips (moved out of the chart to save vertical space) */}
+                  <div className="hidden items-center gap-3 text-xs font-medium text-ink-secondary sm:flex">
+                    <span className="flex items-center gap-1.5">
+                      <span aria-hidden="true" className="size-2 rounded-xs bg-chart-5" />
+                      Absent
+                    </span>
+                    <span className="flex items-center gap-1.5">
+                      <span aria-hidden="true" className="size-2 rounded-xs bg-chart-4" />
+                      Late
+                    </span>
+                    <span className="flex items-center gap-1.5">
+                      <span aria-hidden="true" className="size-2 rounded-xs bg-chart-3" />
+                      Present
+                    </span>
+                  </div>
                 </CardHeader>
                 <CardContent className="pb-(--card-spacing)">
                   <AttendanceTrendChart
@@ -375,6 +273,10 @@ export default function DashboardPage() {
                 items={trend.data?.activity ?? []}
                 isLoading={trend.isLoading}
                 timeZone={timeZone}
+                todayRate={rate}
+                weekLogged={weekLogged}
+                weekExpected={weekExpected}
+                pendingClasses={pendingClasses}
               />
             </div>
           </Section>
@@ -387,10 +289,6 @@ export default function DashboardPage() {
               timeZone={timeZone}
               isLoading={summary.isLoading}
             />
-          </Section>
-
-          <Section index={3}>
-            <TodayTable schoolId={schoolId} rows={summary.data ?? []} today={today} isLoading={summary.isLoading} />
           </Section>
         </>
       )}

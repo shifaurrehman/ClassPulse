@@ -99,11 +99,11 @@ Signatures and error contracts are specified in `02-database/RPC_FUNCTIONS.md` (
 
 ### Routes
 
-Role notes: `teachers` and `students` management screens are web-only; mobile has no route for them. `/invite` is an adopted default (AD-12).
+Role notes: `teachers` and `students` management screens are web-only; mobile has no route for them. `/invite` is an adopted default (AD-12). `/reports` and `/settings` are web-only stubs (AD-20).
 
 | App | Routes |
 |---|---|
-| Web (Next.js) | `/login` · `/schools` · `/invite` · `/s/{schoolId}/dashboard` · `/s/{schoolId}/classes` · `/s/{schoolId}/students` · `/s/{schoolId}/teachers` · `/s/{schoolId}/attendance` |
+| Web (Next.js) | `/login` · `/schools` · `/invite` · `/s/{schoolId}/dashboard` · `/s/{schoolId}/classes` · `/s/{schoolId}/students` · `/s/{schoolId}/teachers` · `/s/{schoolId}/attendance` · `/s/{schoolId}/reports` (AD-20) · `/s/{schoolId}/settings` (AD-20) |
 | Mobile (Expo Router) | `/login` · `/schools` · `/invite` · `/s/{schoolId}/dashboard` · `/s/{schoolId}/classes` · `/s/{schoolId}/attendance` |
 
 `{schoolId}` is the School's UUID. Server-side checks re-verify membership for the route's School on every request — the URL is not authorization.

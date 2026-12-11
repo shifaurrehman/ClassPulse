@@ -4,11 +4,13 @@ import { useEffect, useState } from "react";
 import {
   Building2Icon,
   CalendarCheckIcon,
+  ChartColumnIcon,
   ChevronDownIcon,
   LayoutDashboardIcon,
   LogOutIcon,
   MenuIcon,
   SchoolIcon,
+  SettingsIcon,
   SmartphoneIcon,
   UserCogIcon,
   UsersIcon,
@@ -41,10 +43,12 @@ function navFor(schoolId: string, role: Role): Array<{ href: string; label: stri
     { href: webRoutes.dashboard(schoolId), label: "Dashboard", icon: LayoutDashboardIcon },
     { href: webRoutes.classes(schoolId), label: "Classes", icon: SchoolIcon },
     { href: webRoutes.attendance(schoolId), label: "Attendance", icon: CalendarCheckIcon },
+    { href: webRoutes.settings(schoolId), label: "Settings", icon: SettingsIcon },
   ];
   if (role === "principal" || role === "vice_principal") {
     base.splice(2, 0, { href: webRoutes.students(schoolId), label: "Students", icon: UsersIcon });
     base.splice(3, 0, { href: webRoutes.teachers(schoolId), label: "Teachers", icon: UserCogIcon });
+    base.splice(5, 0, { href: webRoutes.reports(schoolId), label: "Reports", icon: ChartColumnIcon });
   }
   return base;
 }
@@ -253,7 +257,7 @@ export function SchoolShell({
 
       {/* Content: offset by the sidebar on lg+, full width below */}
       <div className="lg:pl-64">
-        <main className="mx-auto w-full max-w-7xl px-4 py-8 sm:px-6 lg:px-8">{children}</main>
+        <main className="mx-auto w-full max-w-[1480px] px-4 py-8 sm:px-6 lg:px-8">{children}</main>
       </div>
     </div>
   );

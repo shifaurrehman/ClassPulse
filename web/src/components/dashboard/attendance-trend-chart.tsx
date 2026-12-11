@@ -6,8 +6,6 @@ import { Bar, BarChart, CartesianGrid, XAxis, YAxis } from "recharts";
 
 import {
   ChartContainer,
-  ChartLegend,
-  ChartLegendContent,
   ChartTooltip,
   type ChartConfig,
 } from "@/components/ui/chart";
@@ -80,7 +78,7 @@ export function AttendanceTrendChart({
           </p>
         </div>
       ) : (
-        <ChartContainer config={chartConfig} className="h-[260px] w-full">
+        <ChartContainer config={chartConfig} className="h-[220px] w-full">
           <BarChart data={points} margin={{ top: 4, right: 4, bottom: 0, left: 0 }}>
             <CartesianGrid vertical={false} strokeDasharray="3 3" stroke="var(--border)" />
             <XAxis
@@ -124,7 +122,6 @@ export function AttendanceTrendChart({
               barSize={20}
               radius={[3, 3, 0, 0]}
             />
-            <ChartLegend content={<ChartLegendContent />} />
           </BarChart>
         </ChartContainer>
       )}
