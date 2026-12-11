@@ -68,17 +68,17 @@ export function AttendanceTrendChart({
   const daysWithData = points.filter((p) => p.submittedSessions > 0).length;
 
   return (
-    <>
+    <div className="flex h-full min-h-[220px] flex-col">
       {isLoading ? (
-        <p className="pt-16 text-center text-sm text-muted-foreground">Loading trend…</p>
+        <p className="flex-1 pt-16 text-center text-sm text-muted-foreground">Loading trend…</p>
       ) : daysWithData < 2 ? (
-        <div className="flex h-[220px] flex-col items-center justify-center gap-2 text-center">
+        <div className="flex flex-1 flex-col items-center justify-center gap-2 py-10 text-center">
           <p className="text-sm text-ink-secondary">
             The trend builds as attendance comes in — check back after the first submission.
           </p>
         </div>
       ) : (
-        <ChartContainer config={chartConfig} className="h-[220px] w-full">
+        <ChartContainer config={chartConfig} className="w-full flex-1">
           <BarChart data={points} margin={{ top: 4, right: 4, bottom: 0, left: 0 }}>
             <CartesianGrid vertical={false} strokeDasharray="3 3" stroke="var(--border)" />
             <XAxis
@@ -103,7 +103,7 @@ export function AttendanceTrendChart({
               fill="var(--color-present)"
               stroke="var(--card)"
               strokeWidth={2}
-              barSize={20}
+              barSize={28}
             />
             <Bar
               dataKey="late"
@@ -111,7 +111,7 @@ export function AttendanceTrendChart({
               fill="var(--color-late)"
               stroke="var(--card)"
               strokeWidth={2}
-              barSize={20}
+              barSize={28}
             />
             <Bar
               dataKey="absent"
@@ -119,12 +119,12 @@ export function AttendanceTrendChart({
               fill="var(--color-absent)"
               stroke="var(--card)"
               strokeWidth={2}
-              barSize={20}
+              barSize={28}
               radius={[3, 3, 0, 0]}
             />
           </BarChart>
         </ChartContainer>
       )}
-    </>
+    </div>
   );
 }

@@ -25,6 +25,9 @@ export function KpiTile({
   format,
   delta,
   spark,
+  progress,
+  progressTone = "brand",
+  sublabel,
   loading = false,
 }: {
   label: string;
@@ -35,6 +38,11 @@ export function KpiTile({
   delta: KpiDelta | null;
   /** Last-7-days values for the sparkline (oldest → newest; null = no data that day). */
   spark?: Array<number | null>;
+  /** Optional progress bar (0-100) instead of a sparkline — teacher tiles. */
+  progress?: number | null;
+  progressTone?: "brand" | "danger";
+  /** Small line under the value, e.g. "of 3 teachers". */
+  sublabel?: string | null;
   loading?: boolean;
 }) {
   const animated = useCountUp(value ?? 0);
@@ -68,13 +76,37 @@ export function KpiTile({
         )}
       </div>
       <div className="flex items-end justify-between gap-3 px-(--card-spacing) pb-(--card-spacing)">
-        {loading ? (
-          <span className="text-3xl font-display font-semibold tracking-tight text-ink-muted">
-            ···
-          </span>
-        ) : (
-          <span className="text-3xl font-display font-semibold tracking-tight tabular">
-            {display}
+        <div>
+          {loading ? (
+            <span className="text-3xl font-display font-semibold tracking-tight text-ink-muted">
+              ···
+            </span>
+          ) : (
+            <span className="text-3xl font-display font-semibold tracking-tight tabular">
+              {display}
+            </span>
+          )}
+          {sublabel && !loading && (
+            <div className="mt-2 text-xs tabular text-ink-muted">{sublabel}</div>
+          )}
+        </div>
+        {progress !== undefined && progress !== null && (
+          <span className="w-24 shrink-0 pb-1.5" aria-hidden="true">
+            <span className="relative block h-1.5 w-full rounded-full bg-subtle">
+              <span
+                className={cn(
+                  "block h-full rounded-full transition-[width] duration-500",
+                  progressTone === "brand" ? "bg-brand" : "bg-status-absent-text",
+                )}
+                style={{ width: `${Math.min(100, Math.max(0, progress))}%` }}
+              />
+              {progressTone === "brand" && (
+                <span
+                  className="absolute top-1/2 size-2.5 -translate-x-1/2 -translate-y-1/2 rounded-full bg-brand-primary-hover ring-2 ring-card"
+                  style={{ left: `${Math.min(100, Math.max(0, progress))}%` }}
+                />
+              )}
+            </span>
           </span>
         )}
         {spark && spark.length > 1 && (

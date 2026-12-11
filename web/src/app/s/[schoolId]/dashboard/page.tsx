@@ -1,7 +1,7 @@
 "use client";
 
 import type { AttendanceTrendPoint, ClassDaySummaryRow } from "@classpulse/shared";
-import { addDays, humanDate, schoolToday, shortDate, webRoutes } from "@classpulse/shared";
+import { addDays, humanDate, schoolToday, shortDate } from "@classpulse/shared";
 import {
   CheckCheckIcon,
   Clock3Icon,
@@ -21,7 +21,6 @@ import { AttendanceTrendChart } from "@/components/dashboard/attendance-trend-ch
 import { KpiRowSkeleton } from "@/components/dashboard/dashboard-skeletons";
 import { KpiTile, type KpiDelta } from "@/components/dashboard/kpi-tile";
 import { MyClasses } from "@/components/dashboard/my-classes";
-import { SubmissionStatus } from "@/components/dashboard/submission-status";
 import { Card, CardContent, CardDescription, CardHeader, CardTitle } from "@/components/ui/card";
 import { useAttendanceTrend, useDaySummary, useMyTeacherAssignments, useTeacherAttendance } from "@/lib/api";
 import { useSchoolStore } from "@/lib/school-store";
@@ -224,12 +223,34 @@ export default function DashboardPage() {
                   icon={UserCheckIcon}
                   value={teachersPresent}
                   delta={null}
+                  progress={
+                    teacherRecords && teachersPresent !== null
+                      ? Math.round((teachersPresent / teacherRecords.length) * 100)
+                      : undefined
+                  }
+                  progressTone="brand"
+                  sublabel={
+                    teacherRecords && teachersPresent !== null
+                      ? `${teachersPresent} of ${teacherRecords.length} teachers`
+                      : null
+                  }
                 />
                 <KpiTile
                   label="Teachers Absent"
                   icon={UserXIcon}
                   value={teachersAbsent}
                   delta={null}
+                  progress={
+                    teacherRecords && teachersAbsent !== null
+                      ? Math.round((teachersAbsent / teacherRecords.length) * 100)
+                      : undefined
+                  }
+                  progressTone="danger"
+                  sublabel={
+                    teacherRecords && teachersAbsent !== null
+                      ? `${teachersAbsent} of ${teacherRecords.length} teachers`
+                      : null
+                  }
                 />
               </div>
             )}
@@ -237,7 +258,7 @@ export default function DashboardPage() {
 
           <Section index={1}>
             <div className="grid gap-4 lg:grid-cols-3">
-              <Card className="lg:col-span-2">
+              <Card className="flex h-full flex-col lg:col-span-2">
                 <CardHeader className="flex-row items-center justify-between space-y-0">
                   <div>
                     <CardTitle className="text-base">Last 7 days</CardTitle>
@@ -261,7 +282,7 @@ export default function DashboardPage() {
                     </span>
                   </div>
                 </CardHeader>
-                <CardContent className="pb-(--card-spacing)">
+                <CardContent className="flex flex-1 flex-col pb-(--card-spacing)">
                   <AttendanceTrendChart
                     points={trend.data?.points ?? []}
                     isLoading={trend.isLoading}
@@ -279,16 +300,6 @@ export default function DashboardPage() {
                 pendingClasses={pendingClasses}
               />
             </div>
-          </Section>
-
-          <Section index={2}>
-            <SubmissionStatus
-              schoolId={schoolId}
-              rows={summary.data ?? []}
-              today={today}
-              timeZone={timeZone}
-              isLoading={summary.isLoading}
-            />
           </Section>
         </>
       )}

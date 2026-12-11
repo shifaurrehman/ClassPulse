@@ -1,0 +1,1190 @@
+<!DOCTYPE html>
+<html lang="en" class="dark">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>ClassPulse — Demo Valley School Attendance Dashboard</title>
+  <script src="https://cdn.tailwindcss.com"></script>
+  <link rel="preconnect" href="https://fonts.googleapis.com">
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+  <link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700&family=JetBrains+Mono:wght@400;500;600&display=swap" rel="stylesheet">
+  <script>
+    tailwind.config = {
+      darkMode: 'class',
+      theme: {
+        extend: {
+          fontFamily: {
+            sans: ['Inter', '-apple-system', 'BlinkMacSystemFont', 'Segoe UI', 'Roboto', 'sans-serif'],
+            mono: ['JetBrains Mono', 'ui-monospace', 'SFMono-Regular', 'Menlo', 'monospace'],
+          },
+          colors: {
+            canvas: '#080909',
+            sidebar: '#0c0e0d',
+            surface: '#101211',
+            surfaceHover: '#151817',
+            borderSubtle: 'rgba(255, 255, 255, 0.07)',
+            borderStrong: 'rgba(255, 255, 255, 0.13)',
+            emeraldBrand: '#17a36c',
+            emeraldBright: '#10b981',
+          }
+        }
+      }
+    }
+  </script>
+  <style>
+    :root {
+      color-scheme: dark;
+    }
+
+    body {
+      font-family: 'Inter', -apple-system, BlinkMacSystemFont, 'Segoe UI', Roboto, sans-serif;
+      background-color: #080909;
+      color: #f3f4f6;
+      overflow-x: hidden;
+    }
+
+    .tabular-nums {
+      font-variant-numeric: tabular-nums;
+    }
+
+    /* Custom subtle scrollbars */
+    ::-webkit-scrollbar {
+      width: 6px;
+      height: 6px;
+    }
+    ::-webkit-scrollbar-track {
+      background: #080909;
+    }
+    ::-webkit-scrollbar-thumb {
+      background: rgba(255, 255, 255, 0.12);
+      border-radius: 9999px;
+    }
+    ::-webkit-scrollbar-thumb:hover {
+      background: rgba(255, 255, 255, 0.22);
+    }
+
+    /* Card surface & elevation */
+    .dash-card {
+      background-color: #101211;
+      border: 1px solid rgba(255, 255, 255, 0.07);
+      border-radius: 14px;
+      transition: border-color 180ms ease, background-color 180ms ease;
+    }
+
+    .dash-card-interactive:hover {
+      border-color: rgba(255, 255, 255, 0.14);
+      background-color: #131615;
+    }
+
+    /* Glowing emerald status dot */
+    .emerald-glow {
+      box-shadow: 0 0 10px rgba(23, 163, 108, 0.85);
+    }
+
+    /* Arc meter progress stroke transition */
+    .arc-progress-path {
+      transition: stroke-dashoffset 450ms cubic-bezier(0.22, 1, 0.36, 1), stroke 200ms ease;
+    }
+
+    /* Stacked bar hover effect */
+    .bar-group {
+      cursor: pointer;
+    }
+    .bar-segment {
+      transition: filter 150ms ease, opacity 150ms ease;
+    }
+    .bar-group:hover .bar-segment {
+      filter: brightness(1.13);
+    }
+
+    /* Toast animation classes */
+    #toast-container {
+      pointer-events: none;
+    }
+    .toast-enter {
+      opacity: 1;
+      transform: translateY(0) scale(1);
+    }
+    .toast-exit {
+      opacity: 0;
+      transform: translateY(10px) scale(0.98);
+    }
+  </style>
+</head>
+<body class="bg-canvas text-gray-100 antialiased selection:bg-[#17a36c]/30 selection:text-emerald-200">
+
+  <!-- Mobile Drawer Backdrop -->
+  <div id="mobile-backdrop" onclick="toggleMobileSidebar(false)" class="fixed inset-0 z-40 hidden bg-black/75 backdrop-blur-xs lg:hidden"></div>
+
+  <div class="min-h-screen flex flex-col lg:flex-row">
+    <!-- ===================================================================== -->
+    <!-- 1. LEFT SIDEBAR                                                       -->
+    <!-- ===================================================================== -->
+    <aside id="sidebar" class="fixed inset-y-0 left-0 z-50 w-[248px] lg:w-[240px] shrink-0 bg-sidebar border-r border-borderSubtle flex flex-col justify-between transform -translate-x-full lg:translate-x-0 transition-transform duration-200 ease-out">
+      <div class="p-4 space-y-4 overflow-y-auto">
+        <!-- Brand Header -->
+        <div class="flex items-center justify-between px-1.5 pt-0.5">
+          <a href="#" onclick="setActiveNav('Dashboard', this); return false;" class="flex items-center gap-2.5">
+            <span class="text-[17px] font-semibold tracking-tight text-white">ClassPulse</span>
+            <span class="h-2 w-2 rounded-full bg-[#17a36c] emerald-glow"></span>
+          </a>
+          <button type="button" onclick="toggleMobileSidebar(false)" aria-label="Close navigation menu" class="lg:hidden p-1.5 rounded-lg text-gray-400 hover:text-white hover:bg-white/5">
+            <svg class="w-4 h-4" fill="none" stroke="currentColor" stroke-width="2" viewBox="0 0 24 24">
+              <path stroke-linecap="round" stroke-linejoin="round" d="M6 18L18 6M6 6l12 12"/>
+            </svg>
+          </button>
+        </div>
+
+        <!-- School Workspace Card -->
+        <div>
+          <button type="button" onclick="showToast('Workspace: Demo Valley School (Principal)', 'info')" class="w-full text-left p-2.5 rounded-xl bg-surface hover:bg-surfaceHover border border-borderSubtle hover:border-borderStrong transition flex items-center justify-between gap-2.5">
+            <div class="flex items-center gap-2.5 min-w-0">
+              <div class="w-8 h-8 rounded-lg bg-[#17a36c]/12 border border-[#17a36c]/25 flex items-center justify-center text-[#17a36c] shrink-0">
+                <svg class="w-4 h-4" fill="none" stroke="currentColor" stroke-width="1.8" viewBox="0 0 24 24">
+                  <path stroke-linecap="round" stroke-linejoin="round" d="M3 21h18M5 21V7l7-4 7 4v14M9 21v-4a1 1 0 011-1h4a1 1 0 011 1v4M9 10h.01M15 10h.01M9 13h.01M15 13h.01"/>
+                </svg>
+              </div>
+              <div class="min-w-0">
+                <div class="text-[13px] font-semibold text-gray-100 truncate leading-tight">Demo Valley School</div>
+                <div class="text-[11.5px] text-gray-400 truncate leading-tight mt-0.5">Principal</div>
+              </div>
+            </div>
+            <svg class="w-3.5 h-3.5 text-gray-500 shrink-0" fill="none" stroke="currentColor" stroke-width="2" viewBox="0 0 24 24">
+              <path stroke-linecap="round" stroke-linejoin="round" d="M8 9l4-4 4 4m0 6l-4 4-4-4"/>
+            </svg>
+          </button>
+        </div>
+
+        <!-- Navigation Links -->
+        <nav aria-label="Primary Navigation" class="space-y-1 pt-1">
+          <button type="button" data-nav="Dashboard" onclick="setActiveNav('Dashboard', this)" class="nav-item w-full flex items-center gap-3 px-3 py-2 rounded-lg text-[13.5px] font-medium bg-[#17a36c]/15 text-emerald-300 border border-[#17a36c]/30 transition">
+            <svg class="w-4 h-4 text-[#17a36c] shrink-0" fill="none" stroke="currentColor" stroke-width="1.8" viewBox="0 0 24 24">
+              <rect x="3" y="3" width="7" height="7" rx="1.5"/>
+              <rect x="14" y="3" width="7" height="7" rx="1.5"/>
+              <rect x="14" y="14" width="7" height="7" rx="1.5"/>
+              <rect x="3" y="14" width="7" height="7" rx="1.5"/>
+            </svg>
+            <span>Dashboard</span>
+          </button>
+
+          <button type="button" data-nav="Classes" onclick="setActiveNav('Classes', this)" class="nav-item w-full flex items-center gap-3 px-3 py-2 rounded-lg text-[13.5px] font-medium text-gray-400 hover:text-gray-100 hover:bg-white/[0.04] border border-transparent transition">
+            <svg class="w-4 h-4 shrink-0" fill="none" stroke="currentColor" stroke-width="1.8" viewBox="0 0 24 24">
+              <path stroke-linecap="round" stroke-linejoin="round" d="M12 6.253v13m0-13C10.832 5.477 9.246 5 7.5 5S4.168 5.477 3 6.253v13C4.168 18.477 5.754 18 7.5 18s3.332.477 4.5 1.253m0-13C13.168 5.477 14.754 5 16.5 5c1.747 0 3.332.477 4.5 1.253v13C19.832 18.477 18.247 18 16.5 18c-1.746 0-3.332.477-4.5 1.253"/>
+            </svg>
+            <span>Classes</span>
+          </button>
+
+          <button type="button" data-nav="Students" onclick="setActiveNav('Students', this)" class="nav-item w-full flex items-center gap-3 px-3 py-2 rounded-lg text-[13.5px] font-medium text-gray-400 hover:text-gray-100 hover:bg-white/[0.04] border border-transparent transition">
+            <svg class="w-4 h-4 shrink-0" fill="none" stroke="currentColor" stroke-width="1.8" viewBox="0 0 24 24">
+              <path stroke-linecap="round" stroke-linejoin="round" d="M17 20h5v-2a3 3 0 00-5.356-1.857M17 20H7m10 0v-2c0-.656-.126-1.283-.356-1.857M7 20H2v-2a3 3 0 015.356-1.857M7 20v-2c0-.656.126-1.283.356-1.857m0 0a5.002 5.002 0 019.288 0M15 7a3 3 0 11-6 0 3 3 0 016 0z"/>
+            </svg>
+            <span>Students</span>
+          </button>
+
+          <button type="button" data-nav="Teachers" onclick="setActiveNav('Teachers', this)" class="nav-item w-full flex items-center gap-3 px-3 py-2 rounded-lg text-[13.5px] font-medium text-gray-400 hover:text-gray-100 hover:bg-white/[0.04] border border-transparent transition">
+            <svg class="w-4 h-4 shrink-0" fill="none" stroke="currentColor" stroke-width="1.8" viewBox="0 0 24 24">
+              <path stroke-linecap="round" stroke-linejoin="round" d="M16 7a4 4 0 11-8 0 4 4 0 018 0zM12 14a7 7 0 00-7 7h14a7 7 0 00-7-7z"/>
+            </svg>
+            <span>Teachers</span>
+          </button>
+
+          <button type="button" data-nav="Attendance" onclick="setActiveNav('Attendance', this)" class="nav-item w-full flex items-center gap-3 px-3 py-2 rounded-lg text-[13.5px] font-medium text-gray-400 hover:text-gray-100 hover:bg-white/[0.04] border border-transparent transition">
+            <svg class="w-4 h-4 shrink-0" fill="none" stroke="currentColor" stroke-width="1.8" viewBox="0 0 24 24">
+              <path stroke-linecap="round" stroke-linejoin="round" d="M8 7V3m8 4V3m-9 8h10M5 21h14a2 2 0 002-2V7a2 2 0 00-2-2H5a2 2 0 00-2 2v12a2 2 0 002 2z"/>
+              <path stroke-linecap="round" stroke-linejoin="round" d="M9 14l2 2 4-4"/>
+            </svg>
+            <span>Attendance</span>
+          </button>
+
+          <button type="button" data-nav="Reports" onclick="setActiveNav('Reports', this)" class="nav-item w-full flex items-center gap-3 px-3 py-2 rounded-lg text-[13.5px] font-medium text-gray-400 hover:text-gray-100 hover:bg-white/[0.04] border border-transparent transition">
+            <svg class="w-4 h-4 shrink-0" fill="none" stroke="currentColor" stroke-width="1.8" viewBox="0 0 24 24">
+              <path stroke-linecap="round" stroke-linejoin="round" d="M9 19v-6a2 2 0 00-2-2H5a2 2 0 00-2 2v6a2 2 0 002 2h2a2 2 0 002-2zm0 0V9a2 2 0 012-2h2a2 2 0 012 2v10m-6 0a2 2 0 002 2h2a2 2 0 002-2m0 0V5a2 2 0 012-2h2a2 2 0 012 2v14a2 2 0 01-2 2h-2a2 2 0 01-2-2z"/>
+            </svg>
+            <span>Reports</span>
+          </button>
+
+          <button type="button" data-nav="Settings" onclick="setActiveNav('Settings', this)" class="nav-item w-full flex items-center gap-3 px-3 py-2 rounded-lg text-[13.5px] font-medium text-gray-400 hover:text-gray-100 hover:bg-white/[0.04] border border-transparent transition">
+            <svg class="w-4 h-4 shrink-0" fill="none" stroke="currentColor" stroke-width="1.8" viewBox="0 0 24 24">
+              <path stroke-linecap="round" stroke-linejoin="round" d="M10.325 4.317c.426-1.756 2.924-1.756 3.35 0a1.724 1.724 0 002.573 1.066c1.543-.94 3.31.826 2.37 2.37a1.724 1.724 0 001.065 2.572c1.756.426 1.756 2.924 0 3.35a1.724 1.724 0 00-1.066 2.573c.94 1.543-.826 3.31-2.37 2.37a1.724 1.724 0 00-2.572 1.065c-.426 1.756-2.924 1.756-3.35 0a1.724 1.724 0 00-2.573-1.066c-1.543.94-3.31-.826-2.37-2.37a1.724 1.724 0 00-1.065-2.572c-1.756-.426-1.756-2.924 0-3.35a1.724 1.724 0 001.066-2.573c-.94-1.543.826-3.31 2.37-2.37.996.608 2.296.07 2.572-1.065z"/>
+              <path stroke-linecap="round" stroke-linejoin="round" d="M15 12a3 3 0 11-6 0 3 3 0 016 0z"/>
+            </svg>
+            <span>Settings</span>
+          </button>
+        </nav>
+      </div>
+
+      <!-- Sidebar Footer -->
+      <div class="p-3.5 border-t border-borderSubtle flex items-center justify-between">
+        <button type="button" onclick="showToast('Signed in as Principal (N)', 'info')" class="flex items-center gap-2.5 px-2 py-1.5 rounded-lg hover:bg-white/[0.04] transition text-left">
+          <span class="w-7 h-7 rounded-full bg-[#17a36c]/20 border border-[#17a36c]/35 text-emerald-300 text-xs font-semibold flex items-center justify-center font-mono">N</span>
+          <span class="text-xs font-medium text-gray-300">Principal</span>
+        </button>
+        <button type="button" onclick="showToast('No unread system alerts', 'info')" aria-label="Sidebar notifications" class="p-2 rounded-lg text-gray-400 hover:text-gray-100 hover:bg-white/[0.05] transition relative">
+          <svg class="w-4 h-4" fill="none" stroke="currentColor" stroke-width="1.8" viewBox="0 0 24 24">
+            <path stroke-linecap="round" stroke-linejoin="round" d="M15 17h5l-1.405-1.405A2.032 2.032 0 0118 14.158V11a6.002 6.002 0 00-4-5.659V5a2 2 0 10-4 0v.341C7.67 6.165 6 8.388 6 11v3.159c0 .538-.214 1.055-.595 1.436L4 17h5m6 0v1a3 3 0 11-6 0v-1m6 0H9"/>
+          </svg>
+          <span class="w-1.5 h-1.5 rounded-full bg-[#17a36c] absolute top-2 right-2"></span>
+        </button>
+      </div>
+    </aside>
+
+    <!-- ===================================================================== -->
+    <!-- MAIN WORKSPACE                                                        -->
+    <!-- ===================================================================== -->
+    <div class="flex-1 lg:pl-[240px] min-w-0 flex flex-col">
+      <main class="flex-1 max-w-[1480px] w-full mx-auto px-4 sm:px-6 lg:px-8 py-6 space-y-6">
+
+        <!-- ================================================================= -->
+        <!-- 2. TOP HEADER BAR                                                 -->
+        <!-- ================================================================= -->
+        <header class="flex flex-col xl:flex-row xl:items-center xl:justify-between gap-4">
+          <div class="flex items-start gap-3">
+            <button type="button" onclick="toggleMobileSidebar(true)" aria-label="Open navigation menu" class="lg:hidden mt-0.5 p-2 rounded-lg bg-surface border border-borderSubtle text-gray-300 hover:text-white hover:bg-surfaceHover transition">
+              <svg class="w-5 h-5" fill="none" stroke="currentColor" stroke-width="2" viewBox="0 0 24 24">
+                <path stroke-linecap="round" stroke-linejoin="round" d="M4 6h16M4 12h16M4 18h16"/>
+              </svg>
+            </button>
+            <div>
+              <h1 class="text-xl sm:text-2xl font-semibold tracking-tight text-white">Good afternoon, Demo Valley School</h1>
+              <p class="text-xs sm:text-[13px] text-gray-400 mt-1 flex items-center flex-wrap gap-1.5">
+                <span>Friday, Dec 11, 2026</span>
+                <span class="text-gray-600">·</span>
+                <span class="text-gray-400">Asia/Karachi</span>
+              </p>
+            </div>
+          </div>
+
+          <!-- Header Actions -->
+          <div class="flex flex-wrap items-center gap-2 sm:gap-2.5">
+            <!-- Date Picker Dropdown -->
+            <div class="relative">
+              <button type="button" onclick="toggleDropdown('date-menu')" class="h-9 px-3 rounded-lg bg-surface hover:bg-surfaceHover border border-borderSubtle hover:border-borderStrong text-xs sm:text-[13px] font-medium text-gray-200 flex items-center gap-2 transition">
+                <svg class="w-3.5 h-3.5 text-gray-400" fill="none" stroke="currentColor" stroke-width="1.8" viewBox="0 0 24 24">
+                  <path stroke-linecap="round" stroke-linejoin="round" d="M8 7V3m8 4V3m-9 8h10M5 21h14a2 2 0 002-2V7a2 2 0 00-2-2H5a2 2 0 00-2 2v12a2 2 0 002 2z"/>
+                </svg>
+                <span id="selected-date-label">Today, Dec 11</span>
+                <svg class="w-3.5 h-3.5 text-gray-500" fill="none" stroke="currentColor" stroke-width="2" viewBox="0 0 24 24">
+                  <path stroke-linecap="round" stroke-linejoin="round" d="M19 9l-7 7-7-7"/>
+                </svg>
+              </button>
+              <div id="date-menu" class="hidden absolute right-0 mt-1.5 w-48 rounded-xl bg-[#141716] border border-borderStrong shadow-2xl py-1 z-30">
+                <button type="button" onclick="selectDateOption('Today, Dec 11')" class="w-full text-left px-3 py-1.5 text-xs text-emerald-300 bg-[#17a36c]/12 font-medium">Today, Dec 11</button>
+                <button type="button" onclick="selectDateOption('Yesterday, Dec 10')" class="w-full text-left px-3 py-1.5 text-xs text-gray-300 hover:bg-white/5">Yesterday, Dec 10</button>
+                <button type="button" onclick="selectDateOption('Thu, Dec 10')" class="w-full text-left px-3 py-1.5 text-xs text-gray-300 hover:bg-white/5">Thu, Dec 10</button>
+                <button type="button" onclick="selectDateOption('This Week (Dec 5–11)')" class="w-full text-left px-3 py-1.5 text-xs text-gray-300 hover:bg-white/5">This Week (Dec 5–11)</button>
+              </div>
+            </div>
+
+            <!-- Primary Quick Action Button -->
+            <button type="button" onclick="showToast('Quick Action: Open attendance sheet or export daily log', 'success')" class="h-9 px-3.5 rounded-lg bg-[#17a36c] hover:bg-[#1ab578] text-white text-xs sm:text-[13px] font-semibold flex items-center gap-1.5 shadow-sm shadow-[#17a36c]/25 transition">
+              <svg class="w-4 h-4 stroke-[2.4]" fill="none" stroke="currentColor" viewBox="0 0 24 24">
+                <path stroke-linecap="round" stroke-linejoin="round" d="M12 5v14m-7-7h14"/>
+              </svg>
+              <span>Quick Action</span>
+            </button>
+
+            <!-- Search Bar -->
+            <div class="relative flex-1 sm:flex-initial min-w-[155px] sm:w-44">
+              <svg class="w-3.5 h-3.5 text-gray-500 absolute left-3 top-1/2 -translate-y-1/2 pointer-events-none" fill="none" stroke="currentColor" stroke-width="2" viewBox="0 0 24 24">
+                <circle cx="11" cy="11" r="7"/>
+                <path stroke-linecap="round" stroke-linejoin="round" d="M21 21l-4.35-4.35"/>
+              </svg>
+              <input id="global-search" type="search" oninput="handleSearchFilter(this.value)" placeholder="Search" aria-label="Search activity or submission status" class="w-full h-9 pl-8 pr-3 rounded-lg bg-surface hover:bg-surfaceHover focus:bg-surfaceHover border border-borderSubtle focus:border-[#17a36c]/60 text-xs sm:text-[13px] text-gray-100 placeholder-gray-500 outline-none transition" />
+            </div>
+
+            <!-- Notification Bell -->
+            <button type="button" onclick="showToast('Grade 8 - D still owes today’s attendance submission', 'info')" aria-label="Notifications" class="h-9 w-9 rounded-lg bg-surface hover:bg-surfaceHover border border-borderSubtle hover:border-borderStrong text-gray-300 hover:text-white flex items-center justify-center relative transition">
+              <svg class="w-4 h-4" fill="none" stroke="currentColor" stroke-width="1.8" viewBox="0 0 24 24">
+                <path stroke-linecap="round" stroke-linejoin="round" d="M15 17h5l-1.405-1.405A2.032 2.032 0 0118 14.158V11a6.002 6.002 0 00-4-5.659V5a2 2 0 10-4 0v.341C7.67 6.165 6 8.388 6 11v3.159c0 .538-.214 1.055-.595 1.436L4 17h5m6 0v1a3 3 0 11-6 0v-1m6 0H9"/>
+              </svg>
+              <span class="w-1.5 h-1.5 rounded-full bg-amber-400 absolute top-2 right-2.5"></span>
+            </button>
+
+            <!-- Term / Academic Year Dropdown -->
+            <div class="relative">
+              <button type="button" onclick="toggleDropdown('year-menu')" class="h-9 px-3 rounded-lg bg-surface hover:bg-surfaceHover border border-borderSubtle hover:border-borderStrong text-xs sm:text-[13px] font-medium text-gray-200 flex items-center gap-1.5 font-mono tabular-nums transition">
+                <span id="selected-year-label">2026–2027</span>
+                <svg class="w-3.5 h-3.5 text-gray-500" fill="none" stroke="currentColor" stroke-width="2" viewBox="0 0 24 24">
+                  <path stroke-linecap="round" stroke-linejoin="round" d="M19 9l-7 7-7-7"/>
+                </svg>
+              </button>
+              <div id="year-menu" class="hidden absolute right-0 mt-1.5 w-36 rounded-xl bg-[#141716] border border-borderStrong shadow-2xl py-1 z-30">
+                <button type="button" onclick="selectYearOption('2026–2027')" class="w-full text-left px-3 py-1.5 text-xs text-emerald-300 bg-[#17a36c]/12 font-medium font-mono tabular-nums">2026–2027</button>
+                <button type="button" onclick="selectYearOption('2025–2026')" class="w-full text-left px-3 py-1.5 text-xs text-gray-300 hover:bg-white/5 font-mono tabular-nums">2025–2026</button>
+              </div>
+            </div>
+          </div>
+        </header>
+
+        <!-- ================================================================= -->
+        <!-- 3. TOP 5 KPI METRIC CARDS                                         -->
+        <!-- ================================================================= -->
+        <section aria-label="Key Attendance Metrics" class="grid grid-cols-1 sm:grid-cols-2 md:grid-cols-3 xl:grid-cols-5 gap-4">
+
+          <!-- KPI 1: Attendance Rate -->
+          <div class="dash-card dash-card-interactive p-4 flex flex-col justify-between gap-4">
+            <div class="flex items-start justify-between gap-2">
+              <div class="flex items-center gap-2">
+                <span class="w-7 h-7 rounded-lg bg-[#17a36c]/12 border border-[#17a36c]/25 text-[#17a36c] flex items-center justify-center shrink-0">
+                  <svg class="w-3.5 h-3.5" fill="none" stroke="currentColor" stroke-width="2" viewBox="0 0 24 24">
+                    <path stroke-linecap="round" stroke-linejoin="round" d="M12 8v4l3 3m6-3a9 9 0 11-18 0 9 9 0 0118 0z"/>
+                  </svg>
+                </span>
+                <span class="text-[13px] font-medium text-gray-300">Attendance Rate</span>
+              </div>
+              <span class="inline-flex items-center gap-1 px-2 py-0.5 rounded-full text-[11px] font-medium bg-[#17a36c]/15 text-emerald-400 border border-[#17a36c]/25 font-mono tabular-nums whitespace-nowrap">
+                <svg class="w-3 h-3" fill="none" stroke="currentColor" stroke-width="2.2" viewBox="0 0 24 24">
+                  <path stroke-linecap="round" stroke-linejoin="round" d="M5 15l7-7 7 7"/>
+                </svg>
+                +0.6%
+              </span>
+            </div>
+
+            <div class="flex items-end justify-between gap-3">
+              <div>
+                <div class="text-[28px] font-semibold tracking-tight text-white font-mono tabular-nums leading-none">87.4%</div>
+                <div class="text-xs text-gray-400 mt-2 font-mono tabular-nums">Goal: 95%</div>
+              </div>
+              <svg class="w-24 h-11 shrink-0 overflow-visible" viewBox="0 0 96 44" aria-hidden="true">
+                <defs>
+                  <linearGradient id="sparkRateGrad" x1="0" y1="0" x2="0" y2="1">
+                    <stop offset="0%" stop-color="#17a36c" stop-opacity="0.28"/>
+                    <stop offset="100%" stop-color="#17a36c" stop-opacity="0.0"/>
+                  </linearGradient>
+                </defs>
+                <path d="M2 34 L18 28 L34 31 L52 18 L70 21 L86 10 L94 7 L94 42 L2 42 Z" fill="url(#sparkRateGrad)"/>
+                <polyline fill="none" stroke="#17a36c" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" points="2,34 18,28 34,31 52,18 70,21 86,10 94,7"/>
+                <circle cx="94" cy="7" r="2.8" fill="#34d399"/>
+              </svg>
+            </div>
+          </div>
+
+          <!-- KPI 2: Students Present -->
+          <div class="dash-card dash-card-interactive p-4 flex flex-col justify-between gap-4">
+            <div class="flex items-center justify-between gap-2">
+              <div class="flex items-center gap-2">
+                <span class="w-7 h-7 rounded-lg bg-[#17a36c]/12 border border-[#17a36c]/25 text-[#17a36c] flex items-center justify-center shrink-0">
+                  <svg class="w-3.5 h-3.5" fill="none" stroke="currentColor" stroke-width="2" viewBox="0 0 24 24">
+                    <path stroke-linecap="round" stroke-linejoin="round" d="M17 20h5v-2a3 3 0 00-5.356-1.857M17 20H7m10 0v-2c0-.656-.126-1.283-.356-1.857M7 20H2v-2a3 3 0 015.356-1.857M7 20v-2c0-.656.126-1.283.356-1.857m0 0a5.002 5.002 0 019.288 0M15 7a3 3 0 11-6 0 3 3 0 016 0z"/>
+                  </svg>
+                </span>
+                <span class="text-[13px] font-medium text-gray-300">Students Present</span>
+              </div>
+            </div>
+
+            <div class="flex items-end justify-between gap-3">
+              <div>
+                <div class="text-[28px] font-semibold tracking-tight text-white font-mono tabular-nums leading-none">912</div>
+                <div class="text-xs text-gray-400 mt-2 font-mono tabular-nums">9 / 11 classes</div>
+              </div>
+              <svg class="w-24 h-11 shrink-0 overflow-visible" viewBox="0 0 96 44" aria-hidden="true">
+                <defs>
+                  <linearGradient id="sparkPresentGrad" x1="0" y1="0" x2="0" y2="1">
+                    <stop offset="0%" stop-color="#17a36c" stop-opacity="0.22"/>
+                    <stop offset="100%" stop-color="#17a36c" stop-opacity="0.0"/>
+                  </linearGradient>
+                </defs>
+                <path d="M2 28 L20 24 L38 26 L56 16 L74 19 L94 12 L94 42 L2 42 Z" fill="url(#sparkPresentGrad)"/>
+                <polyline fill="none" stroke="#17a36c" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" points="2,28 20,24 38,26 56,16 74,19 94,12"/>
+              </svg>
+            </div>
+          </div>
+
+          <!-- KPI 3: Students Absent -->
+          <div class="dash-card dash-card-interactive p-4 flex flex-col justify-between gap-4">
+            <div class="flex items-center justify-between gap-2">
+              <div class="flex items-center gap-2">
+                <span class="w-7 h-7 rounded-lg bg-rose-500/10 border border-rose-500/20 text-rose-400 flex items-center justify-center shrink-0">
+                  <svg class="w-3.5 h-3.5" fill="none" stroke="currentColor" stroke-width="2" viewBox="0 0 24 24">
+                    <path stroke-linecap="round" stroke-linejoin="round" d="M13 7a4 4 0 11-8 0 4 4 0 018 0zM9 14a6 6 0 00-6 6v1h12v-1a6 6 0 00-6-6zM21 12h-6"/>
+                  </svg>
+                </span>
+                <span class="text-[13px] font-medium text-gray-300">Students Absent</span>
+              </div>
+            </div>
+
+            <div class="flex items-end justify-between gap-3">
+              <div>
+                <div class="text-[28px] font-semibold tracking-tight text-white font-mono tabular-nums leading-none">2</div>
+                <div class="text-xs text-gray-400 mt-2 font-mono tabular-nums">2 / 11 enrolled</div>
+              </div>
+              <svg class="w-24 h-11 shrink-0 overflow-visible" viewBox="0 0 96 44" aria-hidden="true">
+                <defs>
+                  <linearGradient id="sparkAbsentGrad" x1="0" y1="0" x2="0" y2="1">
+                    <stop offset="0%" stop-color="#f43f5e" stop-opacity="0.24"/>
+                    <stop offset="100%" stop-color="#f43f5e" stop-opacity="0.0"/>
+                  </linearGradient>
+                </defs>
+                <path d="M2 35 L18 22 L34 30 L52 12 L68 25 L82 16 L94 27 L94 42 L2 42 Z" fill="url(#sparkAbsentGrad)"/>
+                <polyline fill="none" stroke="#f43f5e" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" points="2,35 18,22 34,30 52,12 68,25 82,16 94,27"/>
+              </svg>
+            </div>
+          </div>
+
+          <!-- KPI 4: Teachers Present -->
+          <div class="dash-card dash-card-interactive p-4 flex flex-col justify-between gap-4">
+            <div class="flex items-center justify-between gap-2">
+              <div class="flex items-center gap-2">
+                <span class="w-7 h-7 rounded-lg bg-[#17a36c]/12 border border-[#17a36c]/25 text-[#17a36c] flex items-center justify-center shrink-0">
+                  <svg class="w-3.5 h-3.5" fill="none" stroke="currentColor" stroke-width="2" viewBox="0 0 24 24">
+                    <path stroke-linecap="round" stroke-linejoin="round" d="M16 7a4 4 0 11-8 0 4 4 0 018 0zM12 14a7 7 0 00-7 7h14a7 7 0 00-7-7z"/>
+                  </svg>
+                </span>
+                <span class="text-[13px] font-medium text-gray-300">Teachers Present</span>
+              </div>
+            </div>
+
+            <div class="flex items-end justify-between gap-3">
+              <div>
+                <div class="text-[28px] font-semibold tracking-tight text-white font-mono tabular-nums leading-none">24</div>
+                <div class="text-xs text-gray-400 mt-2 font-mono tabular-nums">18 on campus</div>
+              </div>
+              <div class="w-24 pb-1.5 flex items-center" aria-hidden="true">
+                <div class="w-full h-1.5 rounded-full bg-white/[0.08] relative overflow-visible">
+                  <div class="h-full w-[82%] rounded-full bg-[#17a36c]"></div>
+                  <span class="w-2.5 h-2.5 rounded-full bg-emerald-300 ring-2 ring-surface absolute top-1/2 -translate-y-1/2 left-[82%] -translate-x-1/2"></span>
+                </div>
+              </div>
+            </div>
+          </div>
+
+          <!-- KPI 5: Teachers Absent -->
+          <div class="dash-card dash-card-interactive p-4 flex flex-col justify-between gap-4">
+            <div class="flex items-center justify-between gap-2">
+              <div class="flex items-center gap-2">
+                <span class="w-7 h-7 rounded-lg bg-rose-500/10 border border-rose-500/20 text-rose-400 flex items-center justify-center shrink-0">
+                  <svg class="w-3.5 h-3.5" fill="none" stroke="currentColor" stroke-width="2" viewBox="0 0 24 24">
+                    <path stroke-linecap="round" stroke-linejoin="round" d="M16 7a4 4 0 11-8 0 4 4 0 018 0zM12 14a7 7 0 00-7 7h14a7 7 0 00-7-7z"/>
+                  </svg>
+                </span>
+                <span class="text-[13px] font-medium text-gray-300">Teachers Absent</span>
+              </div>
+            </div>
+
+            <div class="flex items-end justify-between gap-3">
+              <div>
+                <div class="text-[28px] font-semibold tracking-tight text-white font-mono tabular-nums leading-none">1</div>
+                <div class="text-xs text-gray-400 mt-2 font-mono tabular-nums">1 on leave</div>
+              </div>
+              <div class="w-24 pb-1.5 flex items-center" aria-hidden="true">
+                <div class="w-full h-1.5 rounded-full bg-white/[0.08] overflow-hidden">
+                  <div class="h-full w-[24%] rounded-full bg-rose-500"></div>
+                </div>
+              </div>
+            </div>
+          </div>
+
+        </section>
+
+        <!-- ================================================================= -->
+        <!-- 4. MIDDLE GRID: ATTENDANCE OVERVIEW + ARC METER RECENT ACTIVITY  -->
+        <!-- ================================================================= -->
+        <section aria-label="Attendance Overview and Recent Activity" class="grid grid-cols-1 lg:grid-cols-12 gap-5">
+
+          <!-- Left Card (8 cols): Daily Attendance Stacked Bar Chart -->
+          <div class="dash-card lg:col-span-8 p-5 sm:p-6 flex flex-col justify-between relative">
+            <div class="flex flex-col sm:flex-row sm:items-start sm:justify-between gap-3 mb-5">
+              <div>
+                <h2 class="text-base sm:text-[17px] font-semibold text-white tracking-tight">Attendance Overview</h2>
+                <p class="text-xs sm:text-[13px] text-gray-400 mt-0.5">Daily attendance composition across the school (Dec 5 – Dec 11)</p>
+              </div>
+
+              <div class="flex items-center gap-4 text-xs font-medium text-gray-300 shrink-0">
+                <span class="inline-flex items-center gap-1.5">
+                  <span class="w-2.5 h-2.5 rounded-[3px] bg-rose-500"></span>
+                  <span>Absent</span>
+                </span>
+                <span class="inline-flex items-center gap-1.5">
+                  <span class="w-2.5 h-2.5 rounded-[3px] bg-amber-400"></span>
+                  <span>Late</span>
+                </span>
+                <span class="inline-flex items-center gap-1.5">
+                  <span class="w-2.5 h-2.5 rounded-[3px] bg-[#17a36c]"></span>
+                  <span>Present</span>
+                </span>
+              </div>
+            </div>
+
+            <div class="relative w-full">
+              <svg id="attendance-bar-chart" viewBox="0 0 760 280" class="w-full h-[255px] sm:h-[275px] overflow-visible select-none" role="img" aria-label="Stacked bar chart of daily attendance from Dec 5 to Dec 11"></svg>
+
+              <!-- Floating Tooltip -->
+              <div id="chart-tooltip" class="hidden pointer-events-none fixed z-40 min-w-[168px] rounded-xl bg-[#161a19] border border-borderStrong shadow-2xl p-3 text-xs tabular-nums">
+                <div id="tooltip-date" class="font-semibold text-white mb-2 pb-1.5 border-b border-white/10">Dec 5, 2026</div>
+                <div class="space-y-1.5 font-mono">
+                  <div class="flex items-center justify-between gap-4">
+                    <span class="inline-flex items-center gap-1.5 font-sans text-gray-300">
+                      <span class="w-2 h-2 rounded-xs bg-[#17a36c]"></span>Present
+                    </span>
+                    <span id="tooltip-present" class="font-semibold text-emerald-400">0</span>
+                  </div>
+                  <div class="flex items-center justify-between gap-4">
+                    <span class="inline-flex items-center gap-1.5 font-sans text-gray-300">
+                      <span class="w-2 h-2 rounded-xs bg-amber-400"></span>Late
+                    </span>
+                    <span id="tooltip-late" class="font-semibold text-amber-400">0</span>
+                  </div>
+                  <div class="flex items-center justify-between gap-4">
+                    <span class="inline-flex items-center gap-1.5 font-sans text-gray-300">
+                      <span class="w-2 h-2 rounded-xs bg-rose-500"></span>Absent
+                    </span>
+                    <span id="tooltip-absent" class="font-semibold text-rose-400">0</span>
+                  </div>
+                  <div class="pt-1.5 mt-1 border-t border-white/10 flex items-center justify-between text-gray-400">
+                    <span class="font-sans">Total</span>
+                    <span id="tooltip-total" class="font-medium text-gray-200">0</span>
+                  </div>
+                </div>
+              </div>
+            </div>
+          </div>
+
+          <!-- Right Card (4 cols): Recent Activity with Interactive Arc Meter UI -->
+          <div class="dash-card lg:col-span-4 p-5 sm:p-6 flex flex-col justify-between">
+            <div>
+              <div class="flex items-start justify-between gap-2">
+                <div>
+                  <h2 class="text-base sm:text-[17px] font-semibold text-white tracking-tight">Recent Activity</h2>
+                  <p class="text-xs sm:text-[13px] text-gray-400 mt-0.5">Submissions and corrections from the last 7 days</p>
+                </div>
+                <!-- Mode Switcher for Arc Meter -->
+                <div class="inline-flex rounded-lg bg-[#0c0e0d] border border-borderSubtle p-0.5 text-[11px] shrink-0" role="group" aria-label="Arc meter metric mode">
+                  <button type="button" id="arc-mode-rate" onclick="setArcMode('rate')" class="px-2 py-1 rounded-md font-medium bg-[#17a36c]/20 text-emerald-300 transition">On-Time</button>
+                  <button type="button" id="arc-mode-cadence" onclick="setArcMode('cadence')" class="px-2 py-1 rounded-md font-medium text-gray-400 hover:text-gray-200 transition">7d Log</button>
+                </div>
+              </div>
+
+              <!-- Arc Meter Gauge Block -->
+              <div class="mt-4 rounded-xl bg-[#0c0e0d]/90 border border-borderSubtle p-3.5">
+                <div class="relative flex flex-col items-center justify-center">
+                  <svg id="activity-arc-svg" viewBox="0 0 220 124" class="w-52 h-[116px] overflow-visible" role="img" aria-label="Recent activity arc meter gauge">
+                    <defs>
+                      <linearGradient id="arcEmeraldGrad" x1="0%" y1="0%" x2="100%" y2="0%">
+                        <stop offset="0%" stop-color="#17a36c"/>
+                        <stop offset="100%" stop-color="#34d399"/>
+                      </linearGradient>
+                    </defs>
+                    <!-- Background Track Arc (180 deg semi-circle from left to right) -->
+                    <path
+                      d="M 22 106 A 88 88 0 0 1 198 106"
+                      fill="none"
+                      stroke="rgba(255, 255, 255, 0.08)"
+                      stroke-width="12"
+                      stroke-linecap="round"
+                    />
+                    <!-- Active Progress Arc -->
+                    <path
+                      id="activity-arc-progress"
+                      d="M 22 106 A 88 88 0 0 1 198 106"
+                      fill="none"
+                      stroke="url(#arcEmeraldGrad)"
+                      stroke-width="12"
+                      stroke-linecap="round"
+                      class="arc-progress-path"
+                    />
+                    <!-- Subtle Tick Marks along the Arc -->
+                    <line x1="22" y1="106" x2="30" y2="106" stroke="rgba(255,255,255,0.22)" stroke-width="1.5"/>
+                    <line x1="110" y1="18" x2="110" y2="26" stroke="rgba(255,255,255,0.22)" stroke-width="1.5"/>
+                    <line x1="198" y1="106" x2="190" y2="106" stroke="rgba(255,255,255,0.22)" stroke-width="1.5"/>
+                  </svg>
+
+                  <!-- Center Readout -->
+                  <div class=" -mt-11 text-center pointer-events-none">
+                    <div id="arc-primary-value" class="text-2xl font-semibold tracking-tight text-white font-mono tabular-nums">86%</div>
+                    <div id="arc-primary-label" class="text-[11px] font-medium text-emerald-400 mt-0.5">Submission Pace</div>
+                  </div>
+                </div>
+
+                <!-- Mini Breakdown Footer inside Arc Meter Card -->
+                <div class="mt-3 pt-2.5 border-t border-white/[0.06] grid grid-cols-3 gap-2 text-center text-[11px] tabular-nums">
+                  <button type="button" onclick="previewActivityHighlight('Grade 8 - D', 92, 'Latest Log')" class="rounded-lg py-1 px-1.5 hover:bg-white/[0.04] transition">
+                    <div class="text-gray-400">Logged</div>
+                    <div id="arc-stat-logged" class="font-mono font-semibold text-white mt-0.5">18 / 21</div>
+                  </button>
+                  <button type="button" onclick="previewActivityHighlight('Grade 7 - C', 86, 'On-Time Rate')" class="rounded-lg py-1 px-1.5 hover:bg-white/[0.04] transition">
+                    <div class="text-gray-400">On-Time</div>
+                    <div id="arc-stat-ontime" class="font-mono font-semibold text-emerald-400 mt-0.5">86%</div>
+                  </button>
+                  <button type="button" onclick="previewActivityHighlight('Grade 8 - D', 75, 'Pending Today')" class="rounded-lg py-1 px-1.5 hover:bg-white/[0.04] transition">
+                    <div class="text-gray-400">Pending</div>
+                    <div id="arc-stat-pending" class="font-mono font-semibold text-amber-400 mt-0.5">1 class</div>
+                  </button>
+                </div>
+              </div>
+
+              <!-- Recent Activity Feed List -->
+              <ul id="recent-activity-list" class="mt-4 divide-y divide-white/[0.06]">
+                <li onclick="previewActivityHighlight('Grade 8 - D', 92, 'Grade 8 - D')" class="activity-row py-2.5 first:pt-1 flex items-start gap-3 cursor-pointer hover:bg-white/[0.02] rounded-lg px-1.5 -mx-1.5 transition">
+                  <span class="mt-0.5 w-5 h-5 rounded-full bg-[#17a36c]/15 border border-[#17a36c]/30 text-emerald-400 flex items-center justify-center shrink-0">
+                    <svg class="w-3 h-3 stroke-[2.4]" fill="none" stroke="currentColor" viewBox="0 0 24 24">
+                      <path stroke-linecap="round" stroke-linejoin="round" d="M5 13l4 4L19 7"/>
+                    </svg>
+                  </span>
+                  <div class="min-w-0 flex-1">
+                    <div class="text-[13px] font-medium text-gray-100 truncate">Attendance submitted — Grade 8 - D</div>
+                    <div class="text-xs text-gray-400 mt-0.5 font-mono tabular-nums">Thu, Dec 10, 2026 · 3:54 PM</div>
+                  </div>
+                </li>
+
+                <li onclick="previewActivityHighlight('Grade 7 - C', 88, 'Grade 7 - C')" class="activity-row py-2.5 flex items-start gap-3 cursor-pointer hover:bg-white/[0.02] rounded-lg px-1.5 -mx-1.5 transition">
+                  <span class="mt-0.5 w-5 h-5 rounded-full bg-[#17a36c]/15 border border-[#17a36c]/30 text-emerald-400 flex items-center justify-center shrink-0">
+                    <svg class="w-3 h-3 stroke-[2.4]" fill="none" stroke="currentColor" viewBox="0 0 24 24">
+                      <path stroke-linecap="round" stroke-linejoin="round" d="M5 13l4 4L19 7"/>
+                    </svg>
+                  </span>
+                  <div class="min-w-0 flex-1">
+                    <div class="text-[13px] font-medium text-gray-100 truncate">Attendance submitted — Grade 7 - C</div>
+                    <div class="text-xs text-gray-400 mt-0.5 font-mono tabular-nums">Thu, Dec 10, 2026 · 3:54 PM</div>
+                  </div>
+                </li>
+
+                <li onclick="previewActivityHighlight('Grade 6 - B', 84, 'Grade 6 - B')" class="activity-row py-2.5 flex items-start gap-3 cursor-pointer hover:bg-white/[0.02] rounded-lg px-1.5 -mx-1.5 transition">
+                  <span class="mt-0.5 w-5 h-5 rounded-full bg-[#17a36c]/15 border border-[#17a36c]/30 text-emerald-400 flex items-center justify-center shrink-0">
+                    <svg class="w-3 h-3 stroke-[2.4]" fill="none" stroke="currentColor" viewBox="0 0 24 24">
+                      <path stroke-linecap="round" stroke-linejoin="round" d="M5 13l4 4L19 7"/>
+                    </svg>
+                  </span>
+                  <div class="min-w-0 flex-1">
+                    <div class="text-[13px] font-medium text-gray-100 truncate">Attendance submitted — Grade 6 - B</div>
+                    <div class="text-xs text-gray-400 mt-0.5 font-mono tabular-nums">Thu, Dec 10, 2026 · 3:54 PM</div>
+                  </div>
+                </li>
+
+                <li onclick="previewActivityHighlight('Grade 5 - A', 80, 'Grade 5 - A')" class="activity-row py-2.5 last:pb-1 flex items-start gap-3 cursor-pointer hover:bg-white/[0.02] rounded-lg px-1.5 -mx-1.5 transition">
+                  <span class="mt-0.5 w-5 h-5 rounded-full bg-[#17a36c]/15 border border-[#17a36c]/30 text-emerald-400 flex items-center justify-center shrink-0">
+                    <svg class="w-3 h-3 stroke-[2.4]" fill="none" stroke="currentColor" viewBox="0 0 24 24">
+                      <path stroke-linecap="round" stroke-linejoin="round" d="M5 13l4 4L19 7"/>
+                    </svg>
+                  </span>
+                  <div class="min-w-0 flex-1">
+                    <div class="text-[13px] font-medium text-gray-100 truncate">Attendance submitted — Grade 5 - A</div>
+                    <div class="text-xs text-gray-400 mt-0.5 font-mono tabular-nums">Thu, Dec 10, 2026 · 3:54 PM</div>
+                  </div>
+                </li>
+              </ul>
+            </div>
+
+            <div class="pt-3.5 mt-2 border-t border-white/[0.06] flex items-center justify-between">
+              <button type="button" onclick="showToast('Showing full 7-day submission & correction history', 'info')" class="inline-flex items-center gap-1.5 text-xs sm:text-[13px] font-medium text-emerald-400 hover:text-emerald-300 transition group">
+                <span>View all activity</span>
+                <svg class="w-3.5 h-3.5 transform group-hover:translate-x-0.5 transition-transform" fill="none" stroke="currentColor" stroke-width="2" viewBox="0 0 24 24">
+                  <path stroke-linecap="round" stroke-linejoin="round" d="M13 7l5 5m0 0l-5 5m5-5H6"/>
+                </svg>
+              </button>
+              <button type="button" onclick="resetArcMeter()" class="text-[11px] text-gray-400 hover:text-gray-200 transition">Reset arc</button>
+            </div>
+          </div>
+
+        </section>
+
+        <!-- ================================================================= -->
+        <!-- 5. SUBMISSION STATUS SECTION                                      -->
+        <!-- ================================================================= -->
+        <section aria-label="Submission Status" class="dash-card p-5 sm:p-6">
+          <div class="flex flex-col md:flex-row md:items-center md:justify-between gap-4 pb-5 border-b border-white/[0.07]">
+            <div>
+              <h2 class="text-base sm:text-[17px] font-semibold text-white tracking-tight">Submission Status</h2>
+              <p class="text-xs sm:text-[13px] text-gray-400 mt-0.5">Classes that still owe today's attendance</p>
+            </div>
+
+            <div class="flex flex-col sm:flex-row sm:items-center gap-3 sm:gap-4">
+              <div class="flex items-center gap-2.5">
+                <span id="submission-summary-text" class="text-xs sm:text-[13px] font-medium text-gray-300 font-mono tabular-nums">3 of 4 submitted</span>
+                <span class="inline-flex items-center px-2.5 py-0.5 rounded-full text-[11px] font-semibold bg-[#17a36c]/15 text-emerald-300 border border-[#17a36c]/30">
+                  Completion
+                </span>
+              </div>
+              <div class="w-full sm:w-44 h-2 rounded-full bg-white/[0.08] overflow-hidden" role="progressbar" aria-valuenow="75" aria-valuemin="0" aria-valuemax="100" aria-label="Attendance submission completion">
+                <div id="submission-progress-bar" class="h-full w-3/4 rounded-full bg-[#17a36c] transition-all duration-300"></div>
+              </div>
+            </div>
+          </div>
+
+          <div class="overflow-x-auto mt-2">
+            <table class="w-full text-left border-collapse min-w-[640px]">
+              <thead>
+                <tr class="border-b border-white/[0.07] text-[11.5px] font-medium uppercase tracking-wider text-gray-400">
+                  <th class="py-3 pr-4">Name</th>
+                  <th class="py-3 px-4">Status</th>
+                  <th class="py-3 px-4">Principal/Teacher</th>
+                  <th class="py-3 px-4">Last updated</th>
+                  <th class="py-3 pl-4 text-right">Action</th>
+                </tr>
+              </thead>
+              <tbody id="submission-table-body" class="divide-y divide-white/[0.06] text-[13px]">
+                <tr data-search="Grade 8 - D Pending Not Submitted Mrs. Sarah Jenkins" class="hover:bg-white/[0.02] transition">
+                  <td class="py-3.5 pr-4 font-medium text-white whitespace-nowrap">Grade 8 - D</td>
+                  <td class="py-3.5 px-4 whitespace-nowrap">
+                    <span class="inline-flex items-center px-2.5 py-0.5 rounded-full text-xs font-medium bg-amber-500/15 text-amber-300 border border-amber-500/25">
+                      Pending / Not Submitted
+                    </span>
+                  </td>
+                  <td class="py-3.5 px-4 text-gray-300 whitespace-nowrap">Mrs. Sarah Jenkins</td>
+                  <td class="py-3.5 px-4 text-gray-500 font-mono tabular-nums whitespace-nowrap">---</td>
+                  <td class="py-3.5 pl-4 text-right whitespace-nowrap">
+                    <button type="button" onclick="sendReminder(this, 'Grade 8 - D', 'Mrs. Sarah Jenkins')" class="inline-flex items-center justify-center px-3 py-1.5 rounded-lg text-xs font-medium bg-white/[0.05] hover:bg-white/[0.1] text-gray-200 hover:text-white border border-borderSubtle hover:border-borderStrong transition">
+                      Send Reminder
+                    </button>
+                  </td>
+                </tr>
+
+                <tr data-search="Grade 5 - A Submitted 3:54 PM" class="hover:bg-white/[0.02] transition">
+                  <td class="py-3.5 pr-4 font-medium text-white whitespace-nowrap">Grade 5 - A</td>
+                  <td class="py-3.5 px-4 whitespace-nowrap">
+                    <span class="inline-flex items-center px-2.5 py-0.5 rounded-full text-xs font-medium bg-[#17a36c]/15 text-emerald-300 border border-[#17a36c]/30">
+                      Submitted
+                    </span>
+                  </td>
+                  <td class="py-3.5 px-4 text-gray-500 font-mono whitespace-nowrap">...</td>
+                  <td class="py-3.5 px-4 text-gray-300 font-mono tabular-nums whitespace-nowrap">3:54 PM</td>
+                  <td class="py-3.5 pl-4 text-right whitespace-nowrap">
+                    <button type="button" onclick="showToast('Viewing attendance roster for Grade 5 - A (3:54 PM)', 'info')" class="inline-flex items-center justify-center px-3 py-1.5 rounded-lg text-xs font-medium bg-white/[0.04] hover:bg-white/[0.09] text-gray-200 hover:text-white border border-borderSubtle hover:border-borderStrong transition">
+                      View Attendance
+                    </button>
+                  </td>
+                </tr>
+
+                <tr data-search="Grade 6 - B Submitted 3:45 PM" class="hover:bg-white/[0.02] transition">
+                  <td class="py-3.5 pr-4 font-medium text-white whitespace-nowrap">Grade 6 - B</td>
+                  <td class="py-3.5 px-4 whitespace-nowrap">
+                    <span class="inline-flex items-center px-2.5 py-0.5 rounded-full text-xs font-medium bg-[#17a36c]/15 text-emerald-300 border border-[#17a36c]/30">
+                      Submitted
+                    </span>
+                  </td>
+                  <td class="py-3.5 px-4 text-gray-500 font-mono whitespace-nowrap">...</td>
+                  <td class="py-3.5 px-4 text-gray-300 font-mono tabular-nums whitespace-nowrap">3:45 PM</td>
+                  <td class="py-3.5 pl-4 text-right whitespace-nowrap">
+                    <button type="button" onclick="showToast('Viewing attendance roster for Grade 6 - B (3:45 PM)', 'info')" class="inline-flex items-center justify-center px-3 py-1.5 rounded-lg text-xs font-medium bg-white/[0.04] hover:bg-white/[0.09] text-gray-200 hover:text-white border border-borderSubtle hover:border-borderStrong transition">
+                      View Attendance
+                    </button>
+                  </td>
+                </tr>
+
+                <tr data-search="Grade 7 - C Submitted 3:30 PM" class="hover:bg-white/[0.02] transition">
+                  <td class="py-3.5 pr-4 font-medium text-white whitespace-nowrap">Grade 7 - C</td>
+                  <td class="py-3.5 px-4 whitespace-nowrap">
+                    <span class="inline-flex items-center px-2.5 py-0.5 rounded-full text-xs font-medium bg-[#17a36c]/15 text-emerald-300 border border-[#17a36c]/30">
+                      Submitted
+                    </span>
+                  </td>
+                  <td class="py-3.5 px-4 text-gray-500 font-mono whitespace-nowrap">...</td>
+                  <td class="py-3.5 px-4 text-gray-300 font-mono tabular-nums whitespace-nowrap">3:30 PM</td>
+                  <td class="py-3.5 pl-4 text-right whitespace-nowrap">
+                    <button type="button" onclick="showToast('Viewing attendance roster for Grade 7 - C (3:30 PM)', 'info')" class="inline-flex items-center justify-center px-3 py-1.5 rounded-lg text-xs font-medium bg-white/[0.04] hover:bg-white/[0.09] text-gray-200 hover:text-white border border-borderSubtle hover:border-borderStrong transition">
+                      View Attendance
+                    </button>
+                  </td>
+                </tr>
+              </tbody>
+            </table>
+          </div>
+        </section>
+
+      </main>
+    </div>
+  </div>
+
+  <!-- Toast Container -->
+  <div id="toast-container" class="fixed bottom-5 right-5 z-50 flex flex-col gap-2.5 max-w-sm w-full px-4 sm:px-0"></div>
+
+  <!-- ===================================================================== -->
+  <!-- EMBEDDED APPLICATION LOGIC                                            -->
+  <!-- ===================================================================== -->
+  <script>
+    /**
+     * 7-day attendance dataset for Dec 5 – Dec 11, 2026.
+     */
+    const DAILY_ATTENDANCE = [
+      { label: 'Dec 5',  fullDate: 'Sat, Dec 5, 2026',  present: 12, late: 3, absent: 3 },
+      { label: 'Dec 6',  fullDate: 'Sun, Dec 6, 2026',  present: 14, late: 0, absent: 1 },
+      { label: 'Dec 7',  fullDate: 'Mon, Dec 7, 2026',  present: 13, late: 2, absent: 3 },
+      { label: 'Dec 8',  fullDate: 'Tue, Dec 8, 2026',  present: 14, late: 0, absent: 4 },
+      { label: 'Dec 9',  fullDate: 'Wed, Dec 9, 2026',  present: 10, late: 5, absent: 0 },
+      { label: 'Dec 10', fullDate: 'Thu, Dec 10, 2026', present: 13, late: 4, absent: 2 },
+      { label: 'Dec 11', fullDate: 'Fri, Dec 11, 2026', present: 9,  late: 4, absent: 2 },
+    ];
+
+    /**
+     * Arc meter state presets for Recent Activity.
+     */
+    const ARC_MODES = {
+      rate: {
+        percent: 86,
+        displayValue: '86%',
+        label: 'Submission Pace',
+        logged: '18 / 21',
+        onTime: '86%',
+        pending: '1 class'
+      },
+      cadence: {
+        percent: 85.7,
+        displayValue: '18 / 21',
+        label: '7-Day Logs Filed',
+        logged: '18 / 21',
+        onTime: '86%',
+        pending: '3 missed'
+      }
+    };
+
+    let currentArcMode = 'rate';
+
+    /**
+     * Updates the semi-circular SVG arc stroke-dashoffset based on a 0–100 percentage.
+     * Path length of semi-circle radius 88 is PI * 88 ≈ 276.46.
+     */
+    function setArcPercentage(percent, valueText, labelText) {
+      const arcEl = document.getElementById('activity-arc-progress');
+      const valEl = document.getElementById('arc-primary-value');
+      const lblEl = document.getElementById('arc-primary-label');
+      if (!arcEl || !valEl || !lblEl) return;
+
+      const totalLength = arcEl.getTotalLength();
+      arcEl.style.strokeDasharray = String(totalLength);
+
+      const clamped = Math.max(0, Math.min(100, Number(percent) || 0));
+      const offset = totalLength * (1 - clamped / 100);
+      arcEl.style.strokeDashoffset = String(offset);
+
+      valEl.textContent = valueText;
+      lblEl.textContent = labelText;
+    }
+
+    function setArcMode(mode) {
+      if (!ARC_MODES[mode]) return;
+      currentArcMode = mode;
+
+      const rateBtn = document.getElementById('arc-mode-rate');
+      const cadenceBtn = document.getElementById('arc-mode-cadence');
+
+      if (mode === 'rate') {
+        rateBtn.className = 'px-2 py-1 rounded-md font-medium bg-[#17a36c]/20 text-emerald-300 transition';
+        cadenceBtn.className = 'px-2 py-1 rounded-md font-medium text-gray-400 hover:text-gray-200 transition';
+      } else {
+        cadenceBtn.className = 'px-2 py-1 rounded-md font-medium bg-[#17a36c]/20 text-emerald-300 transition';
+        rateBtn.className = 'px-2 py-1 rounded-md font-medium text-gray-400 hover:text-gray-200 transition';
+      }
+
+      const preset = ARC_MODES[mode];
+      document.getElementById('arc-stat-logged').textContent = preset.logged;
+      document.getElementById('arc-stat-ontime').textContent = preset.onTime;
+      document.getElementById('arc-stat-pending').textContent = preset.pending;
+      setArcPercentage(preset.percent, preset.displayValue, preset.label);
+    }
+
+    function previewActivityHighlight(className, score, label) {
+      setArcPercentage(score, `${score}%`, label);
+      showToast(`Inspected ${className} recent submission score (${score}%)`, 'info');
+    }
+
+    function resetArcMeter() {
+      setArcMode(currentArcMode);
+      showToast('Arc meter reset to default summary', 'info');
+    }
+
+    /**
+     * Renders the stacked bar chart inside #attendance-bar-chart.
+     */
+    function renderStackedBarChart() {
+      const svg = document.getElementById('attendance-bar-chart');
+      if (!svg) return;
+
+      const svgNS = 'http://www.w3.org/2000/svg';
+      const width = 760;
+      const height = 280;
+      const margin = { top: 14, right: 16, bottom: 34, left: 36 };
+      const plotWidth = width - margin.left - margin.right;
+      const plotHeight = height - margin.top - margin.bottom;
+      const maxY = 20;
+      const ticks = [0, 5, 10, 15, 20];
+
+      while (svg.firstChild) {
+        svg.removeChild(svg.firstChild);
+      }
+
+      const createEl = (tag, attrs = {}) => {
+        const el = document.createElementNS(svgNS, tag);
+        for (const [k, v] of Object.entries(attrs)) {
+          el.setAttribute(k, v);
+        }
+        return el;
+      };
+
+      const yScale = (val) => margin.top + plotHeight - (val / maxY) * plotHeight;
+
+      ticks.forEach((tick) => {
+        const yPos = yScale(tick);
+        const isZero = tick === 0;
+
+        svg.appendChild(createEl('line', {
+          x1: margin.left,
+          x2: width - margin.right,
+          y1: yPos,
+          y2: yPos,
+          stroke: isZero ? 'rgba(255, 255, 255, 0.12)' : 'rgba(255, 255, 255, 0.06)',
+          'stroke-width': '1',
+          'stroke-dasharray': isZero ? 'none' : '3 3'
+        }));
+
+        const label = createEl('text', {
+          x: margin.left - 10,
+          y: yPos + 4,
+          'text-anchor': 'end',
+          fill: '#9ca3af',
+          'font-size': '11',
+          class: 'tabular-nums'
+        });
+        label.textContent = String(tick);
+        svg.appendChild(label);
+      });
+
+      const stepX = plotWidth / DAILY_ATTENDANCE.length;
+      const barWidth = Math.min(22, stepX * 0.24);
+
+      DAILY_ATTENDANCE.forEach((day, idx) => {
+        const centerX = margin.left + stepX * idx + stepX / 2;
+        const barX = centerX - barWidth / 2;
+
+        const group = createEl('g', {
+          class: 'bar-group',
+          tabindex: '0',
+          'aria-label': `${day.fullDate}: Present ${day.present}, Late ${day.late}, Absent ${day.absent}`
+        });
+
+        group.appendChild(createEl('rect', {
+          x: centerX - stepX * 0.42,
+          y: margin.top,
+          width: stepX * 0.84,
+          height: plotHeight,
+          fill: 'transparent'
+        }));
+
+        let currentY = margin.top + plotHeight;
+
+        if (day.present > 0) {
+          const segH = (day.present / maxY) * plotHeight;
+          currentY -= segH;
+          group.appendChild(createEl('rect', {
+            x: barX,
+            y: currentY,
+            width: barWidth,
+            height: segH,
+            rx: day.late === 0 && day.absent === 0 ? 3 : 1.5,
+            fill: '#17a36c',
+            class: 'bar-segment'
+          }));
+        }
+
+        if (day.late > 0) {
+          const segH = (day.late / maxY) * plotHeight;
+          currentY -= segH;
+          group.appendChild(createEl('rect', {
+            x: barX,
+            y: currentY,
+            width: barWidth,
+            height: segH,
+            rx: day.absent === 0 ? 3 : 1.5,
+            fill: '#f59e0b',
+            class: 'bar-segment'
+          }));
+        }
+
+        if (day.absent > 0) {
+          const segH = (day.absent / maxY) * plotHeight;
+          currentY -= segH;
+          group.appendChild(createEl('rect', {
+            x: barX,
+            y: currentY,
+            width: barWidth,
+            height: segH,
+            rx: 3,
+            fill: '#ef4444',
+            class: 'bar-segment'
+          }));
+        }
+
+        const xLabel = createEl('text', {
+          x: centerX,
+          y: height - 10,
+          'text-anchor': 'middle',
+          fill: '#9ca3af',
+          'font-size': '11',
+          class: 'tabular-nums'
+        });
+        xLabel.textContent = day.label;
+        group.appendChild(xLabel);
+
+        const showTip = (clientX, clientY) => positionTooltip(day, clientX, clientY);
+        group.addEventListener('mousemove', (e) => showTip(e.clientX, e.clientY));
+        group.addEventListener('mouseenter', (e) => showTip(e.clientX, e.clientY));
+        group.addEventListener('touchstart', (e) => {
+          const touch = e.touches[0];
+          if (touch) showTip(touch.clientX, touch.clientY);
+        }, { passive: true });
+        group.addEventListener('mouseleave', hideTooltip);
+        group.addEventListener('blur', hideTooltip);
+
+        svg.appendChild(group);
+      });
+    }
+
+    function positionTooltip(day, clientX, clientY) {
+      const tooltip = document.getElementById('chart-tooltip');
+      if (!tooltip) return;
+
+      document.getElementById('tooltip-date').textContent = day.fullDate;
+      document.getElementById('tooltip-present').textContent = String(day.present);
+      document.getElementById('tooltip-late').textContent = String(day.late);
+      document.getElementById('tooltip-absent').textContent = String(day.absent);
+      document.getElementById('tooltip-total').textContent = String(day.present + day.late + day.absent);
+
+      tooltip.classList.remove('hidden');
+
+      const offset = 14;
+      const rect = tooltip.getBoundingClientRect();
+      let left = clientX + offset;
+      let top = clientY - rect.height / 2;
+
+      if (left + rect.width > window.innerWidth - 12) {
+        left = clientX - rect.width - offset;
+      }
+      if (top < 12) top = 12;
+      if (top + rect.height > window.innerHeight - 12) {
+        top = window.innerHeight - rect.height - 12;
+      }
+
+      tooltip.style.left = `${left}px`;
+      tooltip.style.top = `${top}px`;
+    }
+
+    function hideTooltip() {
+      document.getElementById('chart-tooltip')?.classList.add('hidden');
+    }
+
+    function toggleMobileSidebar(open) {
+      const sidebar = document.getElementById('sidebar');
+      const backdrop = document.getElementById('mobile-backdrop');
+      if (!sidebar || !backdrop) return;
+
+      if (open) {
+        sidebar.classList.remove('-translate-x-full');
+        backdrop.classList.remove('hidden');
+      } else {
+        sidebar.classList.add('-translate-x-full');
+        backdrop.classList.add('hidden');
+      }
+    }
+
+    function setActiveNav(name, clickedEl) {
+      document.querySelectorAll('.nav-item').forEach((btn) => {
+        btn.classList.remove('bg-[#17a36c]/15', 'text-emerald-300', 'border-[#17a36c]/30');
+        btn.classList.add('text-gray-400', 'border-transparent');
+        const icon = btn.querySelector('svg');
+        if (icon) icon.classList.remove('text-[#17a36c]');
+      });
+
+      if (clickedEl) {
+        clickedEl.classList.remove('text-gray-400', 'border-transparent');
+        clickedEl.classList.add('bg-[#17a36c]/15', 'text-emerald-300', 'border-[#17a36c]/30');
+        const icon = clickedEl.querySelector('svg');
+        if (icon) icon.classList.add('text-[#17a36c]');
+      }
+
+      toggleMobileSidebar(false);
+      if (name !== 'Dashboard') {
+        showToast(`Switched view to ${name}`, 'info');
+      }
+    }
+
+    function toggleDropdown(id) {
+      ['date-menu', 'year-menu'].forEach((menuId) => {
+        const el = document.getElementById(menuId);
+        if (!el) return;
+        if (menuId === id) {
+          el.classList.toggle('hidden');
+        } else {
+          el.classList.add('hidden');
+        }
+      });
+    }
+
+    function selectDateOption(label) {
+      document.getElementById('selected-date-label').textContent = label;
+      document.getElementById('date-menu').classList.add('hidden');
+      showToast(`Showing attendance data for ${label}`, 'info');
+    }
+
+    function selectYearOption(year) {
+      document.getElementById('selected-year-label').textContent = year;
+      document.getElementById('year-menu').classList.add('hidden');
+      showToast(`Academic year set to ${year}`, 'info');
+    }
+
+    document.addEventListener('click', (e) => {
+      if (!e.target.closest('#date-menu') && !e.target.closest('button[onclick*="date-menu"]')) {
+        document.getElementById('date-menu')?.classList.add('hidden');
+      }
+      if (!e.target.closest('#year-menu') && !e.target.closest('button[onclick*="year-menu"]')) {
+        document.getElementById('year-menu')?.classList.add('hidden');
+      }
+    });
+
+    function handleSearchFilter(query) {
+      const q = query.trim().toLowerCase();
+
+      document.querySelectorAll('#submission-table-body tr').forEach((row) => {
+        const hay = (row.getAttribute('data-search') || row.textContent).toLowerCase();
+        row.classList.toggle('hidden', q.length > 0 && !hay.includes(q));
+      });
+
+      document.querySelectorAll('#recent-activity-list li').forEach((item) => {
+        const hay = item.textContent.toLowerCase();
+        item.classList.toggle('hidden', q.length > 0 && !hay.includes(q));
+      });
+    }
+
+    function sendReminder(btn, className, teacherName) {
+      btn.textContent = 'Reminder Sent';
+      btn.disabled = true;
+      btn.classList.remove('bg-white/[0.05]', 'hover:bg-white/[0.1]', 'text-gray-200');
+      btn.classList.add('bg-[#17a36c]/15', 'text-emerald-300', 'border-[#17a36c]/30', 'cursor-default');
+      showToast(`Reminder sent to ${teacherName} for ${className}`, 'success');
+    }
+
+    function showToast(message, type = 'info') {
+      const container = document.getElementById('toast-container');
+      if (!container) return;
+
+      const toast = document.createElement('div');
+      const accentClasses = type === 'success'
+        ? 'border-[#17a36c]/40 bg-[#111b17] text-emerald-100'
+        : 'border-borderStrong bg-[#141716] text-gray-100';
+
+      toast.className = `pointer-events-auto flex items-center justify-between gap-3 px-4 py-3 rounded-xl border shadow-2xl text-xs sm:text-[13px] font-medium transition-all duration-200 toast-enter ${accentClasses}`;
+
+      const iconSvg = type === 'success'
+        ? `<svg class="w-4 h-4 text-emerald-400 shrink-0" fill="none" stroke="currentColor" stroke-width="2.2" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" d="M5 13l4 4L19 7"/></svg>`
+        : `<svg class="w-4 h-4 text-emerald-400 shrink-0" fill="none" stroke="currentColor" stroke-width="2" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" d="M13 16h-1v-4h-1m1-4h.01M21 12a9 9 0 11-18 0 9 9 0 0118 0z"/></svg>`;
+
+      toast.innerHTML = `
+        <div class="flex items-center gap-2.5 min-w-0">
+          ${iconSvg}
+          <span class="truncate">${message}</span>
+        </div>
+      `;
+
+      container.appendChild(toast);
+
+      setTimeout(() => {
+        toast.classList.remove('toast-enter');
+        toast.classList.add('toast-exit');
+        setTimeout(() => toast.remove(), 220);
+      }, 3200);
+    }
+
+    window.addEventListener('DOMContentLoaded', () => {
+      renderStackedBarChart();
+      setArcMode('rate');
+    });
+  </script>
+</body>
+</html>
