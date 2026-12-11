@@ -2,7 +2,7 @@
 
 import { z } from "zod";
 
-import { ATTENDANCE_STATUSES, ROLES, TIMEZONES } from "./constants";
+import { ATTENDANCE_STATUSES, INVITATION_ROLES, ROLES, TIMEZONES } from "./constants";
 
 export const passwordSchema = z
   .string()
@@ -61,6 +61,7 @@ export type UpdateSchoolInput = z.infer<typeof updateSchoolSchema>;
 
 export const inviteTeacherSchema = z.object({
   email: z.string().trim().toLowerCase().email("Enter a valid email address"),
+  role: z.enum(INVITATION_ROLES),
 });
 export type InviteTeacherInput = z.infer<typeof inviteTeacherSchema>;
 

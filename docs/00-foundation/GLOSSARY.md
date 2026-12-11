@@ -17,8 +17,9 @@ Fix the meaning of every domain term and the exact spelling of every canonical n
 |---|---|
 | **School** | The tenant. A self-service created organization that owns classes, students, invitations, attendance. Everything School-owned carries a `school_id`. |
 | **Principal** | The management role within one School, held via Membership. Full management authority inside that School; no cross-School or platform authority. |
+| **Vice Principal** | The staff-management role within one School, held via Membership (AD-18). Operates under the Principal: sees School data as a member and may submit **teacher attendance**; holds no management authority (students, classes, invitations and corrections remain Principal-only). |
 | **Teacher** | The staff role within one School, held via Membership. Can submit attendance only for classes with an active Teacher assignment. |
-| **Membership** | A row in `school_memberships`: one profile in one School with exactly one role. Created only by `create_school` (creator → Principal) or `accept_school_invitation` (→ Teacher). |
+| **Membership** | A row in `school_memberships`: one profile in one School with exactly one role. Created only by `create_school` (creator → Principal) or `accept_school_invitation` (→ Teacher or Vice Principal per the invitation's role). |
 | **School invitation** | A pending offer of a Teacher Membership, addressed to an email: single-use token with expiry, hashed at rest. Grants nothing until accepted. |
 | **Academic year** | A per-School period (label, start/end dates) framing classes and enrollments. Exactly one is *current* per School in the MVP; auto-created with the School (AD-03). |
 | **Class** | A teaching unit within a School and academic year (e.g. "Grade 5 – A"). Named uniquely within its academic year; archivable, never hard-deleted. |
@@ -42,14 +43,14 @@ Fix the meaning of every domain term and the exact spelling of every canonical n
 
 ## Naming registry
 
-### Tables (11 — exhaustive for the MVP)
+### Tables (13 — exhaustive for the MVP)
 
 | # | Table | One-line purpose |
 |---|---|---|
 | 1 | `profiles` | One row per Account; global identity anchor for memberships and attributions. |
 | 2 | `schools` | Tenant root: name, timezone (AD-01). |
-| 3 | `school_memberships` | Profile ↔ School with role `principal` \| `teacher`. |
-| 4 | `school_invitations` | Pending Teacher invitations: email, token hash, expiry, status. |
+| 3 | `school_memberships` | Profile ↔ School with role `principal` \| `vice_principal` \| `teacher` (AD-18). |
+| 4 | `school_invitations` | Pending Teacher/Vice Principal invitations: email, role, token hash, expiry, status. |
 | 5 | `academic_years` | Per-School period; `is_current` on exactly one per School. |
 | 6 | `classes` | Teaching unit per School + academic year; archivable. |
 | 7 | `students` | School-owned learner record. |
@@ -57,6 +58,8 @@ Fix the meaning of every domain term and the exact spelling of every canonical n
 | 9 | `teacher_assignments` | Teacher Membership ↔ Class; active or ended. |
 | 10 | `attendance_sessions` | One per Class per date; created only by `submit_attendance`. |
 | 11 | `attendance_records` | One per Student per Attendance session; status + correction audit columns. |
+| 12 | `teacher_attendance_sessions` | One per School per date; created only by `submit_teacher_attendance` (AD-19). |
+| 13 | `teacher_attendance_records` | One per teacher Membership per Teacher Attendance session; status only (no corrections in v1, AD-19). |
 
 No additional tables may be introduced in the MVP without an ADR and an update to this registry.
 
@@ -64,7 +67,8 @@ No additional tables may be introduced in the MVP without an ADR and an update t
 
 | Value domain | Values (exhaustive) |
 |---|---|
-| `school_memberships.role` | `principal` · `teacher` |
+| `school_memberships.role` | `principal` · `vice_principal` · `teacher` (AD-18) |
+| `school_invitations.role` | `teacher` · `vice_principal` (AD-18) |
 | Attendance status | `present` · `absent` · `late` |
 | `class_students.status` (Enrollment) | `active` · `inactive` |
 | `school_invitations.status` | `pending` · `accepted` · `expired` · `revoked` |
@@ -72,17 +76,18 @@ No additional tables may be introduced in the MVP without an ADR and an update t
 | `attendance_sessions` | No status column in the MVP — existence means submitted; `submitted_at` / `submitted_by` recorded. |
 | `classes` lifecycle | `archived_at` timestamp (NULL = active) — no separate status enum. |
 
-### RPC functions (7 — exhaustive, names locked)
+### RPC functions (8 — exhaustive, names locked)
 
 Signatures and error contracts are specified in `02-database/RPC_FUNCTIONS.md` (planned); names and purposes are locked here.
 
 | RPC | Purpose | Authorized caller |
 |---|---|---|
 | `create_school` | Create School + current academic year + creator's Principal Membership in one transaction. | Any authenticated user |
-| `create_school_invitation` | Create a single-use School invitation; returns the raw token for delivery. | Principal of the School |
-| `accept_school_invitation` | Consume a valid token; create the Teacher Membership. | Any authenticated user holding the token |
+| `create_school_invitation` | Create a single-use School invitation for a Teacher or Vice Principal (AD-18); returns the raw token for delivery. | Principal of the School |
+| `accept_school_invitation` | Consume a valid token; create the Membership with the invitation's role. | Any authenticated user holding the token |
 | `assign_teacher_to_class` | Attach a Teacher Membership to a Class (rejects duplicates). | Principal of the School |
 | `submit_attendance` | Atomically create the Attendance session + records for one Class and date. | Teacher with an active assignment to the Class |
+| `submit_teacher_attendance` | Atomically create the Teacher Attendance session + records for one School and date (AD-19). | Vice Principal or Principal of the School |
 | `correct_attendance` | Update records of a submitted session; stamps audit columns. | Principal of the School |
 | `class_day_summary` | Per-class summary for a date (or range): submitted flag + status counts. | Member of the School |
 

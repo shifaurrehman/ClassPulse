@@ -10,6 +10,7 @@ import { toast } from "sonner";
 import {
   parseClassPulseError,
   qk,
+  roleLabel,
   webRoutes,
   type CreateSchoolInput,
   createSchoolSchema,
@@ -63,7 +64,7 @@ function SchoolCard({ membership }: { membership: { id: string; role: Role; scho
       <CardHeader className="pb-2">
         <CardTitle className="text-base">{membership.school.name}</CardTitle>
         <CardDescription>
-          {membership.role === "principal" ? "Principal" : "Teacher"} · {membership.school.timezone}
+          {roleLabel(membership.role)} · {membership.school.timezone}
         </CardDescription>
       </CardHeader>
       <CardContent className="text-sm text-muted-foreground">Open workspace →</CardContent>

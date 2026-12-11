@@ -18,7 +18,7 @@ import {
 import Link from "next/link";
 import { usePathname, useRouter } from "next/navigation";
 
-import { webRoutes, type Role } from "@classpulse/shared";
+import { roleLabel, webRoutes, type Role } from "@classpulse/shared";
 
 import { cn } from "cn";
 
@@ -31,16 +31,8 @@ import {
   DropdownMenuSeparator,
   DropdownMenuTrigger,
 } from "@/components/ui/dropdown-menu";
-import {
-  Select,
-  SelectContent,
-  SelectItem,
-  SelectTrigger,
-  SelectValue,
-} from "@/components/ui/select";
 import { ThemeToggle } from "@/components/theme-toggle";
 import { useAuth } from "@/lib/auth-context";
-import { useClearSchoolCache, useMySchools } from "@/lib/api";
 import { useSchoolStore } from "@/lib/school-store";
 
 /** F16 / FR-NAV-01: navigation renders from the resolved role. */
@@ -50,7 +42,7 @@ function navFor(schoolId: string, role: Role): Array<{ href: string; label: stri
     { href: webRoutes.classes(schoolId), label: "Classes", icon: SchoolIcon },
     { href: webRoutes.attendance(schoolId), label: "Attendance", icon: CalendarCheckIcon },
   ];
-  if (role === "principal") {
+  if (role === "principal" || role === "vice_principal") {
     base.splice(2, 0, { href: webRoutes.students(schoolId), label: "Students", icon: UsersIcon });
     base.splice(3, 0, { href: webRoutes.teachers(schoolId), label: "Teachers", icon: UserCogIcon });
   }
@@ -72,26 +64,16 @@ function Wordmark() {
   );
 }
 
-/** School switcher (F04) — shared by the sidebar and the mobile top bar. */
-function SchoolSwitcher({ schoolId, memberships, onSwitch }: {
-  schoolId: string;
-  memberships: Array<{ school: { id: string; name: string }; role: string }>;
-  onSwitch: (nextId: string) => void;
-}) {
+/** Current school context (F04) — switching happens via "All my Schools". */
+function CurrentSchool({ schoolName, role }: { schoolName: string; role: Role }) {
   return (
-    <Select value={schoolId} onValueChange={onSwitch}>
-      <SelectTrigger className="w-full">
-        <Building2Icon aria-hidden="true" className="size-3.5 shrink-0 text-ink-muted" />
-        <SelectValue placeholder="Switch School" />
-      </SelectTrigger>
-      <SelectContent>
-        {memberships.map((m) => (
-          <SelectItem key={m.school.id} value={m.school.id}>
-            {m.school.name} · {m.role === "principal" ? "Principal" : "Teacher"}
-          </SelectItem>
-        ))}
-      </SelectContent>
-    </Select>
+    <div className="flex items-center gap-2.5 rounded-md border border-line bg-subtle/50 px-3 py-2">
+      <Building2Icon aria-hidden="true" className="size-4 shrink-0 text-ink-muted" />
+      <div className="min-w-0">
+        <p className="truncate text-sm font-medium text-ink-primary">{schoolName}</p>
+        <p className="text-xs text-ink-muted">{roleLabel(role)}</p>
+      </div>
+    </div>
   );
 }
 
@@ -151,8 +133,6 @@ export function SchoolShell({
   const pathname = usePathname();
   const router = useRouter();
   const { signOut } = useAuth();
-  const { data: memberships } = useMySchools();
-  const clearCache = useClearSchoolCache();
   const setActive = useSchoolStore((s) => s.setActive);
   // Drawer state is derived: it is open only on the route it was opened at,
   // so any navigation closes it without a reset effect.
@@ -168,12 +148,6 @@ export function SchoolShell({
   }, [schoolId, schoolName, role, timezone, setActive]);
 
   const nav = navFor(schoolId, role);
-
-  const switchSchool = (nextId: string) => {
-    if (nextId === schoolId) return;
-    clearCache(); // FR-SCHOOL-06
-    router.push(webRoutes.dashboard(nextId));
-  };
 
   return (
     <div className="min-h-screen bg-canvas">
@@ -222,7 +196,7 @@ export function SchoolShell({
         </div>
 
         <div className="px-3">
-          <SchoolSwitcher schoolId={schoolId} memberships={memberships ?? []} onSwitch={switchSchool} />
+          <CurrentSchool schoolName={schoolName} role={role} />
         </div>
 
         <nav className="flex-1 space-y-1 overflow-y-auto px-3 py-4" aria-label="School navigation">

@@ -151,13 +151,33 @@ language sql stable security invoker set search_path = ''
 
 `SECURITY INVOKER` — it reads through the caller's RLS. Body: validate `is_school_member(p_school_id)` (else `forbidden`), then left-join active classes → active roster counts → the date's session and its status counts. Unsubmitted classes return `is_submitted = false` with null counts (F13). Serves the Principal overview on both apps; per-teacher lists come from regular table selects under RLS.
 
+## 8. `submit_teacher_attendance` (AD-18, AD-19)
+
+```sql
+create function public.submit_teacher_attendance(p_school_id uuid, p_records jsonb)
+returns table (session_id uuid, present int, absent int, late int)
+```
+
+| Step | Action | Failure | Rule |
+|---|---|---|---|
+| 1 | Load school; exists | `not_found` | — |
+| 2 | Caller `has_school_role(p_school_id, 'vice_principal')` **or** `has_school_role(p_school_id, 'principal')` | `forbidden` | AD-18 |
+| 3 | School-local date is derived from `schools.timezone` server-side (no date parameter — same authority model as AR-08) | — | — |
+| 4 | Validate `p_records` is an array of `{membership_id, status}`; every `status in ('present','absent','late')`; no duplicate `membership_id` | `invalid_input` | FR-ATT-07 analogue |
+| 5 | Compute roster: **all** `school_memberships` with `role='teacher'` for the School; the **sets must be equal** — no missing, no unknown memberships | `roster_mismatch` | AD-19 (snapshot) |
+| 6 | `insert into teacher_attendance_sessions … on conflict (school_id, session_date) do nothing returning id` — no row returned ⇒ | `already_submitted` | AD-19 (one per School per day) |
+| 7 | Bulk-insert one `teacher_attendance_records` row per roster membership with the submitted status | — | AD-19 |
+| 8 | Return session id + per-status counts | — | — |
+
+One function call = one transaction (AR-04 analogue). **No correction RPC in v1** (AD-19) — a submitted day is immutable; `teacher_attendance_records` carries no correction columns.
+
 ## Grants
 
 ```sql
 revoke all on function public.create_school(text, text) from public, anon;
--- …identical for the other six…
+-- …identical for the other seven…
 grant execute on function public.create_school(text, text) to authenticated;
--- …identical for the other six…
+-- …identical for the other seven…
 ```
 
 Sequence-level flows using these contracts: [../03-backend/INVITATION_WORKFLOW.md](../03-backend/INVITATION_WORKFLOW.md), [../03-backend/ATTENDANCE_WORKFLOW.md](../03-backend/ATTENDANCE_WORKFLOW.md).

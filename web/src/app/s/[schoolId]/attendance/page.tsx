@@ -48,6 +48,7 @@ import {
   useHistory,
   useSessionIdForClassDate,
 } from "@/lib/api";
+import { TeacherAttendancePanel } from "@/components/attendance/teacher-attendance-panel";
 import { getSupabaseBrowserClient } from "@/lib/supabase/client";
 import { useSchoolStore } from "@/lib/school-store";
 
@@ -271,6 +272,8 @@ function AttendanceContent() {
   const params = useSearchParams();
   const timezone = useSchoolStore((s) => s.active?.timezone ?? "UTC");
   const today = schoolToday(timezone);
+  const role = useSchoolStore((s) => s.active?.role);
+  const canTakeTeacherAttendance = role === "principal" || role === "vice_principal";
   const [date, setDate] = useState(params.get("date") ?? today);
   const [range, setRange] = useState({ from: addDays(today, -6), to: today });
   const sessionParam = params.get("session");
@@ -297,6 +300,7 @@ function AttendanceContent() {
       <Tabs defaultValue="day">
         <TabsList>
           <TabsTrigger value="day">Day view</TabsTrigger>
+          {canTakeTeacherAttendance && <TabsTrigger value="teachers">Teachers</TabsTrigger>}
           <TabsTrigger value="history">History</TabsTrigger>
         </TabsList>
 
@@ -381,6 +385,12 @@ function AttendanceContent() {
             />
           ) : null}
         </TabsContent>
+
+        {canTakeTeacherAttendance && (
+          <TabsContent value="teachers" className="space-y-4">
+            <TeacherAttendancePanel schoolId={schoolId} today={today} timeZone={timezone} />
+          </TabsContent>
+        )}
 
         <TabsContent value="history" className="space-y-4">
           <div className="flex flex-wrap items-end gap-2">

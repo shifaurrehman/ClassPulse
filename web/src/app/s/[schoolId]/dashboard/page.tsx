@@ -7,6 +7,7 @@ import {
   Clock3Icon,
   GaugeIcon,
   GraduationCapIcon,
+  UserCheckIcon,
   UserXIcon,
   UsersIcon,
 } from "lucide-react";
@@ -34,7 +35,7 @@ import {
   TableHeader,
   TableRow,
 } from "@/components/ui/table";
-import { useAttendanceTrend, useDaySummary, useMyTeacherAssignments } from "@/lib/api";
+import { useAttendanceTrend, useDaySummary, useMyTeacherAssignments, useTeacherAttendance } from "@/lib/api";
 import { useSchoolStore } from "@/lib/school-store";
 
 type Totals = { present: number; late: number; absent: number; total: number };
@@ -245,6 +246,7 @@ export default function DashboardPage() {
   const summary = useDaySummary(schoolId, today);
   const summaryPrev = useDaySummary(schoolId, yesterday);
   const trend = useAttendanceTrend(schoolId, weekAgo, today);
+  const teacherAttendance = useTeacherAttendance(schoolId, today);
   const myClasses = useMyTeacherAssignments(schoolId);
 
   const totals = useMemo(() => totalsFor(summary.data ?? []), [summary.data]);
@@ -261,6 +263,12 @@ export default function DashboardPage() {
     () => (summary.data ?? []).filter((r) => myClassIds.has(r.class_id)),
     [summary.data, myClassIds],
   );
+
+  // Teacher attendance KPIs (AD-19): undefined until the day's submission
+  // exists — the tiles render "—", never a fake zero.
+  const teacherRecords = teacherAttendance.data?.records;
+  const teachersPresent = teacherRecords?.filter((r) => r.status === "present").length ?? null;
+  const teachersAbsent = teacherRecords?.filter((r) => r.status === "absent").length ?? null;
 
   return (
     <div className="space-y-6">
@@ -303,9 +311,9 @@ export default function DashboardPage() {
         <>
           <Section index={0}>
             {summary.isLoading ? (
-              <KpiRowSkeleton />
+              <KpiRowSkeleton tiles={5} />
             ) : (
-              <div className="grid gap-4 sm:grid-cols-2 xl:grid-cols-4">
+              <div className="grid gap-4 sm:grid-cols-2 xl:grid-cols-5">
                 <KpiTile
                   label="Attendance rate"
                   icon={GaugeIcon}
@@ -326,18 +334,23 @@ export default function DashboardPage() {
                   spark={(trend.data?.points ?? []).map((p) => p.present)}
                 />
                 <KpiTile
-                  label="Late"
-                  icon={Clock3Icon}
-                  value={totals.total > 0 ? totals.late : null}
-                  delta={hasYesterday ? delta(totals.late, prevTotals.late, false) : null}
-                  spark={(trend.data?.points ?? []).map((p) => p.late)}
-                />
-                <KpiTile
                   label="Absent"
                   icon={UserXIcon}
                   value={totals.total > 0 ? totals.absent : null}
                   delta={hasYesterday ? delta(totals.absent, prevTotals.absent, false) : null}
                   spark={(trend.data?.points ?? []).map((p) => p.absent)}
+                />
+                <KpiTile
+                  label="Teachers present"
+                  icon={UserCheckIcon}
+                  value={teachersPresent}
+                  delta={null}
+                />
+                <KpiTile
+                  label="Teachers absent"
+                  icon={UserXIcon}
+                  value={teachersAbsent}
+                  delta={null}
                 />
               </div>
             )}

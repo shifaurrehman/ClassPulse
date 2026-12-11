@@ -10,7 +10,7 @@ DB_URL="postgresql://postgres:postgres@127.0.0.1:54322/postgres"
 API_URL="http://127.0.0.1:54321"
 ANON_KEY="eyJhbGciOiJIUzI1NiIsInR5cCI6IkpXVCJ9.eyJpc3MiOiJzdXBhYmFzZS1kZW1vIiwicm9sZSI6ImFub24iLCJleHAiOjE5ODM4MTI5OTZ9.CRXP1A7WOeoJeXxjNni43kdQwgnWNReilDMblYTn_I0"
 
-echo "== 1. RLS enabled on all 11 tables =="
+echo "== 1. RLS enabled on all 13 tables =="
 psql "$DB_URL" -Atc "
 select c.relname || ': rls=' || c.relrowsecurity
 from pg_class c join pg_namespace n on n.oid = c.relnamespace
@@ -18,7 +18,7 @@ where n.nspname = 'public' and c.relkind = 'r'
 order by 1;"
 
 echo
-echo "== 2. Policy counts (expected: profiles 2, schools 2, school_memberships 1, school_invitations 1, academic_years 1, classes 3, students 3, class_students 3, teacher_assignments 2, attendance_sessions 1, attendance_records 1 — total 20) =="
+echo "== 2. Policy counts (expected: profiles 2, schools 2, school_memberships 1, school_invitations 1, academic_years 1, classes 3, students 3, class_students 3, teacher_assignments 2, attendance_sessions 1, attendance_records 1, teacher_attendance_sessions 1, teacher_attendance_records 1 — total 24) =="
 psql "$DB_URL" -Atc "
 select tablename || ': ' || count(*)
 from pg_policies where schemaname = 'public'
@@ -54,7 +54,9 @@ union all select 'students: ' || count(*) from public.students
 union all select 'class_students: ' || count(*) from public.class_students
 union all select 'teacher_assignments: ' || count(*) from public.teacher_assignments
 union all select 'attendance_sessions: ' || count(*) from public.attendance_sessions
-union all select 'attendance_records: ' || count(*) from public.attendance_records;
+union all select 'attendance_records: ' || count(*) from public.attendance_records
+union all select 'teacher_attendance_sessions: ' || count(*) from public.teacher_attendance_sessions
+union all select 'teacher_attendance_records: ' || count(*) from public.teacher_attendance_records;
 rollback;
 EOF
 

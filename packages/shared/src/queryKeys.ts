@@ -28,6 +28,8 @@ export const qk = {
       ["school", schoolId, "attendance", isoDate] as const,
     session: (sessionId: string) =>
       ["school", schoolId, "attendance", "session", sessionId] as const,
+    teacherAttendance: (isoDate: string) =>
+      ["school", schoolId, "attendance", "teacher", isoDate] as const,
     history: (fromIso: string, toIso: string) =>
       ["school", schoolId, "history", fromIso, toIso] as const,
     trend: (fromIso: string, toIso: string) =>

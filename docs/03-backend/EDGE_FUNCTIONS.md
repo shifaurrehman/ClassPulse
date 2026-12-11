@@ -46,7 +46,7 @@ Browser preflight requests are answered without requiring a JWT. CORS allows any
 
 ### Action
 
-1. Compose email: subject `"You're invited to join <School name> on ClassPulse"`, body with one CTA button linking `<<APP_URL>/invite?token=<token>>` (deep link on mobile — see `04-frontend/ROUTING_AND_NAVIGATION.md`, planned).
+1. Compose email: subject `"You're invited to join <School name> on ClassPulse"`, body naming the invited role (Teacher or Vice Principal — AD-18) with one CTA button linking `<<APP_URL>/invite?token=<token>>` (deep link on mobile — see `04-frontend/ROUTING_AND_NAVIGATION.md`, planned).
 2. Send via Resend (`https://api.resend.com/emails`, using `INVITATION_FROM_EMAIL`; see AD-09).
 3. On success: service-role update `school_invitations.email_sent_at = now()`.
 4. Respond `200 { "sent": true }`.

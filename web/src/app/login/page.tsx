@@ -1,6 +1,6 @@
 "use client";
 
-import { Suspense, useState } from "react";
+import { Suspense, useEffect, useState } from "react";
 import { useRouter, useSearchParams } from "next/navigation";
 import { useForm } from "react-hook-form";
 import { standardSchemaResolver } from "@hookform/resolvers/standard-schema";
@@ -63,9 +63,15 @@ function LoginForm() {
     defaultValues: { password: "" },
   });
 
-  if (!loading && session && params.get("update") !== "1") {
-    router.replace(next);
-  }
+  // Redirect an already-authenticated user away from /login. Must run in an
+  // effect — calling router.replace during render tries to update the Router
+  // mid-paint ("Cannot update a component while rendering a different
+  // component").
+  useEffect(() => {
+    if (!loading && session && params.get("update") !== "1") {
+      router.replace(next);
+    }
+  }, [loading, session, params, next, router]);
 
   const onSignIn = signIn.handleSubmit(async (values) => {
     const { error } = await supabase.auth.signInWithPassword(values);

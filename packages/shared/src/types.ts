@@ -48,6 +48,7 @@ export interface SchoolInvitation {
   id: string;
   school_id: string;
   email: string;
+  role: Role;
   status: InvitationStatus;
   expires_at: string;
   email_sent_at: string | null;
@@ -177,6 +178,38 @@ export interface AcceptSchoolInvitationResult {
 }
 
 export interface SubmitAttendanceResult {
+  session_id: string;
+  present: number;
+  absent: number;
+  late: number;
+}
+
+/** AD-19: teacher attendance — one session per School per school-local date. */
+export interface TeacherAttendanceSession {
+  id: string;
+  school_id: string;
+  session_date: string;
+  submitted_at: string;
+  submitted_by: string;
+}
+
+export interface TeacherAttendanceRecord {
+  id: string;
+  session_id: string;
+  school_id: string;
+  membership_id: string;
+  status: AttendanceStatus;
+  created_at: string;
+  updated_at: string;
+  /** Nested join used by the web read hook. */
+  membership?: {
+    id: string;
+    role: Role;
+    profile?: { display_name: string; email: string } | null;
+  } | null;
+}
+
+export interface SubmitTeacherAttendanceResult {
   session_id: string;
   present: number;
   absent: number;

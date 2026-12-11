@@ -1,7 +1,23 @@
 // Canonical constants — docs/00-foundation/GLOSSARY.md.
 
-export const ROLES = ["principal", "teacher"] as const;
+export const ROLES = ["principal", "vice_principal", "teacher"] as const;
 export type Role = (typeof ROLES)[number];
+
+/** Roles a Principal can invite (AD-18). */
+export const INVITATION_ROLES = ["teacher", "vice_principal"] as const;
+export type InvitationRole = (typeof INVITATION_ROLES)[number];
+
+/** Display label for a role (web + mobile). */
+export function roleLabel(role: Role | InvitationRole): string {
+  switch (role) {
+    case "principal":
+      return "Principal";
+    case "vice_principal":
+      return "Vice Principal";
+    case "teacher":
+      return "Teacher";
+  }
+}
 
 export const ATTENDANCE_STATUSES = ["present", "absent", "late"] as const;
 export type AttendanceStatus = (typeof ATTENDANCE_STATUSES)[number];

@@ -21,6 +21,7 @@ ANON="eyJhbGciOiJIUzI1NiIsInR5cCI6IkpXVCJ9.eyJpc3MiOiJzdXBhYmFzZS1kZW1vIiwicm9sZ
 P_EMAIL="principal@demo.test"
 T1_EMAIL="taylor@demo.test"
 T2_EMAIL="morgan@demo.test"
+V_EMAIL="vice@demo.test"
 PASS="demo-password-1"
 TZ="Asia/Karachi"
 
@@ -41,14 +42,15 @@ EOF
 echo "== clean slate (re-runnable) =="
 # profiles.id is trigger-linked to auth.users (no FK — 00002), so both must go;
 # profile deletion cascades memberships/assignments/sessions for these users.
-psql "$DB" -q -c "delete from public.profiles where email in ('$P_EMAIL','$T1_EMAIL','$T2_EMAIL'); delete from auth.users where email in ('$P_EMAIL','$T1_EMAIL','$T2_EMAIL');"
+psql "$DB" -q -c "delete from public.profiles where email in ('$P_EMAIL','$T1_EMAIL','$T2_EMAIL','$V_EMAIL'); delete from auth.users where email in ('$P_EMAIL','$T1_EMAIL','$T2_EMAIL','$V_EMAIL');"
 
 echo "== signups (real auth flow) =="
 P_ID=$(signup "$P_EMAIL" "Priya Principal")
 T1_ID=$(signup "$T1_EMAIL" "Taylor Teacher")
 T2_ID=$(signup "$T2_EMAIL" "Morgan Teacher")
-echo "  principal=$P_ID taylor=$T1_ID morgan=$T2_ID"
-for id in "$P_ID" "$T1_ID" "$T2_ID"; do
+V_ID=$(signup "$V_EMAIL" "Vera Vice")
+echo "  principal=$P_ID taylor=$T1_ID morgan=$T2_ID vice=$V_ID"
+for id in "$P_ID" "$T1_ID" "$T2_ID" "$V_ID"; do
   [ ${#id} -eq 36 ] || { echo "FAIL: signup did not return a user id"; exit 1; }
 done
 
@@ -105,6 +107,11 @@ run_as "$P_ID" "select public.assign_teacher_to_class('$CLASS_B','$T1_MEM');" >/
 run_as "$P_ID" "select public.assign_teacher_to_class('$CLASS_C','$T2_MEM');" >/dev/null
 echo "  taylor → 5-A, 6-B · morgan → 7-C · 8-D unassigned"
 
+echo "== vice principal: invite as vice_principal → accept (AD-18) =="
+VTOKEN=$(run_as "$P_ID" "select r.token from public.create_school_invitation('$SCHOOL','$V_EMAIL','vice_principal') r;" | head -1)
+run_as "$V_ID" "select public.accept_school_invitation('$VTOKEN');" >/dev/null
+echo "  vice@demo.test joined as vice_principal"
+
 TODAY=$(run_as "$P_ID" "select ((now() at time zone '$TZ')::date)::text;" | tr -d '[:space:]')
 
 echo "== today: 3 of 4 classes submit (real RPC; deterministic mixes) =="
@@ -129,6 +136,10 @@ REC=$(run_as "$P_ID" "select r.id from public.attendance_records r where r.sessi
 run_as "$P_ID" "select public.correct_attendance('$SESS','[{\"record_id\":\"$REC\",\"status\":\"late\"}]'::jsonb,'bus delay — arrived after assembly');" >/dev/null
 echo "  corrected one 5-A record to late"
 
+echo "== teacher attendance today (submit_teacher_attendance RPC as VP) =="
+run_as "$V_ID" "select public.submit_teacher_attendance('$SCHOOL','[{\"membership_id\":\"$T1_MEM\",\"status\":\"present\"},{\"membership_id\":\"$T2_MEM\",\"status\":\"absent\"}]'::jsonb);" >/dev/null
+echo "  taylor present · morgan absent"
+
 echo "== harness exception: backfill days -6..-1 as postgres =="
 psql "$DB" -q <<EOF
 do \$\$
@@ -151,6 +162,19 @@ begin
       where cs.class_id = cls and cs.status = 'active';
     end loop;
   end loop;
+  -- teacher attendance backfill (same harness exception)
+  for d in 1..6 loop
+    insert into public.teacher_attendance_sessions (school_id, session_date, submitted_by)
+      values ('$SCHOOL', (((now() at time zone '$TZ')::date) - d), '$V_ID')
+      returning id into sess;
+    insert into public.teacher_attendance_records (session_id, school_id, membership_id, status)
+    select sess, '$SCHOOL', m.id,
+      case when (abs(hashtext(m.id::text)) + d) % 9 = 0 then 'absent'
+           when (abs(hashtext(m.id::text)) + d) % 5 = 0 then 'late'
+           else 'present' end
+    from public.school_memberships m
+    where m.school_id = '$SCHOOL' and m.role = 'teacher';
+  end loop;
 end \$\$;
 EOF
 echo "  backfilled (8-D skipped on two days for visible gaps)"
@@ -158,12 +182,15 @@ echo "  backfilled (8-D skipped on two days for visible gaps)"
 echo
 echo "=========================================="
 echo "Demo data ready. Log in on the web app:"
-echo "  principal: $P_EMAIL / $PASS   (full dashboard)"
-echo "  teacher:   $T1_EMAIL / $PASS   (teacher view, 2 classes)"
+echo "  principal:     $P_EMAIL / $PASS   (full dashboard)"
+echo "  vice principal: $V_EMAIL / $PASS   (takes teacher attendance)"
+echo "  teacher:       $T1_EMAIL / $PASS   (teacher view, 2 classes)"
 echo "=========================================="
 psql "$DB" -Atc "
 select 'school=' || (select count(*) from public.schools where id='$SCHOOL')
   || ' classes=' || (select count(*) from public.classes where school_id='$SCHOOL')
   || ' students=' || (select count(*) from public.students where school_id='$SCHOOL')
   || ' sessions=' || (select count(*) from public.attendance_sessions where school_id='$SCHOOL')
-  || ' records=' || (select count(*) from public.attendance_records where school_id='$SCHOOL');"
+  || ' records=' || (select count(*) from public.attendance_records where school_id='$SCHOOL')
+  || ' teacher_sessions=' || (select count(*) from public.teacher_attendance_sessions where school_id='$SCHOOL')
+  || ' teacher_records=' || (select count(*) from public.teacher_attendance_records where school_id='$SCHOOL');"

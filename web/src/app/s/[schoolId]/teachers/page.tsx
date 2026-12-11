@@ -2,7 +2,7 @@
 
 import { useState } from "react";
 import { useParams } from "next/navigation";
-import { useForm } from "react-hook-form";
+import { Controller, useForm } from "react-hook-form";
 import { standardSchemaResolver } from "@hookform/resolvers/standard-schema";
 import { useMutation, useQueryClient } from "@tanstack/react-query";
 import { toast } from "sonner";
@@ -11,6 +11,7 @@ import {
   inviteTeacherSchema,
   parseClassPulseError,
   qk,
+  roleLabel,
   type CreateSchoolInvitationResult,
   type InviteTeacherInput,
 } from "@classpulse/shared";
@@ -80,7 +81,7 @@ function InviteDialog({
   const queryClient = useQueryClient();
   const form = useForm<InviteTeacherInput>({
     resolver: standardSchemaResolver(inviteTeacherSchema),
-    defaultValues: { email: "" },
+    defaultValues: { email: "", role: "teacher" },
   });
   // Raw token lives only in this dialog's memory (AD-06) — kept solely so the
   // email send can be retried if it failed.
@@ -107,6 +108,7 @@ function InviteDialog({
       const { data, error } = await supabase.rpc("create_school_invitation", {
         p_school_id: schoolId,
         p_email: values.email,
+        p_role: values.role,
       });
       if (error) throw error;
       const row = (Array.isArray(data) ? data[0] : data) as CreateSchoolInvitationResult;
@@ -156,9 +158,10 @@ function InviteDialog({
     <Dialog open={open} onOpenChange={onOpenChange}>
       <DialogContent>
         <DialogHeader>
-          <DialogTitle>Invite a Teacher</DialogTitle>
+          <DialogTitle>Invite staff</DialogTitle>
           <DialogDescription>
-            They receive a single-use link, valid 7 days. Invitations create Teacher Memberships only (AD-05).
+            They receive a single-use link, valid 7 days, joining as a Teacher or Vice Principal
+            (AD-18). Vice Principals can take teacher attendance; management stays with you.
           </DialogDescription>
         </DialogHeader>
         {created ? (
@@ -184,6 +187,24 @@ function InviteDialog({
               {form.formState.errors.email && (
                 <p className="text-xs text-destructive">{form.formState.errors.email.message}</p>
               )}
+            </div>
+            <div className="space-y-1.5">
+              <Label htmlFor="invite-role">Role</Label>
+              <Controller
+                control={form.control}
+                name="role"
+                render={({ field }) => (
+                  <Select value={field.value} onValueChange={field.onChange}>
+                    <SelectTrigger id="invite-role">
+                      <SelectValue />
+                    </SelectTrigger>
+                    <SelectContent>
+                      <SelectItem value="teacher">Teacher — submits class attendance</SelectItem>
+                      <SelectItem value="vice_principal">Vice Principal — takes teacher attendance</SelectItem>
+                    </SelectContent>
+                  </Select>
+                )}
+              />
             </div>
             <DialogFooter>
               <Button type="submit" disabled={invite.isPending}>
@@ -347,7 +368,7 @@ export default function TeachersPage() {
           <Button variant="outline" onClick={() => setAssignOpen(true)}>
             Assign to class
           </Button>
-          <Button onClick={() => setInviteOpen(true)}>Invite Teacher</Button>
+          <Button onClick={() => setInviteOpen(true)}>Invite staff</Button>
         </div>
       </div>
 
@@ -374,8 +395,12 @@ export default function TeachersPage() {
                     <TableCell className="font-medium">{m.profile?.display_name ?? "—"}</TableCell>
                     <TableCell>{m.profile?.email ?? "—"}</TableCell>
                     <TableCell>
-                      <Badge variant={m.role === "principal" ? "default" : "secondary"}>
-                        {m.role === "principal" ? "Principal" : "Teacher"}
+                      <Badge
+                        variant={
+                          m.role === "principal" ? "default" : m.role === "vice_principal" ? "outline" : "secondary"
+                        }
+                      >
+                        {roleLabel(m.role)}
                       </Badge>
                     </TableCell>
                   </TableRow>

@@ -1,14 +1,18 @@
 "use client";
 
-import { useQuery, useQueryClient } from "@tanstack/react-query";
+import { useMutation, useQuery, useQueryClient } from "@tanstack/react-query";
 
 import { qk, type ClassDaySummaryRow } from "@classpulse/shared";
 import type {
   AcademicYear,
   AttendanceActivityItem,
   AttendanceRecord,
+  AttendanceStatus,
   AttendanceTrend,
   AttendanceTrendPoint,
+  SubmitTeacherAttendanceResult,
+  TeacherAttendanceRecord,
+  TeacherAttendanceSession,
   AttendanceSession,
   Enrollment,
   MembershipWithProfile,
@@ -179,7 +183,7 @@ export function useInvitations(schoolId: string) {
     queryFn: async (): Promise<SchoolInvitation[]> => {
       const { data, error } = await supabase
         .from("school_invitations")
-        .select("id, school_id, email, status, expires_at, email_sent_at, created_at, created_by, accepted_at, accepted_by")
+        .select("id, school_id, email, role, status, expires_at, email_sent_at, created_at, created_by, accepted_at, accepted_by")
         .eq("school_id", schoolId)
         .order("created_at", { ascending: false });
       if (error) throw error;
@@ -362,6 +366,58 @@ export function useSessionIdForClassDate(schoolId: string, classId: string | nul
         .maybeSingle();
       if (error) throw error;
       return data?.id ?? null;
+    },
+  });
+}
+
+/** AD-19: teacher attendance for one school-local date (null = not submitted). */
+export function useTeacherAttendance(schoolId: string, isoDate: string) {
+  const supabase = getSupabaseBrowserClient();
+  return useQuery({
+    queryKey: qk.school(schoolId).teacherAttendance(isoDate),
+    queryFn: async (): Promise<{
+      session: TeacherAttendanceSession;
+      records: TeacherAttendanceRecord[];
+    } | null> => {
+      const { data: session, error } = await supabase
+        .from("teacher_attendance_sessions")
+        .select("*")
+        .eq("school_id", schoolId)
+        .eq("session_date", isoDate)
+        .maybeSingle();
+      if (error) throw error;
+      if (!session) return null;
+      const { data: records, error: recError } = await supabase
+        .from("teacher_attendance_records")
+        .select("*, membership:school_memberships(id, role, profile:profiles(display_name, email))")
+        .eq("session_id", session.id);
+      if (recError) throw recError;
+      return {
+        session: session as unknown as TeacherAttendanceSession,
+        records: (records ?? []) as unknown as TeacherAttendanceRecord[],
+      };
+    },
+  });
+}
+
+/** Submit today's teacher attendance (vice_principal or principal — AD-18). */
+export function useSubmitTeacherAttendance(schoolId: string, isoDate: string) {
+  const queryClient = useQueryClient();
+  return useMutation({
+    mutationFn: async (
+      records: Array<{ membership_id: string; status: AttendanceStatus }>,
+    ): Promise<SubmitTeacherAttendanceResult> => {
+      const supabase = getSupabaseBrowserClient();
+      const { data, error } = await supabase.rpc("submit_teacher_attendance", {
+        p_school_id: schoolId,
+        p_records: records,
+      });
+      if (error) throw error;
+      return data as unknown as SubmitTeacherAttendanceResult;
+    },
+    onSuccess: () => {
+      queryClient.invalidateQueries({ queryKey: qk.school(schoolId).teacherAttendance(isoDate) });
+      queryClient.invalidateQueries({ queryKey: qk.school(schoolId).attendance });
     },
   });
 }

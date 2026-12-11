@@ -11,6 +11,7 @@ import {
   mobileRoutes,
   parseClassPulseError,
   qk,
+  roleLabel,
   TIMEZONES,
   type CreateSchoolInput,
   type MembershipWithSchool,
@@ -137,7 +138,7 @@ export default function SchoolsScreen() {
               {membership.school.name}
             </Text>
             <Text className="text-sm capitalize text-slate-600 dark:text-slate-400">
-              {membership.role} · {membership.school.timezone}
+              {roleLabel(membership.role)} · {membership.school.timezone}
             </Text>
             <Text className="text-sm font-semibold text-brand-700 dark:text-brand-400">Open workspace →</Text>
           </Card>
