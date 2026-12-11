@@ -74,7 +74,16 @@ export default function LoginScreen() {
     try {
       const { error: authError } = await supabase.auth.signInWithPassword(values);
       if (authError) {
-        setError("Invalid email or password.");
+        // FR-AUTH-05: generic, non-enumerating message for credential
+        // failures — but a network failure is not a credential problem.
+        const networkDown =
+          authError.name === "AuthRetryableFetchError" ||
+          /network|fetch/i.test(authError.message);
+        setError(
+          networkDown
+            ? "Can't reach the server — check your connection and that the Supabase stack is running."
+            : "Invalid email or password.",
+        );
         return;
       }
       router.replace(nextRoute);
