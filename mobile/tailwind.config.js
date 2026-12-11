@@ -1,4 +1,24 @@
 /** @type {import('tailwindcss').Config} */
+// ClassPulse "Ivy Emerald & Warm Stone" design system.
+// NativeWind (Tailwind v3) has no CSS-variable theming, so light values live at
+// the top level and dark values in the `dark.*` namespace (used with `dark:`
+// variants; darkMode follows the system via "media"). `slate` and `gray` are
+// deliberately remapped to the Warm Stone scale so existing neutral classes
+// render on-theme.
+const stone = {
+  50: "#FAFAF9",
+  100: "#F5F5F4",
+  200: "#E7E5E4",
+  300: "#D6D3D1",
+  400: "#A8A29E",
+  500: "#78716C",
+  600: "#57534E",
+  700: "#44403C",
+  800: "#292524",
+  900: "#1C1917",
+  950: "#0C0A09",
+};
+
 module.exports = {
   content: ["./app/**/*.{js,jsx,ts,tsx}", "./src/**/*.{js,jsx,ts,tsx}"],
   presets: [require("nativewind/preset")],
@@ -6,64 +26,70 @@ module.exports = {
   theme: {
     extend: {
       colors: {
-        canvas: "#f8fafc",
-        surface: "#ffffff",
-        elevated: "#ffffff",
-        subtle: "#f1f5f9",
-        hairline: "#e2e8f0",
+        slate: stone,
+        gray: stone,
+        canvas: "#FAF9F6",
+        surface: "#FFFFFF",
+        elevated: "#FFFFFF",
+        subtle: "#F3F2EE",
+        hairline: "#E7E5E4",
         ink: {
-          primary: "#0f172a",
-          secondary: "#475569",
-          muted: "#94a3b8",
+          primary: "#1C1917",
+          secondary: "#57534E",
+          muted: "#A8A29E",
         },
         dark: {
-          canvas: "#090d16",
-          surface: "#111827",
-          elevated: "#1e293b",
-          subtle: "#182234",
-          border: "#1e293b",
+          canvas: "#0C0A09",
+          surface: "#1C1917",
+          elevated: "#292524",
+          subtle: "#231F1D",
+          border: "#292524",
           ink: {
-            primary: "#f8fafc",
-            secondary: "#94a3b8",
-            muted: "#64748b",
+            primary: "#FAFAF9",
+            secondary: "#A8A29E",
+            muted: "#78716C",
           },
         },
         brand: {
-          50: "#eef2ff",
-          100: "#e0e7ff",
-          400: "#818cf8",
-          500: "#6366f1",
-          600: "#4f46e5",
-          700: "#4338ca",
-          900: "#1e1b4b",
+          50: "#ECFDF5",
+          100: "#D1FAE5",
+          400: "#34D399",
+          500: "#10B981",
+          600: "#059669",
+          700: "#047857",
+          900: "#064E3B",
+          soft: "rgba(5, 150, 105, 0.09)",
+          softDark: "rgba(16, 185, 129, 0.15)",
         },
         pulse: {
-          400: "#38bdf8",
-          500: "#0ea5e9",
+          400: "#FBBF24",
+          500: "#D97706",
+          soft: "rgba(217, 119, 6, 0.13)",
+          softDark: "rgba(251, 191, 36, 0.15)",
         },
         status: {
           present: {
-            bg: "#ecfdf5",
+            bg: "#ECFDF5",
             text: "#047857",
             dark: {
               bg: "rgba(16, 185, 129, 0.15)",
-              text: "#34d399",
+              text: "#34D399",
             },
           },
           pending: {
-            bg: "#fffbeb",
-            text: "#b45309",
+            bg: "#FFFBEB",
+            text: "#B45309",
             dark: {
               bg: "rgba(245, 158, 11, 0.15)",
-              text: "#fbbf24",
+              text: "#FBBF24",
             },
           },
           absent: {
-            bg: "#fef2f2",
-            text: "#b91c1c",
+            bg: "#FEF2F2",
+            text: "#B91C1C",
             dark: {
               bg: "rgba(239, 68, 68, 0.15)",
-              text: "#f87171",
+              text: "#F87171",
             },
           },
         },

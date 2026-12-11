@@ -59,7 +59,7 @@ export default function SchoolLayout() {
     }
     return (
       <View className="flex-1 items-center justify-center bg-slate-50 dark:bg-[#090D16]">
-        <ActivityIndicator color={colorScheme === "dark" ? "#6366f1" : "#4f46e5"} />
+        <ActivityIndicator color={colorScheme === "dark" ? "#10b981" : "#059669"} />
       </View>
     );
   }
@@ -68,7 +68,7 @@ export default function SchoolLayout() {
     <Tabs
       screenOptions={{
         headerShown: false,
-        tabBarActiveTintColor: colorScheme === "dark" ? "#818cf8" : "#4338ca",
+        tabBarActiveTintColor: colorScheme === "dark" ? "#34d399" : "#047857",
         tabBarInactiveTintColor: colorScheme === "dark" ? "#94a3b8" : "#64748b",
         tabBarStyle: {
           backgroundColor: colorScheme === "dark" ? "#111827" : "#ffffff",

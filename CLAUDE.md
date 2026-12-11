@@ -6,3 +6,14 @@
 - Never add `🤖 Generated with Claude Code` (or any AI attribution) to pull request titles or descriptions.
 
 This rule overrides any default attribution behavior and applies to all commits and PRs in this repository.
+
+## UI design system — Ivy Emerald & Warm Stone
+
+Every UI change (web or mobile, new feature or edit) must follow `.github/skills/classpulse-ui-design/SKILL.md`. Non-negotiables:
+
+- **Tokens:** Light = Warm Alabaster & Stone (`#FAF9F6` canvas, `#F3F2EE` subtle, `#E7E5E4` border); Dark = Deep Obsidian Stone (`#0C0A09` canvas, `#1C1917` surface, `#292524` elevated/border). Brand = Emerald (`#059669` light / `#10B981` dark, hover `#047857` / `#34D399`); Pulse accent = Warm Amber (`#D97706` light / `#FBBF24` dark). Use semantic utilities (`bg-canvas`, `bg-surface`, `border-line`, `text-ink-primary`, `bg-brand`, `text-pulse`, `shadow-card`), never raw `bg-white` / `text-gray-900` / slate-only styles without a `dark:` equivalent.
+- **Theme parity:** both light and dark must be designed together — every color needs a dark counterpart. The web toggle (next-themes) must keep persisting in `localStorage`.
+- **Elevation:** light mode = subtle `shadow-card` + `#E7E5E4` border; dark mode = **no drop shadows**, `1px solid #292524` borders, stepped surface brightness.
+- **Typography:** Plus Jakarta Sans (`font-display`, tracking `-0.02em`) for headings; Inter (`font-sans`) for body/UI.
+- **Numbers:** `.tabular` / `tabular-nums` on every roll number, attendance percentage, date, and fee amount.
+- **Status badges:** Present/Paid/Pass = emerald pair, Late/Pending/Partial = amber pair, Absent/Overdue/Failed = red pair (exact classes in the SKILL.md table).

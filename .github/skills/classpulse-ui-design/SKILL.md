@@ -14,40 +14,47 @@ Apply this system whenever working on ClassPulse user interfaces. Preserve the e
 - Support light and dark modes consistently across every screen and state.
 - Prefer semantic theme tokens. Never use light-only raw colors such as `bg-white` or `text-gray-900` without semantic tokens or corresponding `dark:` styles.
 
-## Color Tokens: Academic Indigo & Electric Cyan
+## Color Tokens: Ivy Emerald & Warm Stone
 
-Use these exact values when defining or consuming the theme tokens.
+Use these exact values when defining or consuming the theme tokens. Canonical utilities: `bg-canvas`, `bg-surface`, `bg-elevated`, `bg-subtle`, `border-line`, `bg-brand`, `bg-brand-soft`, `text-pulse`, `bg-pulse-soft`, `text-ink-primary`, `text-ink-secondary`, `text-ink-muted`, `shadow-card`.
 
-### Light Mode (`:root`)
+### Light Mode (`:root`) — Warm Alabaster & Stone
 
 | Token | Value |
 | --- | --- |
-| Canvas | `#F8FAFC` |
+| Canvas | `#FAF9F6` |
 | Surface | `#FFFFFF` |
-| Subtle | `#F1F5F9` |
-| Border | `#E2E8F0` |
-| Primary | `#4F46E5` |
-| Primary hover | `#4338CA` |
-| Pulse accent | `#0EA5E9` |
-| Text primary | `#0F172A` |
-| Text secondary | `#475569` |
-| Text muted | `#94A3B8` |
+| Elevated | `#FFFFFF` |
+| Subtle | `#F3F2EE` |
+| Border | `#E7E5E4` |
+| Primary | `#059669` (Emerald 600) |
+| Primary hover | `#047857` (Emerald 700) |
+| Brand soft | `rgba(5, 150, 105, 0.09)` |
+| Pulse accent | `#D97706` (Warm Amber 600 — live indicators, active term badges) |
+| Pulse soft | `rgba(217, 119, 6, 0.13)` |
+| Text primary | `#1C1917` |
+| Text secondary | `#57534E` |
+| Text muted | `#A8A29E` |
+| Card shadow | `0 1px 3px 0 rgba(28, 25, 23, 0.05), 0 1px 2px -1px rgba(28, 25, 23, 0.04)` |
 
-### Dark Mode (`.dark`)
+### Dark Mode (`.dark`) — Deep Obsidian Stone
 
 | Token | Value |
 | --- | --- |
-| Canvas | `#090D16` |
-| Surface | `#111827` |
-| Elevated | `#1E293B` |
-| Subtle | `#182234` |
-| Border | `#1E293B` |
-| Primary | `#6366F1` |
-| Primary hover | `#818CF8` |
-| Pulse accent | `#38BDF8` |
-| Text primary | `#F8FAFC` |
-| Text secondary | `#94A3B8` |
-| Text muted | `#64748B` |
+| Canvas | `#0C0A09` |
+| Surface | `#1C1917` |
+| Elevated | `#292524` |
+| Subtle | `#231F1D` |
+| Border | `#292524` |
+| Primary | `#10B981` (Emerald 500) |
+| Primary hover | `#34D399` (Emerald 400) |
+| Brand soft | `rgba(16, 185, 129, 0.15)` |
+| Pulse accent | `#FBBF24` (Warm Champagne Gold) |
+| Pulse soft | `rgba(251, 191, 36, 0.15)` |
+| Text primary | `#FAFAF9` |
+| Text secondary | `#A8A29E` |
+| Text muted | `#78716C` |
+| Card shadow | `none` |
 
 ### Semantic Status Pills
 
@@ -63,9 +70,9 @@ Use these semantic treatments for status labels and pills; do not communicate st
 
 ## Elevation
 
-- Light mode: use a `1px solid #E2E8F0` border with `shadow-sm` to distinguish cards and surfaces.
-- Dark mode: remove drop shadows and use `1px solid #1E293B` hairline borders.
-- Step surface brightness through `#090D16` (canvas), `#111827` (surface), and `#1E293B` (elevated).
+- Light mode: subtle card shadow (`shadow-card` = `0 1px 3px 0 rgba(28, 25, 23, 0.05), 0 1px 2px -1px rgba(28, 25, 23, 0.04)`) with a `1px solid #E7E5E4` border.
+- Dark mode: no drop shadows (`--card-shadow: none`); elevate with `1px solid #292524` borders and stepped surface brightness.
+- Step surface brightness through `#0C0A09` (canvas), `#1C1917` (surface), and `#292524` (elevated).
 - Use the subtle token for restrained fills and hover states, not as a substitute for the canvas.
 
 ## Typography and Numbers

@@ -166,7 +166,7 @@ export function Notice({
 export function LoadingState({ label = "Loading…" }: { label?: string }) {
   return (
     <View className="flex-row items-center gap-3 py-4">
-      <ActivityIndicator color={useColorScheme() === "dark" ? "#6366f1" : "#4f46e5"} />
+      <ActivityIndicator color={useColorScheme() === "dark" ? "#10b981" : "#059669"} />
       <Text className="text-sm text-slate-600 dark:text-slate-400">{label}</Text>
     </View>
   );
