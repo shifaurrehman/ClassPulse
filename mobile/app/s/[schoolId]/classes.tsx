@@ -55,8 +55,8 @@ export default function ClassesScreen() {
               href={`${mobileRoutes.attendance(schoolId)}?classId=${assignment.class_id}`}
               asChild
             >
-              <Pressable>
-                <Card className="active:border-brand-500">
+              <Pressable className="rounded-2xl active:opacity-80">
+                <Card>
                   <View className="flex-row items-center justify-between">
                     <Text className="text-lg font-semibold text-slate-950 dark:text-slate-50">
                       {assignment.class?.name ?? "Class"}

@@ -50,7 +50,7 @@ export default function SchoolLayout() {
   if (authLoading || schools.isLoading || !active || active.schoolId !== schoolId) {
     if (schools.error) {
       return (
-        <View className="flex-1 items-center justify-center bg-slate-50 px-6 dark:bg-[#090D16]">
+        <View className="flex-1 items-center justify-center bg-slate-50 px-6 dark:bg-[#0C0A09]">
           <Text className="text-center text-status-absent-text dark:text-status-absent-dark-text">
             {parseClassPulseError(schools.error).message}
           </Text>
@@ -58,7 +58,7 @@ export default function SchoolLayout() {
       );
     }
     return (
-      <View className="flex-1 items-center justify-center bg-slate-50 dark:bg-[#090D16]">
+      <View className="flex-1 items-center justify-center bg-slate-50 dark:bg-[#0C0A09]">
         <ActivityIndicator color={colorScheme === "dark" ? "#10b981" : "#059669"} />
       </View>
     );
@@ -71,8 +71,8 @@ export default function SchoolLayout() {
         tabBarActiveTintColor: colorScheme === "dark" ? "#34d399" : "#047857",
         tabBarInactiveTintColor: colorScheme === "dark" ? "#94a3b8" : "#64748b",
         tabBarStyle: {
-          backgroundColor: colorScheme === "dark" ? "#111827" : "#ffffff",
-          borderTopColor: colorScheme === "dark" ? "#1e293b" : "#e2e8f0",
+          backgroundColor: colorScheme === "dark" ? "#1c1917" : "#ffffff",
+          borderTopColor: colorScheme === "dark" ? "#292524" : "#e7e5e4",
         },
       }}
     >

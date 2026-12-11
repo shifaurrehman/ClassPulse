@@ -28,7 +28,7 @@ export default function RootLayout() {
             screenOptions={{
               headerShown: false,
               contentStyle: {
-                backgroundColor: colorScheme === "dark" ? "#090d16" : "#f8fafc",
+                backgroundColor: colorScheme === "dark" ? "#0c0a09" : "#faf9f6",
               },
             }}
           >

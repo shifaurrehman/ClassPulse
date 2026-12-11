@@ -131,9 +131,10 @@ export default function SchoolsScreen() {
         <Pressable
           key={membership.id}
           accessibilityRole="button"
+          className="rounded-2xl active:opacity-80"
           onPress={() => openSchool(membership)}
         >
-          <Card className="active:border-brand-500">
+          <Card>
             <Text className="text-lg font-semibold text-slate-950 dark:text-slate-50">
               {membership.school.name}
             </Text>
@@ -173,7 +174,7 @@ export default function SchoolsScreen() {
                   selectedValue={field.value}
                   onValueChange={(value) => field.onChange(String(value))}
                   accessibilityLabel="School timezone"
-                  style={{ color: colorScheme === "dark" ? "#f8fafc" : "#0f172a" }}
+                  style={{ color: colorScheme === "dark" ? "#fafaf9" : "#1c1917" }}
                 >
                   {TIMEZONES.map((timezone) => (
                     <Picker.Item key={timezone} label={timezone} value={timezone} />
