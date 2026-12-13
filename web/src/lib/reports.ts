@@ -23,62 +23,6 @@ export function rateOf(tally: { present: number; late: number; absent: number })
   return total > 0 ? (tally.present + tally.late) / total : null;
 }
 
-function daysBetween(fromIso: string, toIso: string): number {
-  const from = new Date(`${fromIso}T00:00:00Z`);
-  const to = new Date(`${toIso}T00:00:00Z`);
-  return Math.round((to.getTime() - from.getTime()) / 86_400_000) + 1;
-}
-
-export interface DailyRow {
-  date: string;
-  present: number;
-  late: number;
-  absent: number;
-  rate: number | null;
-  submittedSessions: number;
-}
-
-export function dailyRows(sessions: AttendanceRangeSession[]): DailyRow[] {
-  const byDate = new Map<string, DailyRow>();
-  for (const s of sessions) {
-    const row =
-      byDate.get(s.session_date) ??
-      ({ date: s.session_date, ...emptyTally(), rate: null, submittedSessions: 0 } as DailyRow);
-    for (const r of s.attendance_records ?? []) addStatus(row, r.status);
-    row.submittedSessions += 1;
-    byDate.set(s.session_date, row);
-  }
-  const rows = [...byDate.values()].sort((a, b) => (a.date < b.date ? -1 : 1));
-  for (const row of rows) row.rate = rateOf(row);
-  return rows;
-}
-
-export interface ClassRow {
-  classId: string;
-  className: string;
-  daysSubmitted: number;
-  present: number;
-  late: number;
-  absent: number;
-  rate: number | null;
-}
-
-export function classRows(sessions: AttendanceRangeSession[]): ClassRow[] {
-  const byClass = new Map<string, ClassRow>();
-  for (const s of sessions) {
-    const name = s.class?.name ?? "Class";
-    const row =
-      byClass.get(s.class_id) ??
-      ({ classId: s.class_id, className: name, daysSubmitted: 0, ...emptyTally(), rate: null } as ClassRow);
-    for (const r of s.attendance_records ?? []) addStatus(row, r.status);
-    row.daysSubmitted += 1;
-    byClass.set(s.class_id, row);
-  }
-  const rows = [...byClass.values()];
-  for (const row of rows) row.rate = rateOf(row);
-  return rows.sort((a, b) => (b.rate ?? -1) - (a.rate ?? -1));
-}
-
 export interface StudentRow {
   studentId: string;
   studentName: string;
@@ -88,6 +32,8 @@ export interface StudentRow {
   absent: number;
   rate: number | null;
   lowAttendance: boolean;
+  /** Date of the student's most recent record within the range. */
+  lastRecorded: string | null;
 }
 
 export function studentRows(
@@ -114,8 +60,12 @@ export function studentRows(
           ...emptyTally(),
           rate: null,
           lowAttendance: false,
+          lastRecorded: null,
         } as StudentRow);
       addStatus(row, r.status);
+      if (!row.lastRecorded || s.session_date > row.lastRecorded) {
+        row.lastRecorded = s.session_date;
+      }
       byStudent.set(r.student_id, row);
     }
   }
@@ -142,6 +92,8 @@ export interface TeacherRow {
   late: number;
   absent: number;
   rate: number | null;
+  /** Date of the teacher's most recent record within the range. */
+  lastRecorded: string | null;
 }
 
 export function teacherRows(
@@ -163,61 +115,16 @@ export function teacherRows(
           teacherName: nameById.get(r.membership_id) ?? "Teacher",
           ...emptyTally(),
           rate: null,
+          lastRecorded: null,
         } as TeacherRow);
       addStatus(row, r.status);
+      if (!row.lastRecorded || s.session_date > row.lastRecorded) {
+        row.lastRecorded = s.session_date;
+      }
       byMembership.set(r.membership_id, row);
     }
   }
   const rows = [...byMembership.values()];
   for (const row of rows) row.rate = rateOf(row);
   return rows.sort((a, b) => (b.rate ?? -1) - (a.rate ?? -1));
-}
-
-export interface SubmissionRow {
-  classId: string;
-  className: string;
-  daysSubmitted: number;
-  daysExpected: number;
-  missedDays: number;
-  lastSubmittedAt: string | null;
-}
-
-export function submissionRows(
-  sessions: AttendanceRangeSession[],
-  activeClasses: Array<{ id: string; name: string }>,
-  fromIso: string,
-  toIso: string,
-): SubmissionRow[] {
-  const expected = daysBetween(fromIso, toIso);
-  const byClass = new Map<string, SubmissionRow>();
-  for (const c of activeClasses) {
-    byClass.set(c.id, {
-      classId: c.id,
-      className: c.name,
-      daysSubmitted: 0,
-      daysExpected: expected,
-      missedDays: expected,
-      lastSubmittedAt: null,
-    });
-  }
-  for (const s of sessions) {
-    const row =
-      byClass.get(s.class_id) ??
-      ({
-        classId: s.class_id,
-        className: s.class?.name ?? "Class",
-        daysSubmitted: 0,
-        daysExpected: expected,
-        missedDays: expected,
-        lastSubmittedAt: null,
-      } as SubmissionRow);
-    row.daysSubmitted += 1;
-    row.missedDays = Math.max(0, expected - row.daysSubmitted);
-    if (!row.lastSubmittedAt || s.submitted_at > row.lastSubmittedAt) {
-      row.lastSubmittedAt = s.submitted_at;
-    }
-    byClass.set(s.class_id, row);
-  }
-  // Most-missed first (action-first ordering).
-  return [...byClass.values()].sort((a, b) => b.missedDays - a.missedDays || a.className.localeCompare(b.className));
 }
