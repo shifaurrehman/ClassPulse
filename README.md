@@ -26,3 +26,23 @@ For Expo Go on a physical device, the Supabase URL must be reachable from that d
 ## Stack
 
 Supabase (Auth · PostgreSQL + RLS · Edge Functions) · Next.js · React · TypeScript · Tailwind CSS · shadcn/ui · Expo · Expo Router · NativeWind · TanStack Query · Zustand · React Hook Form · Zod
+
+## Git hooks (Lefthook)
+
+Hooks are managed with [Lefthook](https://lefthook.dev/) and install automatically on `npm install` (via the root `prepare` script). Rules live in [`lefthook.yml`](lefthook.yml); helper scripts in [`scripts/hooks/`](scripts/hooks/).
+
+**pre-commit** (staged files only, runs in parallel): no direct commits to `main`/`master` · gitleaks secret scan · large files (>1 MB) and junk paths (`node_modules/`, `.next/`, `dist/`, `.DS_Store`…) blocked · leftover debug code (`console.log`, `debugger`, conflict markers) blocked · ESLint on staged web files · `tsc --noEmit` for web/shared/mobile.
+
+**commit-msg**: Conventional Commits (`feat:`, `fix:`, `chore:`, `docs:`, `refactor:`, `test:`, `perf:`, `ci:`, `build:`, `revert:` — optional scope allowed as in `feat(web): …`) with a subject of 72 characters or fewer.
+
+**pre-push**: pushes to protected branches blocked (checks the remote ref, not just the current branch) · force pushes to protected branches blocked · branch names must match `^(feat|fix|chore|docs|refactor|test|hotfix)/[a-z0-9._-]+$` · full lint + typecheck across workspaces. The database integration suites (`scripts/ip*.sh`) need a live Supabase stack and stay manual; no production build runs here (it corrupts the Turbopack dev cache while `next dev` is live — Vercel builds remotely on deploy).
+
+Hooks are skipped during merges/rebases. To bypass in a genuine emergency — this should be rare:
+
+```sh
+LEFTHOOK=0 git commit …          # skip all hooks
+ALLOW_MAIN_COMMIT=1 git commit … # only the protected-branch guard
+git push --no-verify             # skip pre-push
+```
+
+**Local hooks are advisory.** They can be bypassed, so server-side protection is still required: enable branch protection rules on GitHub (require pull requests, require status checks, disallow force pushes to `main`).

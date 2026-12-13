@@ -9,11 +9,13 @@
   "scripts": {
     "web": "npm run dev --workspace web",
     "mobile": "npm run start --workspace mobile",
-    "build:shared": "npm run build --workspace @classpulse/shared"
+    "build:shared": "npm run build --workspace @classpulse/shared",
+    "prepare": "lefthook install"
   },
   "devDependencies": {
     "eslint": "^10",
     "eslint-config-next": "16.5.1",
+    "lefthook": "^2.3.2",
     "next": "16.5.1",
     "tailwindcss": "3.4.19"
   }

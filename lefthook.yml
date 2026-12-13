@@ -1,0 +1,67 @@
+# Lefthook — Git hygiene for ClassPulse (npm workspaces monorepo).
+# Docs: scripts/hooks/ · README "Git Hooks".
+# Bypass (emergencies only): LEFTHOOK=0 git commit … / git push --no-verify
+
+pre-commit:
+  parallel: true
+  skip: [merge, rebase]
+  commands:
+
+    branch-guard:
+      run: scripts/hooks/block-main-commit.sh
+
+    secrets:
+      tags: [security]
+      run: gitleaks protect --staged --redact --no-banner
+
+    junk-guard:
+      run: scripts/hooks/block-junk.sh
+
+    debug-guard:
+      glob: "*.{js,jsx,ts,tsx,mjs,cjs,sh,sql,md,json,yaml,yml}"
+      run: scripts/hooks/block-debug.sh {staged_files}
+
+    eslint:
+      glob: "*.{js,jsx,ts,tsx,mjs,cjs}"
+      run: scripts/hooks/lint-staged.sh
+
+    typecheck-web:
+      glob: "{web,packages/shared}/**/*.{ts,tsx}"
+      run: npm run typecheck --workspace web
+
+    typecheck-shared:
+      glob: "packages/shared/**/*.{ts,tsx}"
+      run: npm run typecheck --workspace @classpulse/shared
+
+    typecheck-mobile:
+      glob: "mobile/**/*.{ts,tsx}"
+      run: npm run typecheck --workspace mobile
+
+commit-msg:
+  commands:
+    conventional-commit:
+      run: scripts/hooks/commit-msg.sh {1}
+
+pre-push:
+  skip: [merge, rebase]
+  commands:
+
+    push-guard:
+      run: scripts/hooks/block-main-push.sh
+
+    # Full "test suite": the integration scripts (scripts/ip*.sh) need a live
+    # Supabase stack and real databases, so they stay manual. Here we re-run
+    # lint + typecheck across every workspace. A production build is NOT run:
+    # next build corrupts the Turbopack dev cache while `next dev` is live,
+    # and Vercel builds remotely on deploy anyway.
+    lint-web:
+      run: npm run lint --workspace web
+
+    typecheck-web:
+      run: npm run typecheck --workspace web
+
+    typecheck-shared:
+      run: npm run typecheck --workspace @classpulse/shared
+
+    typecheck-mobile:
+      run: npm run typecheck --workspace mobile
