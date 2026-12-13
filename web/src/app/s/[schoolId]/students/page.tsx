@@ -2,6 +2,7 @@
 
 import { useMemo, useState } from "react";
 import { useParams } from "next/navigation";
+import { SearchIcon } from "lucide-react";
 import { useForm } from "react-hook-form";
 import { standardSchemaResolver } from "@hookform/resolvers/standard-schema";
 import { useMutation, useQueryClient } from "@tanstack/react-query";
@@ -245,6 +246,10 @@ export default function StudentsPage() {
   } | null>(null);
   const [deactivate, setDeactivate] = useState<{ id: string; full_name: string } | null>(null);
 
+  // Filters: free-text name search + class (including "not enrolled").
+  const [search, setSearch] = useState("");
+  const [classFilter, setClassFilter] = useState("all");
+
   // active enrollment per student + class-name lookup
   const activeEnrollmentByStudent = useMemo(() => {
     const map = new Map<string, { enrollmentId: string; classId: string }>();
@@ -294,6 +299,20 @@ export default function StudentsPage() {
   const active = (students.data ?? []).filter((s) => s.inactive_at === null);
   const inactive = (students.data ?? []).filter((s) => s.inactive_at !== null);
 
+  const query = search.trim().toLowerCase();
+  const visible = active.filter((s) => {
+    if (query && !s.full_name.toLowerCase().includes(query)) return false;
+    if (classFilter === "unenrolled") {
+      return !activeEnrollmentByStudent.has(s.id);
+    }
+    if (classFilter !== "all") {
+      return activeEnrollmentByStudent.get(s.id)?.classId === classFilter;
+    }
+    return true;
+  });
+  const filterActiveClasses = (allClasses.data ?? []).filter((c) => c.archived_at === null);
+  const filtersApplied = query !== "" || classFilter !== "all";
+
   return (
     <div className="space-y-6">
       <div className="flex items-center justify-between">
@@ -308,12 +327,62 @@ export default function StudentsPage() {
 
       <Card>
         <CardContent className="pt-6">
+          {/* Filter toolbar: name search + class filter + live count */}
+          <div className="mb-4 flex flex-wrap items-center gap-2">
+            <div className="relative w-full sm:w-64">
+              <SearchIcon
+                aria-hidden="true"
+                className="pointer-events-none absolute top-1/2 left-3 size-4 -translate-y-1/2 text-ink-muted"
+              />
+              <Input
+                aria-label="Search students by name"
+                className="pl-9"
+                placeholder="Search by name…"
+                type="search"
+                value={search}
+                onChange={(e) => setSearch(e.target.value)}
+              />
+            </div>
+            <Select value={classFilter} onValueChange={setClassFilter}>
+              <SelectTrigger className="w-44">
+                <SelectValue />
+              </SelectTrigger>
+              <SelectContent>
+                <SelectItem value="all">All classes</SelectItem>
+                <SelectItem value="unenrolled">Not enrolled</SelectItem>
+                {filterActiveClasses.map((c) => (
+                  <SelectItem key={c.id} value={c.id}>
+                    {c.name}
+                  </SelectItem>
+                ))}
+              </SelectContent>
+            </Select>
+            <span className="ml-auto text-xs tabular text-ink-muted">
+              {visible.length} of {active.length} student{active.length === 1 ? "" : "s"}
+            </span>
+          </div>
           {students.isLoading ? (
             <p className="text-sm text-muted-foreground">Loading…</p>
           ) : active.length === 0 ? (
             <p className="text-sm text-muted-foreground">
               No students yet. Add students, then enroll them into classes.
             </p>
+          ) : visible.length === 0 ? (
+            <div className="flex flex-col items-center gap-2 py-8 text-center">
+              <p className="text-sm text-muted-foreground">No students match the current filters.</p>
+              {filtersApplied && (
+                <Button
+                  variant="outline"
+                  size="sm"
+                  onClick={() => {
+                    setSearch("");
+                    setClassFilter("all");
+                  }}
+                >
+                  Clear filters
+                </Button>
+              )}
+            </div>
           ) : (
             <Table>
               <TableHeader>
@@ -324,7 +393,7 @@ export default function StudentsPage() {
                 </TableRow>
               </TableHeader>
               <TableBody>
-                {active.map((s) => {
+                {visible.map((s) => {
                   const enr = activeEnrollmentByStudent.get(s.id);
                   return (
                     <TableRow key={s.id}>
