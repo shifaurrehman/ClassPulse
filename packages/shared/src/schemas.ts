@@ -8,6 +8,28 @@ export const passwordSchema = z
   .string()
   .min(8, "Password must be at least 8 characters");
 
+/** Settings (F19): display name edit — mirrors the profiles constraint. */
+export const displayNameSchema = z.object({
+  display_name: z
+    .string()
+    .trim()
+    .min(1, "Display name is required")
+    .max(80, "Display name must be at most 80 characters"),
+});
+export type DisplayNameInput = z.infer<typeof displayNameSchema>;
+
+/** Settings (F19): new password + confirmation. */
+export const newPasswordSchema = z
+  .object({
+    password: passwordSchema,
+    confirm: z.string(),
+  })
+  .refine((values) => values.password === values.confirm, {
+    message: "Passwords do not match",
+    path: ["confirm"],
+  });
+export type NewPasswordInput = z.infer<typeof newPasswordSchema>;
+
 export const signUpSchema = z.object({
   display_name: z
     .string()

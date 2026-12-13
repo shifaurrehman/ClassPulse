@@ -1,54 +1,62 @@
 "use client";
 
+import { roleLabel } from "@classpulse/shared";
 import { useParams } from "next/navigation";
 
-import { roleLabel } from "@classpulse/shared";
-
-import { Card, CardContent, CardDescription, CardHeader, CardTitle } from "@/components/ui/card";
+import { AboutSection } from "@/components/settings/about-section";
+import { AccountSection } from "@/components/settings/account-section";
+import { AppearanceSection } from "@/components/settings/appearance-section";
+import { SchoolSection } from "@/components/settings/school-section";
+import { useAuth } from "@/lib/auth-context";
 import { useSchoolStore } from "@/lib/school-store";
 
 export default function SettingsPage() {
   const { schoolId } = useParams<{ schoolId: string }>();
   const active = useSchoolStore((s) => s.active);
+  const { session } = useAuth();
+  const role = active?.role ?? "teacher";
+
+  const displayName = (session?.user.user_metadata?.display_name as string | undefined) ?? "";
 
   return (
     <div className="space-y-6">
-      <div>
-        <h1 className="font-display text-2xl font-semibold tracking-tight">Settings</h1>
-        <p className="text-sm text-muted-foreground">School facts and workspace preferences.</p>
+      {/* Mockup .page-header: bordered header with role badge aligned to the baseline */}
+      <div className="flex flex-wrap items-end justify-between gap-4 border-b border-line pb-4.5">
+        <div>
+          <h1 className="font-display text-2xl font-bold tracking-tight">Settings</h1>
+          <p className="mt-1 text-[13.5px] text-ink-secondary">
+            Manage your personal credentials, interface appearance, and school workspace
+            configuration
+          </p>
+        </div>
+        <span className="inline-flex items-center gap-1.5 rounded-full border border-brand/30 bg-brand-soft px-2.5 py-1 text-xs font-medium text-brand">
+          <span aria-hidden="true" className="size-1.5 rounded-full bg-brand" />
+          {roleLabel(role)} Access
+        </span>
       </div>
 
-      <Card>
-        <CardHeader>
-          <CardTitle className="text-base">This School</CardTitle>
-          <CardDescription>Attendance always uses the School&apos;s local date.</CardDescription>
-        </CardHeader>
-        <CardContent className="pb-(--card-spacing)">
-          <dl className="grid gap-x-8 gap-y-4 sm:grid-cols-2">
-            <div>
-              <dt className="text-xs text-ink-muted">School name</dt>
-              <dd className="text-sm font-medium text-ink-primary">{active?.schoolName ?? "—"}</dd>
-            </div>
-            <div>
-              <dt className="text-xs text-ink-muted">School ID</dt>
-              <dd className="break-all text-sm tabular text-ink-secondary">{schoolId}</dd>
-            </div>
-            <div>
-              <dt className="text-xs text-ink-muted">Timezone</dt>
-              <dd className="text-sm text-ink-primary">{active?.timezone ?? "—"}</dd>
-            </div>
-            <div>
-              <dt className="text-xs text-ink-muted">Your role</dt>
-              <dd className="text-sm text-ink-primary">
-                {active?.role ? roleLabel(active.role) : "—"}
-              </dd>
-            </div>
-          </dl>
-          <p className="mt-6 border-t border-line pt-4 text-xs text-ink-muted">
-            More settings — renaming the School, managing academic years — are on the way.
-          </p>
-        </CardContent>
-      </Card>
+      {/* Two-column layout (mockup .settings-grid): Account + School on the
+          left, Appearance + About on the right — two cards per side.
+          Mockup keeps two columns down to 1081px. */}
+      <div className="grid items-start gap-5 min-[1081px]:grid-cols-[1.55fr_1fr]">
+        <div className="space-y-5">
+          <AccountSection initialName={displayName} role={role} />
+          <SchoolSection
+            schoolId={schoolId}
+            initialName={active?.schoolName ?? ""}
+            initialTimezone={active?.timezone ?? "UTC"}
+            role={role}
+          />
+        </div>
+        <div className="space-y-5">
+          <AppearanceSection />
+          <AboutSection
+            schoolId={schoolId}
+            schoolName={active?.schoolName ?? "—"}
+            timezone={active?.timezone ?? "—"}
+          />
+        </div>
+      </div>
     </div>
   );
 }

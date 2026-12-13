@@ -28,7 +28,7 @@ export default async function SchoolLayout({
   // F05: role derives from this School's Membership, server-side, per request.
   const { data: membership } = await supabase
     .from("school_memberships")
-    .select("role, school:schools(id, name, timezone)")
+    .select("role, school:schools(id, name, timezone), profile:profiles(display_name)")
     .eq("school_id", schoolId)
     .eq("profile_id", session.user.id)
     .maybeSingle();
@@ -46,6 +46,12 @@ export default async function SchoolLayout({
   }[];
   const school = Array.isArray(schoolRow) ? schoolRow[0] : schoolRow;
 
+  const profileRow = (membership as { profile?: { display_name?: string | null }[] | { display_name?: string | null } | null })
+    .profile;
+  const displayName = (
+    Array.isArray(profileRow) ? profileRow[0]?.display_name : profileRow?.display_name
+  );
+
   return (
     <SchoolShell
       schoolId={school.id}
@@ -53,6 +59,7 @@ export default async function SchoolLayout({
       timezone={school.timezone}
       role={membership.role as Role}
       email={session.user.email ?? ""}
+      displayName={displayName ?? null}
     >
       {children}
     </SchoolShell>

@@ -63,7 +63,10 @@ function Wordmark() {
   return (
     <span className="flex items-center gap-1.5 font-display text-lg font-bold tracking-tight">
       ClassPulse
-      <span aria-hidden="true" className="size-2 rounded-full bg-brand" />
+      <span
+        aria-hidden="true"
+        className="size-2 rounded-full bg-brand shadow-[0_0_10px] shadow-brand/60"
+      />
     </span>
   );
 }
@@ -71,31 +74,44 @@ function Wordmark() {
 /** Current school context (F04) — switching happens via "All my Schools". */
 function CurrentSchool({ schoolName, role }: { schoolName: string; role: Role }) {
   return (
-    <div className="flex items-center gap-2.5 rounded-md border border-line bg-subtle/50 px-3 py-2">
-      <Building2Icon aria-hidden="true" className="size-4 shrink-0 text-ink-muted" />
+    <div className="flex items-center gap-2.5 rounded-[10px] border border-line bg-card px-3 py-2.5">
+      <span className="flex size-8 shrink-0 items-center justify-center rounded-lg border border-brand/30 bg-brand-soft text-brand">
+        <Building2Icon aria-hidden="true" className="size-4" />
+      </span>
       <div className="min-w-0">
-        <p className="truncate text-sm font-medium text-ink-primary">{schoolName}</p>
-        <p className="text-xs text-ink-muted">{roleLabel(role)}</p>
+        <p className="truncate text-[13px] font-semibold text-ink-primary">{schoolName}</p>
+        <p className="text-[11px] text-ink-muted">{roleLabel(role)}</p>
       </div>
     </div>
   );
 }
 
-function AccountMenu({ email, schoolName, timezone, onSchools, onSignOut }: {
+function AccountMenu({ email, displayName, schoolName, timezone, onSchools, onSignOut, showName }: {
   email: string;
+  displayName?: string | null;
   schoolName: string;
   timezone: string;
   onSchools: () => void;
   onSignOut: () => void;
+  /** Sidebar footer variant: avatar + visible name (mockup .user-pill). */
+  showName?: boolean;
 }) {
+  const name = displayName?.trim() || email;
   return (
     <DropdownMenu>
       <DropdownMenuTrigger asChild>
-        <Button variant="ghost" size="sm" className="gap-1.5 px-1.5">
-          <span className="flex size-7 items-center justify-center rounded-full bg-brand-soft text-sm font-semibold text-brand">
-            {initialsOf(email)}
+        <Button
+          variant="ghost"
+          size="sm"
+          className={showName ? "min-w-0 justify-start gap-2 px-1" : "gap-1.5 px-1.5"}
+        >
+          <span className="flex size-[30px] shrink-0 items-center justify-center rounded-full border border-line bg-card text-xs font-semibold text-ink-primary">
+            {initialsOf(name)}
           </span>
-          <ChevronDownIcon aria-hidden="true" className="size-3 text-ink-muted" />
+          {showName && (
+            <span className="min-w-0 truncate text-xs font-medium text-ink-primary">{name}</span>
+          )}
+          <ChevronDownIcon aria-hidden="true" className="size-3 shrink-0 text-ink-muted" />
         </Button>
       </DropdownMenuTrigger>
       <DropdownMenuContent align="end" className="w-56">
@@ -125,6 +141,7 @@ export function SchoolShell({
   timezone,
   role,
   email,
+  displayName,
   children,
 }: {
   schoolId: string;
@@ -132,6 +149,7 @@ export function SchoolShell({
   timezone: string;
   role: Role;
   email: string;
+  displayName?: string | null;
   children: React.ReactNode;
 }) {
   const pathname = usePathname();
@@ -179,10 +197,10 @@ export function SchoolShell({
         </div>
       </header>
 
-      {/* Sidebar: fixed rail on lg+, slide-in drawer below */}
+      {/* Sidebar: fixed rail on lg+, slide-in drawer below (248px per mockup) */}
       <aside
         className={cn(
-          "fixed inset-y-0 left-0 z-50 flex w-64 flex-col border-r border-line bg-card transition-transform duration-200 lg:translate-x-0",
+          "fixed inset-y-0 left-0 z-50 flex w-[248px] flex-col border-r border-line bg-subtle transition-transform duration-200 lg:translate-x-0",
           open ? "translate-x-0" : "-translate-x-full",
         )}
       >
@@ -203,7 +221,10 @@ export function SchoolShell({
           <CurrentSchool schoolName={schoolName} role={role} />
         </div>
 
-        <nav className="flex-1 space-y-1 overflow-y-auto px-3 py-4" aria-label="School navigation">
+        <nav
+          className="flex-1 space-y-0.75 overflow-y-auto px-3 py-4"
+          aria-label="School navigation"
+        >
           {nav.map((item) => {
             const active = pathname.startsWith(item.href);
             return (
@@ -212,13 +233,13 @@ export function SchoolShell({
                 href={item.href}
                 aria-current={active ? "page" : undefined}
                 className={cn(
-                  "flex items-center gap-2.5 rounded-md px-3 py-2 text-sm transition-colors",
+                  "flex items-center gap-2.5 rounded-lg border px-3 py-2 text-[13.5px] font-medium transition-colors",
                   active
-                    ? "bg-brand-soft font-medium text-ink-primary"
-                    : "text-ink-secondary hover:bg-subtle hover:text-ink-primary",
+                    ? "border-brand/30 bg-brand-soft font-semibold text-brand"
+                    : "border-transparent text-ink-secondary hover:bg-card hover:text-ink-primary",
                 )}
               >
-                <item.icon aria-hidden="true" className="size-4 shrink-0" />
+                <item.icon aria-hidden="true" className="size-4 shrink-0 opacity-85" />
                 {item.label}
               </Link>
             );
@@ -234,11 +255,13 @@ export function SchoolShell({
           </div>
         )}
 
-        <div className="hidden items-center justify-between border-t border-line px-4 py-3 lg:flex">
+        <div className="hidden items-center justify-between gap-2 border-t border-line px-3 py-3 lg:flex">
           <AccountMenu
             email={email}
+            displayName={displayName}
             schoolName={schoolName}
             timezone={timezone}
+            showName
             onSchools={() => router.push(webRoutes.schools())}
             onSignOut={() => void signOut()}
           />
@@ -255,9 +278,9 @@ export function SchoolShell({
         />
       )}
 
-      {/* Content: offset by the sidebar on lg+, full width below */}
-      <div className="lg:pl-64">
-        <main className="mx-auto w-full max-w-[1480px] px-4 py-8 sm:px-6 lg:px-8">{children}</main>
+      {/* Content: offset by the sidebar on lg+, fills the remaining width */}
+      <div className="lg:pl-[248px]">
+        <main className="w-full px-4 py-8 sm:px-6 lg:px-8 lg:pr-10">{children}</main>
       </div>
     </div>
   );
