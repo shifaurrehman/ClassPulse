@@ -1,0 +1,59 @@
+# Deployment — production state & runbook
+
+| | |
+|---|---|
+| **Status** | ✅ Web + backend live (2026-12-14) · mobile on cloud config · email sending pending key |
+| **Audience** | Operator / developer redeploying or troubleshooting |
+
+## Production endpoints
+
+| Surface | URL |
+|---|---|
+| Web app | https://classpulse-web.vercel.app |
+| Supabase (cloud) | https://xonmliquaeekerzrvxhm.supabase.co — project `classpulse`, ap-south-1 |
+| Edge function | `send-school-invitation` (deployed; `APP_URL` set to the web URL) |
+
+## What is deployed
+
+- **Database:** migrations 00001–00010 applied (13 tables, 8 canonical RPCs, `vice_principal` role constraint). Verified by direct catalog queries after push.
+- **Web:** Vercel project `classpulse-web` (team `shifaurrehmans-projects`). Vercel settings: framework **Next.js**, Root Directory **`web`**, SSO deployment protection **off** (public production URL). Deploys run from the repo root (`vercel deploy --prod`) so the full monorepo uploads and `packages/shared` resolves; the link file is `.vercel/project.json` (gitignored).
+- **Web env vars** (Production + Preview): `NEXT_PUBLIC_SUPABASE_URL`, `NEXT_PUBLIC_SUPABASE_ANON_KEY` (values mirror `supabase/.env`: `CLOUD_URL`, `CLOUD_PUBLISHABLE_KEY`).
+- **Edge secrets:** `APP_URL=https://classpulse-web.vercel.app` set. `RESEND_API_KEY` **not yet set** — invitation emails cannot send until it is added (`supabase secrets set RESEND_API_KEY=…`). Until then invitations are created but email delivery fails. Note: Resend's default `onboarding@resend.dev` sender only delivers to the Resend account owner's address.
+- **Mobile:** `mobile/.env` points at the cloud project (`EXPO_PUBLIC_SUPABASE_URL` / `…_ANON_KEY`); the local-stack config is backed up at `mobile/.env.local-stack` — swap back for local development. Both files are gitignored. Expo Go testing works against production; EAS production builds are post-MVP.
+
+## Verification performed at deploy (2026-12-14)
+
+- Production smoke through the real UI: signup → `create_school` → dashboard (`/s/<uuid>/dashboard`) on https://classpulse-web.vercel.app.
+- `ip5_security_tests.sh` against cloud via overrides (`DB_URL`/`API_URL`/`ANON`): **39/39 PASS**.
+- `ip6_teacher_attendance.sh` against cloud: **19/19 PASS**.
+- Test data lives in cloud from these runs (smoke school + suite fixtures) — created only through real flows.
+
+## Redeploy runbook
+
+```bash
+# Database migration
+cd supabase && set -a && source .env && set +a
+SUPABASE_DB_PASSWORD="$CLOUD_DB_PASSWORD" npx supabase db push --remote        # add --yes after review
+
+# Edge function (only if supabase/functions changed)
+npx supabase functions deploy send-school-invitation --yes
+
+# Web — from the REPO ROOT (not web/, not supabase/)
+vercel deploy --prod --yes
+```
+
+Gotchas learned during the first deploy:
+
+1. The Vercel link must live at the **repo root** — a link created inside a subfolder uploads that subfolder only and the server-side Root Directory `web` then fails with *"does not exist"*.
+2. Framework and Root Directory set in `.vercel/project.json` are **local-only**; the server-side project settings must be set explicitly (dashboard or `PATCH /v9/projects/:id`).
+3. New Vercel projects may enable SSO deployment protection — production returned 404/302-to-SSO until it was disabled.
+4. The cloud database idles and refuses pooler connections (`EAUTHQUERY`) until woken — hit `https://<ref>.supabase.co/auth/v1/health` and wait ~60s before `db push`.
+
+## Secrets inventory (never commit)
+
+| Secret | Lives in | Used by |
+|---|---|---|
+| Cloud DB password | `supabase/.env` (`CLOUD_DB_PASSWORD`) | migrations, psql, test suites |
+| Publishable (anon) key | `supabase/.env` (`CLOUD_PUBLISHABLE_KEY`) | web + mobile env vars |
+| `RESEND_API_KEY` | Supabase secrets (**pending from user**) | invitation emails |
+| Vercel token | Vercel CLI login (`~/Library/Application Support/com.vercel.cli/`) | deploys |
