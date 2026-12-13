@@ -34,6 +34,7 @@ Surfaces: **W** = web, **M** = mobile. Feature IDs `F01`–`F16` are referenced 
 | F15 | Principal attendance correction | Principal | W | `correct_attendance` updates records of a submitted session, audited (who/when/note). |
 | F16 | Role-aware navigation (web + mobile) | All members | W, M | Principals and Teachers each get correct nav for the selected School; Teachers are read-only on web. |
 | F17 | Teacher attendance (AD-18, AD-19) | Vice Principal, Principal | W | `submit_teacher_attendance` records one session per School per day covering all teacher Memberships; Principal dashboard shows Teachers present/absent KPIs. Post-MVP scope extension, registered in ASSUMPTIONS_AND_CONSTRAINTS. |
+| F18 | Reports (AD-20 follow-up) | Principal, Vice Principal | W | Four read-model reports over client-side aggregations of RLS reads (no new RPCs/tables): attendance overview, class comparison, student-level with low-attendance flag (< 90%), teacher attendance + submission discipline. Preset + custom date ranges; CSV and PDF export generated client-side. |
 
 Deliberate boundary decisions inside these features (all adopted defaults, see [ASSUMPTIONS_AND_CONSTRAINTS.md](ASSUMPTIONS_AND_CONSTRAINTS.md#4-adopted-defaults-register)): academic years are auto-created at School creation with no management UI (AD-03); invitations create Teacher Memberships only (AD-05); corrections have no time window (AD-08); Teachers get a read-only web view (AD-02); a `/invite` route exists on both apps (AD-12).
 

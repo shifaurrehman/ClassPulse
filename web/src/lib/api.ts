@@ -422,6 +422,62 @@ export function useSubmitTeacherAttendance(schoolId: string, isoDate: string) {
   });
 }
 
+/** Reports (F18): raw sessions+records over a range; aggregation happens in
+ * web/src/lib/reports.ts so multiple reports share one cached read. */
+export interface AttendanceRangeSession {
+  id: string;
+  class_id: string;
+  session_date: string;
+  submitted_at: string;
+  class?: { id: string; name: string } | null;
+  attendance_records: Array<{ student_id: string; status: string }>;
+}
+
+export function useAttendanceRange(schoolId: string, fromIso: string, toIso: string) {
+  const supabase = getSupabaseBrowserClient();
+  return useQuery({
+    queryKey: qk.school(schoolId).attendanceRange(fromIso, toIso),
+    queryFn: async (): Promise<AttendanceRangeSession[]> => {
+      const { data, error } = await supabase
+        .from("attendance_sessions")
+        .select(
+          "id, class_id, session_date, submitted_at, class:classes(id, name), attendance_records(student_id, status)",
+        )
+        .eq("school_id", schoolId)
+        .gte("session_date", fromIso)
+        .lte("session_date", toIso)
+        .order("session_date");
+      if (error) throw error;
+      return (data ?? []) as unknown as AttendanceRangeSession[];
+    },
+  });
+}
+
+export interface TeacherAttendanceRangeSession {
+  id: string;
+  session_date: string;
+  submitted_at: string;
+  teacher_attendance_records: Array<{ membership_id: string; status: string }>;
+}
+
+export function useTeacherAttendanceRange(schoolId: string, fromIso: string, toIso: string) {
+  const supabase = getSupabaseBrowserClient();
+  return useQuery({
+    queryKey: qk.school(schoolId).teacherAttendanceRange(fromIso, toIso),
+    queryFn: async (): Promise<TeacherAttendanceRangeSession[]> => {
+      const { data, error } = await supabase
+        .from("teacher_attendance_sessions")
+        .select("id, session_date, submitted_at, teacher_attendance_records(membership_id, status)")
+        .eq("school_id", schoolId)
+        .gte("session_date", fromIso)
+        .lte("session_date", toIso)
+        .order("session_date");
+      if (error) throw error;
+      return (data ?? []) as unknown as TeacherAttendanceRangeSession[];
+    },
+  });
+}
+
 /** FR-SCHOOL-06: switching schools clears all School-scoped caches. */
 export function useClearSchoolCache() {
   const queryClient = useQueryClient();
