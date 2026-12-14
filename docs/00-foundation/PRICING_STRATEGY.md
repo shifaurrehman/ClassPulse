@@ -16,9 +16,11 @@
 | Package | Price (PKR/month) | Covers up to | Effective rate |
 |---|---|---|---|
 | Starter | 750 | 75 students | 10.00 / student |
-| Standard | 1,499 | 150 students | 9.99 / student |
-| Growth | 2,499 | 250 students | 9.996 / student |
+| Standard | 1,500 | 150 students | 10.00 / student |
+| Growth | 2,500 | 250 students | 10.00 / student |
 | Custom | 10 × students | any size | 10.00 / student |
+
+**Pricing is linear everywhere** — every package is exactly 10 × its seat count, so packages and custom plans are economically identical: packages are pre-sized bundles (fixed, predictable invoice), custom is exact sizing (pay for precisely the students you have). A school never overpays by choosing either.
 
 Schools above 250 students (and any school that prefers exact sizing) use a **custom plan**: the school picks its expected enrollment and pays PKR 10 per student per month — same unit rate, no package discount or penalty.
 
@@ -33,12 +35,13 @@ Schools above 250 students (and any school that prefers exact sizing) use a **cu
 
 ### Worked examples (monthly)
 
-- 60 students → Starter (750)
-- 75 students → Starter (750) — exactly the cap
-- 120 students → Standard (1,499)
-- 200 students → Growth (2,499) or custom (2,000) — see *Decisions still open*
+- 60 students → Starter (750) or custom (600) — same rate; package = fixed invoice, custom = exact
+- 75 students → Starter (750) — package fits exactly
+- 120 students → custom (1,200), or Standard (1,500) if they want 150 seats locked
+- 150 students → Standard (1,500) — exactly the cap
+- 250 students → Growth (2,500) — exactly the cap
 - 300 students → custom (3,000)
-- Annual Growth, paid yearly: 2,499 × 10 = **PKR 24,990/year** (two months free)
+- Annual Growth, paid yearly: 2,500 × 10 = **PKR 25,000/year** (two months free)
 
 ### Included
 
@@ -58,10 +61,11 @@ A flat PKR 10 per student is below every observed per-student rate in the market
 
 | # | Question | Why it matters |
 |---|---|---|
-| OQ-P1 | **Package vs. custom overlap**: between 151–249 students a custom plan is cheaper than the Growth package (e.g. 200 students: custom 2,000 vs. Growth 2,499; at exactly 250 Growth wins by 1). | If packages are meant as the default, either accept custom-undercut (packages = convenience only) or make custom available only above 250 students. Current text assumes **any school may choose custom** — confirm. |
-| OQ-P2 | **Overage mid-cycle**: a school on Starter (≤75) enrolls 10 more students in month 2 — pro-rate the excess at 10/student, or require a package upgrade? | Defines what "up to" means operationally and what the (future) billing system must enforce. |
+| OQ-P2 | **Seat counts mid-cycle**: with linear pricing the natural rule is *bill active enrollments × 10 each cycle* — counts then self-adjust and package caps are cosmetic. Open only if packages should act as **hard caps** (enrollments beyond the seat count blocked or surcharged). | Defines what the (future) billing system enforces: measure-and-bill vs. entitle-and-block. |
 | OQ-P3 | **Annual on custom plans** — is "2 months free" available on custom pricing as well as packages? | Affects quote math; assume yes unless decided otherwise. |
 | OQ-P4 | Payment collection method (bank transfer / cash / gateway) for launch. | PakSchooling advertises bank transfer or cash; a gateway adds cost and a deferred capability (D01). |
+
+**Resolved (2026-12-14):** pricing is **linear at PKR 10/student everywhere** — packages priced exactly at 10 × seats (750 / 1,500 / 2,500), custom at 10 × students for any size. The earlier package-vs-custom undercut is gone by construction: no choice can overpay.
 
 ## Competitor snapshot
 
