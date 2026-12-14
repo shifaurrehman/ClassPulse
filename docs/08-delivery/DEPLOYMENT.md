@@ -90,3 +90,17 @@ Blocking is derived, never stored: an unpaid invoice past its due date (issue + 
 | Publishable (anon) key | `supabase/.env` (`CLOUD_PUBLISHABLE_KEY`) | web + mobile env vars |
 | `RESEND_API_KEY` | Supabase secrets (**pending from user**) | invitation emails |
 | Vercel token | Vercel CLI login (`~/Library/Application Support/com.vercel.cli/`) | deploys |
+
+## Mobile builds (EAS) — scaffolded, pending first run
+
+`mobile/eas.json` defines the profiles: **development** (dev-client APK/simulator), **preview** (internal APK for pilot teachers), **production** (app-bundle + auto-increment, store submission config). One-time setup by the account owner:
+
+```bash
+npm i -g eas-cli
+cd mobile
+eas login          # Expo account (creates one if needed)
+eas build:configure
+eas build --profile preview --platform android   # pilot install via QR/link
+```
+
+Until the first `eas build`, pilot teachers use **Expo Go** against production (works today). Note: Expo Go uses Expo's published runtime — production builds pin `runtimeVersion` in `app.json` when store builds begin.
