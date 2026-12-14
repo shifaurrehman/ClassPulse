@@ -15,7 +15,8 @@ function download(blob: Blob, filename: string) {
   URL.revokeObjectURL(url);
 }
 
-function csvEscape(value: string | number | null | undefined): string {
+/** RFC-4180 escaping for one CSV cell (exported for unit tests). */
+export function csvEscape(value: string | number | null | undefined): string {
   const s = value === null || value === undefined ? "" : String(value);
   return /[",\n]/.test(s) ? `"${s.replace(/"/g, '""')}"` : s;
 }
