@@ -36,12 +36,7 @@ import {
 } from "@/lib/api";
 import { useSchoolStore } from "@/lib/school-store";
 import { getSupabaseClient } from "@/lib/supabase";
-
-const nextStatus: Record<AttendanceStatus, AttendanceStatus> = {
-  present: "absent",
-  absent: "late",
-  late: "present",
-};
+import { cycleStatus, statusFor } from "@/lib/attendance-draft";
 
 const statusClasses: Record<AttendanceStatus, { background: string; text: string }> = {
   present: {
@@ -372,7 +367,7 @@ export default function AttendanceScreen() {
                 <Notice variant="info">There are no active students in this class.</Notice>
               ) : null}
               {(roster.data ?? []).map((enrollment) => {
-                const status = statuses[enrollment.student_id] ?? "present";
+                const status = statusFor(statuses, enrollment.student_id);
                 return (
                   <View
                     key={enrollment.id}
@@ -386,10 +381,7 @@ export default function AttendanceScreen() {
                       accessibilityLabel={`${enrollment.student?.full_name ?? "Student"}: ${ATTENDANCE_STATUS_META[status].label}. Tap to change status.`}
                       className={`min-w-28 rounded-lg border border-slate-200 px-3 py-2 dark:border-slate-700 ${statusClasses[status].background}`}
                       onPress={() =>
-                        setStatuses((current) => ({
-                          ...current,
-                          [enrollment.student_id]: nextStatus[status],
-                        }))
+                        setStatuses((current) => cycleStatus(current, enrollment.student_id))
                       }
                     >
                       <Text className={`text-center text-sm font-semibold ${statusClasses[status].text}`}>
