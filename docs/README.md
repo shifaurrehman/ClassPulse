@@ -19,6 +19,7 @@ One account can belong to many Schools, with a different role in each. Principal
 | [MVP_SCOPE.md](00-foundation/MVP_SCOPE.md) | ✅ | What is in and out of the 48-hour MVP? |
 | [ASSUMPTIONS_AND_CONSTRAINTS.md](00-foundation/ASSUMPTIONS_AND_CONSTRAINTS.md) | ✅ | What are we assuming? Which underspecified points got an adopted default? |
 | [GLOSSARY.md](00-foundation/GLOSSARY.md) | ✅ | Canonical terms and the naming registry |
+| [PRICING_STRATEGY.md](00-foundation/PRICING_STRATEGY.md) | ✅ | Launch pricing model (post-MVP GTM policy; billing still D01) |
 | [PRICING_STRATEGY.md](00-foundation/PRICING_STRATEGY.md) | ✅ | What launch pricing is recommended, and what did competitors publish? |
 
 ### 01 — Architecture
