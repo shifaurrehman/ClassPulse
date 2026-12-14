@@ -43,7 +43,7 @@ Fix the meaning of every domain term and the exact spelling of every canonical n
 
 ## Naming registry
 
-### Tables (13 — exhaustive for the MVP)
+### Tables (15 — exhaustive for the MVP)
 
 | # | Table | One-line purpose |
 |---|---|---|
@@ -60,6 +60,8 @@ Fix the meaning of every domain term and the exact spelling of every canonical n
 | 11 | `attendance_records` | One per Student per Attendance session; status + correction audit columns. |
 | 12 | `teacher_attendance_sessions` | One per School per date; created only by `submit_teacher_attendance` (AD-19). |
 | 13 | `teacher_attendance_records` | One per teacher Membership per Teacher Attendance session; status only (no corrections in v1, AD-19). |
+| 14 | `school_subscriptions` | One per School: plan facts + trial window; `past_due`/`blocked` are derived, never stored (AD-24). |
+| 15 | `school_invoices` | Manual collection records per billing period; marked paid operator-side only (AD-24). |
 
 No additional tables may be introduced in the MVP without an ADR and an update to this registry.
 
@@ -76,7 +78,7 @@ No additional tables may be introduced in the MVP without an ADR and an update t
 | `attendance_sessions` | No status column in the MVP — existence means submitted; `submitted_at` / `submitted_by` recorded. |
 | `classes` lifecycle | `archived_at` timestamp (NULL = active) — no separate status enum. |
 
-### RPC functions (8 — exhaustive, names locked)
+### RPC functions (10 — exhaustive, names locked)
 
 Signatures and error contracts are specified in `02-database/RPC_FUNCTIONS.md` (planned); names and purposes are locked here.
 
@@ -90,6 +92,8 @@ Signatures and error contracts are specified in `02-database/RPC_FUNCTIONS.md` (
 | `submit_teacher_attendance` | Atomically create the Teacher Attendance session + records for one School and date (AD-19). | Vice Principal or Principal of the School |
 | `correct_attendance` | Update records of a submitted session; stamps audit columns. | Principal of the School |
 | `class_day_summary` | Per-class summary for a date (or range): submitted flag + status counts. | Member of the School |
+| `select_school_plan` | End the trial / switch plan: set seats + billing cycle, start a new period, issue the pending invoice (AD-24). | Principal of the School |
+| `school_billing_status` | Effective billing state (trialing / grace / active / past_due / blocked), days remaining, plan facts, current invoice; performs lazy period rollover (AD-24). | Member of the School |
 
 ### Edge Functions (1)
 

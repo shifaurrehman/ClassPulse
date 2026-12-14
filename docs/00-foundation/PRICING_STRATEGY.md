@@ -79,9 +79,9 @@ Prices below are copied from the publicly accessible pages on the review date. T
 
 Against this table, ClassPulse undercuts the nearest per-student rate (DeskOS Basic, 20) by half and prices the 75-student band at **half** of PakSchooling's (750 vs. 1,500).
 
-## Implementation boundary
+## Implementation (v1 — AD-24)
 
-This pricing model does **not** add subscriptions, entitlements, payment processing, or billing data to the MVP. Billing remains deferred under D01 in [MVP_SCOPE.md](MVP_SCOPE.md). Until a billing system exists, use this as a go-to-market quote policy only; do not imply that the application enforces paid plans.
+The record-keeping and enforcement half of this model is implemented as **F20 / AD-24**: `school_subscriptions` (trial auto-created with the School) and `school_invoices`; RPCs `select_school_plan` (principal) and `school_billing_status` (member read-model with lazy rollover); the grace ladder ends in `classpulse.school_blocked` on attendance submissions only — reads and management writes are never blocked; payments are recorded operator-side (`scripts/billing/record-payment.sh`), matching the manual bank/cash collection above. Still deferred: payment gateway, proration (plan switches start a fresh period), email reminders (in-app countdown banners only).
 
 ## Review triggers
 

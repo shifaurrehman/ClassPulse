@@ -18,6 +18,7 @@ import { cn } from "cn";
 
 import { navFor } from "./nav";
 
+import { BillingBanner } from "@/components/billing-banner";
 import { Button } from "@/components/ui/button";
 import {
   DropdownMenu,
@@ -174,6 +175,9 @@ export function SchoolShell({
           />
         </div>
       </header>
+
+      {/* AD-24 grace ladder: trial countdown → warning → blocked (all roles). */}
+      <BillingBanner schoolId={schoolId} />
 
       {/* Sidebar: fixed rail on lg+, slide-in drawer below (248px per mockup) */}
       <aside

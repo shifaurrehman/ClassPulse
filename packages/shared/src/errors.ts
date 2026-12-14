@@ -29,6 +29,10 @@ const MESSAGES: Record<string, string> = {
     "The student list changed while you were working. Please reopen the class and try again.",
   already_submitted:
     "Attendance for this class and date has already been submitted.",
+  school_blocked:
+    "Attendance submission is blocked for this School — payment is pending. The Principal can see the billing status under Settings.",
+  invalid_plan:
+    "That plan isn't available. Check the student count and billing cycle.",
   invalid_transition: "This change isn't allowed.",
 };
 
