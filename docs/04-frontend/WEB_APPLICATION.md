@@ -1,0 +1,47 @@
+# Web Application
+
+| | |
+|---|---|
+| **Status** | ✅ Written — Phase 2 (as-built) |
+| **Audience** | Frontend developers |
+| **Depends on** | [FRONTEND_ARCHITECTURE.md](FRONTEND_ARCHITECTURE.md), [ROUTING_AND_NAVIGATION.md](ROUTING_AND_NAVIGATION.md) |
+| **Feeds** | `05-features/*` (planned) |
+
+## Purpose
+
+The as-built Next.js app: route tree, the school shell pattern, and what each screen does. Web is the Principal's console; Teachers get an explicitly read-only view (AD-02).
+
+## Route tree (`web/src/app`)
+
+| Route | Type | Visible to | What it does |
+|---|---|---|---|
+| `/login` | client | public | sign in / sign up / password reset (RHF + shared schemas); `?next=` post-login redirect |
+| `/schools` | client | authed | My Schools cards (Memberships) + Create School dialog (name + timezone, AD-01) |
+| `/invite` | client | public+token | accept invitation; prompts sign-in when logged out; `email_mismatch` handled explicitly |
+| `/s/[schoolId]` layout | **server** | members only | re-verifies Membership + resolves role per request; non-members → `/schools`; renders the shell |
+| `…/dashboard` | client | all | KPI tiles, trend chart, activity feed (principal) / my classes (teacher) |
+| `…/classes` | client | all | principal: create/rename/archive; teacher: assigned classes only |
+| `…/students` | client | principal | create/edit/deactivate, enroll/transfer (two-write trade-off), filters + search |
+| `…/teachers` | client | principal | invite (RPC → Edge Function, with in-dialog retry), members list, revoke, assign/unassign |
+| `…/attendance` | client | all | day view (`class_day_summary`), session drill-down, **correction dialog (principal)**, history range, **Teachers tab = teacher-attendance submission (AD-19)** |
+| `…/reports` | client | principal+VP | four tabbed reports with CSV + PDF export (F18) |
+| `…/settings` | client | all | profile, school name/timezone (AD-21 semantics), appearance, about (F19) |
+
+Supporting files: `school-shell.tsx` (client shell: nav + switcher + role banner), `nav.ts` (`navFor(schoolId, role)` — pure, unit-tested), `middleware.ts` (session refresh + auth gate).
+
+## The school shell pattern
+
+1. **Server layout guard**: session → Membership for `params.schoolId` → redirect if absent; passes `{schoolId, schoolName, timezone, role}` into the shell. This is F05's per-request role resolution.
+2. **Client shell**: role-aware nav (`navFor`), School switcher (clears the whole `['school']` query tree — FR-SCHOOL-06), sign-out (clears query cache + Zustand + session).
+3. **Screens**: client components over `src/lib/api.ts` hooks.
+
+## Data + mutation conventions
+
+- Reads: `useMySchools`, `useClasses`, `useRoster`, `useDaySummary`, `useHistory`, … — all keyed via the shared `qk` factory.
+- Management writes go through PostgREST inserts/updates under principal RLS (classes, students, enrollments, revocation, assignment-end); rule-laden writes go through `supabase.rpc` (the 8 canonical RPCs).
+- Every mutation maps errors through `parseClassPulseError` → toast (sonner); expected constraint violations (duplicate class name, double enrollment) get specific friendly copy.
+- The invite flow keeps the raw token **only in dialog memory** for a retry; after that, revoke + re-invite (AD-06).
+
+## Theme
+
+`next-themes` (class strategy, persisted) with the ClassPulse design tokens — both light and dark are first-class; see [UI_COMPONENTS.md](UI_COMPONENTS.md).

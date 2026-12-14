@@ -19,12 +19,13 @@ One account can belong to many Schools, with a different role in each. Principal
 | [MVP_SCOPE.md](00-foundation/MVP_SCOPE.md) | ✅ | What is in and out of the 48-hour MVP? |
 | [ASSUMPTIONS_AND_CONSTRAINTS.md](00-foundation/ASSUMPTIONS_AND_CONSTRAINTS.md) | ✅ | What are we assuming? Which underspecified points got an adopted default? |
 | [GLOSSARY.md](00-foundation/GLOSSARY.md) | ✅ | Canonical terms and the naming registry |
+| [PRICING_STRATEGY.md](00-foundation/PRICING_STRATEGY.md) | ✅ | What launch pricing is recommended, and what did competitors publish? |
 
 ### 01 — Architecture
 
 | Document | Status |
 |---|---|
-| HLD.md · SYSTEM_ARCHITECTURE.md · MULTI_TENANCY.md · AUTHENTICATION_AND_AUTHORIZATION.md · TECHNOLOGY_STACK.md · ARCHITECTURE_DECISIONS.md | 🕘 (Phase 2) |
+| [HLD.md](01-architecture/HLD.md) · [SYSTEM_ARCHITECTURE.md](01-architecture/SYSTEM_ARCHITECTURE.md) · [MULTI_TENANCY.md](01-architecture/MULTI_TENANCY.md) · [AUTHENTICATION_AND_AUTHORIZATION.md](01-architecture/AUTHENTICATION_AND_AUTHORIZATION.md) · [TECHNOLOGY_STACK.md](01-architecture/TECHNOLOGY_STACK.md) · [ARCHITECTURE_DECISIONS.md](01-architecture/ARCHITECTURE_DECISIONS.md) | ✅ (as-built) |
 
 ### 02 — Database
 
@@ -42,7 +43,7 @@ One account can belong to many Schools, with a different role in each. Principal
 
 | Document | Status |
 |---|---|
-| FRONTEND_ARCHITECTURE.md · WEB_APPLICATION.md · MOBILE_APPLICATION.md · ROUTING_AND_NAVIGATION.md · STATE_MANAGEMENT.md · SHARED_PACKAGE.md · UI_COMPONENTS.md | 🕘 (Phase 4) |
+| [FRONTEND_ARCHITECTURE.md](04-frontend/FRONTEND_ARCHITECTURE.md) · [WEB_APPLICATION.md](04-frontend/WEB_APPLICATION.md) · [MOBILE_APPLICATION.md](04-frontend/MOBILE_APPLICATION.md) · [ROUTING_AND_NAVIGATION.md](04-frontend/ROUTING_AND_NAVIGATION.md) · [STATE_MANAGEMENT.md](04-frontend/STATE_MANAGEMENT.md) · [SHARED_PACKAGE.md](04-frontend/SHARED_PACKAGE.md) · [UI_COMPONENTS.md](04-frontend/UI_COMPONENTS.md) | ✅ (as-built) |
 
 ### 05 — Features
 
