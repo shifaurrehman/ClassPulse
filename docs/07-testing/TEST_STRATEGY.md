@@ -1,0 +1,37 @@
+# Test Strategy
+
+| | |
+|---|---|
+| **Status** | ✅ T1 live (unit + web E2E) · T2/T3 planned |
+| **Audience** | Developers adding features, reviewers |
+| **Depends on** | [MVP_SCOPE.md](../00-foundation/MVP_SCOPE.md), [AD-22](../00-foundation/ASSUMPTIONS_AND_CONSTRAINTS.md) |
+
+## Why
+
+Make the code predictable: every layer of risk gets a matching automated check. The pyramid is deliberately bottom-heavy — most value per millisecond lives in pure-logic unit tests; the DB/RPC/RLS layer was already covered by the shell suites and stays there.
+
+## The pyramid (tool per layer — AD-22)
+
+| Layer | Tool | Scope | Command |
+|---|---|---|---|
+| Unit (pure logic) | **Vitest** — `packages/shared`, `web` | zod schemas, error mapping (`parseClassPulseError`), timezone math (`isoDateInTimeZone`, AR-08 display), report aggregations (`rateOf`, `studentRows`, `teacherRows`), CSV escaping, role-aware nav (`navFor`) | `npm run test:unit` |
+| Web E2E (journeys) | **Playwright** (chromium) | login → dashboard KPIs, attendance day view, students filters, reports export download, teacher read-only web | `npm run test:e2e` |
+| DB / RPC / RLS / Edge | **shell suites** `scripts/ip*.sh` | schema+RLS smoke, RPC contract + every `classpulse.<code>`, invitation security, cross-tenant matrix, teacher attendance | manual (T3: `npm run test:db`) |
+
+## Conventions
+
+- **E2E runs against the local Supabase stack only** — never production. `web/e2e/global-setup.ts` reseeds via `scripts/seed_demo.sh`, so journeys see deterministic data (principal/vice/taylor/morgan).
+- **Next 16 allows one dev server per project**: the suite reuses the developer's `next dev` on :3000 (`reuseExistingServer` locally; CI starts its own). Journeys are read-only against the app — the seed mutates the DB, not the server.
+- **No MSW**: component tests (T2) mock at the module boundary; Supabase-coupled hooks are covered by E2E and the shell suites, not by mocked-HTTP unit tests.
+- **Test data through real flows** — the demo seed is the only fixture factory.
+- Teacher journey forces an empty `storageState` (`test.describe` scope) because the project authenticates as principal.
+
+## Deferred
+
+- **Device-level mobile E2E (Maestro/Detox)** — needs simulators and build time; the web E2E already exercises the shared Supabase flows. Revisit post-T3.
+- **CI** (T3): GitHub Actions running lint + typecheck + unit + E2E (with `supabase start` on the runner); nightly job for the DB suites.
+- **lefthook pre-push** gains `test:unit` in T3 (currently lint + typecheck).
+
+## T2 (planned)
+
+Web component tests (Vitest + Testing Library/jsdom): settings sections, `kpi-tile` count-up (fake timers), `report-table` fixtures — skipping `components/ui/*` shadcn primitives and the recharts chart (E2E covers it). Mobile: jest-expo + Testing Library RN for the school store, error mapping, login validation, and the attendance status reducer.

@@ -3,19 +3,11 @@
 import { useEffect, useState } from "react";
 import {
   Building2Icon,
-  CalendarCheckIcon,
-  ChartColumnIcon,
   ChevronDownIcon,
-  LayoutDashboardIcon,
   LogOutIcon,
   MenuIcon,
-  SchoolIcon,
-  SettingsIcon,
   SmartphoneIcon,
-  UserCogIcon,
-  UsersIcon,
   XIcon,
-  type LucideIcon,
 } from "lucide-react";
 import Link from "next/link";
 import { usePathname, useRouter } from "next/navigation";
@@ -23,6 +15,8 @@ import { usePathname, useRouter } from "next/navigation";
 import { roleLabel, webRoutes, type Role } from "@classpulse/shared";
 
 import { cn } from "cn";
+
+import { navFor } from "./nav";
 
 import { Button } from "@/components/ui/button";
 import {
@@ -36,22 +30,6 @@ import {
 import { ThemeToggle } from "@/components/theme-toggle";
 import { useAuth } from "@/lib/auth-context";
 import { useSchoolStore } from "@/lib/school-store";
-
-/** F16 / FR-NAV-01: navigation renders from the resolved role. */
-function navFor(schoolId: string, role: Role): Array<{ href: string; label: string; icon: LucideIcon }> {
-  const base = [
-    { href: webRoutes.dashboard(schoolId), label: "Dashboard", icon: LayoutDashboardIcon },
-    { href: webRoutes.classes(schoolId), label: "Classes", icon: SchoolIcon },
-    { href: webRoutes.attendance(schoolId), label: "Attendance", icon: CalendarCheckIcon },
-    { href: webRoutes.settings(schoolId), label: "Settings", icon: SettingsIcon },
-  ];
-  if (role === "principal" || role === "vice_principal") {
-    base.splice(2, 0, { href: webRoutes.students(schoolId), label: "Students", icon: UsersIcon });
-    base.splice(3, 0, { href: webRoutes.teachers(schoolId), label: "Teachers", icon: UserCogIcon });
-    base.splice(5, 0, { href: webRoutes.reports(schoolId), label: "Reports", icon: ChartColumnIcon });
-  }
-  return base;
-}
 
 function initialsOf(email: string): string {
   const [local] = email.split("@");
