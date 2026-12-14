@@ -5,8 +5,6 @@ import { humanDate } from "@classpulse/shared";
 import { CheckCheckIcon } from "lucide-react";
 import { useMemo, useState } from "react";
 
-import { parseClassPulseError } from "@classpulse/shared";
-
 import { cn } from "cn";
 
 import { Badge } from "@/components/ui/badge";
@@ -46,7 +44,6 @@ export function TeacherAttendancePanel({
     [members.data],
   );
 
-  const submitted = attendance.data !== null && attendance.data !== undefined;
   const dirty = Object.keys(draft).length;
 
   if (attendance.isLoading || members.isLoading) {
@@ -149,6 +146,7 @@ export function TeacherAttendancePanel({
                               status === "present" && d[m.id] !== undefined
                                 ? (() => {
                                     const { [m.id]: _drop, ...rest } = d;
+                                    void _drop;
                                     return rest;
                                   })()
                                 : { ...d, [m.id]: status },

@@ -122,9 +122,10 @@ export function useDaySummary(schoolId: string, date: string) {
   });
 }
 
-export function useAttendanceHistory(schoolId: string, today: string) {
+/** F14: per-class date-range history — `days` sets the lookback window. */
+export function useAttendanceHistory(schoolId: string, today: string, days = 30) {
   const supabase = getSupabaseClient();
-  const from = addDays(today, -30);
+  const from = addDays(today, -days);
   return useQuery({
     queryKey: qk.school(schoolId).history(from, today),
     queryFn: async (): Promise<AttendanceSession[]> => {

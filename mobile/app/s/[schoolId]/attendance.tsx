@@ -174,7 +174,8 @@ export default function AttendanceScreen() {
   const [statuses, setStatuses] = useState<Record<string, AttendanceStatus>>({});
   const [selectedSessionId, setSelectedSessionId] = useState<string | null>(null);
   const summary = useDaySummary(schoolId, today);
-  const history = useAttendanceHistory(schoolId, today);
+  const [historyDays, setHistoryDays] = useState(30);
+  const history = useAttendanceHistory(schoolId, today, historyDays);
   const classId =
     requestedClassId && assignedClassIds.has(requestedClassId)
       ? requestedClassId
@@ -187,7 +188,7 @@ export default function AttendanceScreen() {
   const { isConnected, isInternetReachable } = useNetInfo();
   const offline = isConnected === false || isInternetReachable === false;
   const [success, setSuccess] = useState<SubmitAttendanceResult | null>(null);
-  const historyKey = qk.school(schoolId).history(addDays(today, -30), today);
+  const historyKey = qk.school(schoolId).history(addDays(today, -historyDays), today);
   const existingSession = useMemo(
     () =>
       classId
@@ -418,7 +419,26 @@ export default function AttendanceScreen() {
       )}
 
       <Card>
-        <SectionTitle>Recent attendance · last 30 days</SectionTitle>
+        <SectionTitle>Recent attendance · last {historyDays} days</SectionTitle>
+        <View className="mb-3 flex-row gap-2">
+          {[30, 90, 365].map((d) => (
+            <Pressable
+              key={d}
+              accessibilityRole="button"
+              accessibilityLabel={`Show last ${d} days`}
+              onPress={() => setHistoryDays(d)}
+              className={`rounded-lg border px-3 py-1.5 ${
+                historyDays === d
+                  ? "border-brand bg-brand-soft"
+                  : "border-slate-200 dark:border-slate-700"
+              }`}
+            >
+              <Text className="text-xs font-medium text-slate-700 dark:text-slate-300">
+                {d === 365 ? "1 year" : `${d} days`}
+              </Text>
+            </Pressable>
+          ))}
+        </View>
         {history.isLoading ? <LoadingState /> : null}
         {history.error ? (
           <Notice>{parseClassPulseError(history.error).message}</Notice>

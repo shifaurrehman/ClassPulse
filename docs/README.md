@@ -69,6 +69,7 @@ One account can belong to many Schools, with a different role in each. Principal
 | Document | Status |
 |---|---|
 | [IMPLEMENTATION_PHASES.md](08-delivery/IMPLEMENTATION_PHASES.md) · [TWO_DAY_EXECUTION_PLAN.md](08-delivery/TWO_DAY_EXECUTION_PLAN.md) | ✅ (pulled forward) |
+| [DEPLOYMENT.md](08-delivery/DEPLOYMENT.md) · [PILOT_CHECKLIST.md](08-delivery/PILOT_CHECKLIST.md) | ✅ (as-built) |
 | DEPLOYMENT_GUIDE.md · ENVIRONMENT_VARIABLES.md · RELEASE_CHECKLIST.md | 🕘 (Phase 7) |
 
 ### 09 — Future
