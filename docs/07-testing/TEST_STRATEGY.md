@@ -2,7 +2,7 @@
 
 | | |
 |---|---|
-| **Status** | ✅ T1 live (unit + web E2E) · T2/T3 planned |
+| **Status** | ✅ T1 live (unit + web E2E) · ✅ T2 live (component + mobile units) · ✅ T3 live (CI + `test:db` + pre-push units) |
 | **Audience** | Developers adding features, reviewers |
 | **Depends on** | [MVP_SCOPE.md](../00-foundation/MVP_SCOPE.md), [AD-22](../00-foundation/ASSUMPTIONS_AND_CONSTRAINTS.md) |
 
@@ -16,7 +16,7 @@ Make the code predictable: every layer of risk gets a matching automated check. 
 |---|---|---|---|
 | Unit (pure logic) | **Vitest** — `packages/shared`, `web` | zod schemas, error mapping (`parseClassPulseError`), timezone math (`isoDateInTimeZone`, AR-08 display), report aggregations (`rateOf`, `studentRows`, `teacherRows`), CSV escaping, role-aware nav (`navFor`) | `npm run test:unit` |
 | Web E2E (journeys) | **Playwright** (chromium) | login → dashboard KPIs, attendance day view, students filters, reports export download, teacher read-only web | `npm run test:e2e` |
-| DB / RPC / RLS / Edge | **shell suites** `scripts/ip*.sh` | schema+RLS smoke, RPC contract + every `classpulse.<code>`, invitation security, cross-tenant matrix, teacher attendance | manual (T3: `npm run test:db`) |
+| DB / RPC / RLS / Edge | **shell suites** `scripts/ip*.sh` | schema+RLS smoke, RPC contract + every `classpulse.<code>`, invitation security, cross-tenant matrix, teacher attendance | `npm run test:db` (local stack; `DB_URL`/`API_URL`/`ANON` overrides target cloud) |
 
 ## Conventions
 
@@ -29,8 +29,10 @@ Make the code predictable: every layer of risk gets a matching automated check. 
 ## Deferred
 
 - **Device-level mobile E2E (Maestro/Detox)** — needs simulators and build time; the web E2E already exercises the shared Supabase flows. Revisit post-T3.
-- **CI** (T3): GitHub Actions running lint + typecheck + unit + E2E (with `supabase start` on the runner); nightly job for the DB suites.
-- **lefthook pre-push** gains `test:unit` in T3 (currently lint + typecheck).
+
+## CI (T3 — live)
+
+`.github/workflows/ci.yml`: every PR/push to main runs **lint + typecheck + unit + web E2E** (the E2E job stands up a real local Supabase stack on the runner via `.github/actions/setup-local-stack`, which also carries the postgrest `v17.1` tag workaround). A **nightly** (03:30 UTC) / manually dispatchable job runs the full DB suites via `npm run test:db` on the same runner-hosted stack. Docs-only changes skip CI. `lefthook` pre-push gained `test:unit`.
 
 ## T2 (planned)
 

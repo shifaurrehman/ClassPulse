@@ -50,10 +50,10 @@ pre-push:
       run: scripts/hooks/block-main-push.sh
 
     # Full "test suite": the integration scripts (scripts/ip*.sh) need a live
-    # Supabase stack and real databases, so they stay manual. Here we re-run
-    # lint + typecheck across every workspace. A production build is NOT run:
-    # next build corrupts the Turbopack dev cache while `next dev` is live,
-    # and Vercel builds remotely on deploy anyway.
+    # Supabase stack and real databases — run them with `npm run test:db`.
+    # Here we run lint + typecheck + the unit pyramid (T3). A production
+    # build is NOT run: next build corrupts the Turbopack dev cache while
+    # `next dev` is live, and Vercel builds remotely on deploy anyway.
     lint-web:
       run: npm run lint --workspace web
 
@@ -65,3 +65,6 @@ pre-push:
 
     typecheck-mobile:
       run: npm run typecheck --workspace mobile
+
+    unit:
+      run: npm run test:unit
