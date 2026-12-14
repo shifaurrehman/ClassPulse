@@ -2,6 +2,11 @@
 // Contract: docs/03-backend/EDGE_FUNCTIONS.md
 // Exists to hold the service-role key server-side and send the invitation
 // email. Verification is fail-closed, in the documented order.
+//
+// Delivery (AD-23): one path — the Resend HTTP protocol. RESEND_API_URL can
+// override the endpoint for local development (scripts/resend-mock.mjs →
+// Mailpit); production has no override in the vault and always uses
+// https://api.resend.com.
 
 import { createClient } from "https://esm.sh/@supabase/supabase-js@2";
 
@@ -48,6 +53,54 @@ function escapeHtml(s: string): string {
     ({ "&": "&amp;", "<": "&lt;", ">": "&gt;", '"': "&quot;", "'": "&#39;" })[c] as string
   );
 }
+
+// --- email composition (shared by both senders) ------------------------------
+
+interface ComposedMail {
+  from: string;
+  to: string;
+  subject: string;
+  html: string;
+}
+
+function composeInvitationMail(args: {
+  from: string;
+  to: string;
+  schoolName: string;
+  acceptUrl: string;
+}): ComposedMail {
+  const html = [
+    `<div style="font-family:system-ui,sans-serif;max-width:480px;margin:0 auto">`,
+    `<h2>You're invited to join ${escapeHtml(args.schoolName)} on ClassPulse</h2>`,
+    `<p>A Principal has invited you as a Teacher. Click the button below to accept.</p>`,
+    `<p><a href="${args.acceptUrl}" style="display:inline-block;background:#16a34a;color:#fff;padding:12px 24px;border-radius:8px;text-decoration:none;font-weight:600">Accept invitation</a></p>`,
+    `<p style="color:#6b7280;font-size:13px">This link is single-use and expires in 7 days.</p>`,
+    `</div>`,
+  ].join("");
+  return {
+    from: args.from,
+    to: args.to,
+    subject: `You're invited to join ${args.schoolName} on ClassPulse`,
+    html,
+  };
+}
+
+// --- Resend protocol (production AD-09; local mock AD-23) ---------------------
+
+async function sendViaResend(apiKey: string, mail: ComposedMail): Promise<boolean> {
+  const endpoint = Deno.env.get("RESEND_API_URL") ?? "https://api.resend.com/emails";
+  const res = await fetch(endpoint, {
+    method: "POST",
+    headers: {
+      Authorization: `Bearer ${apiKey}`,
+      "Content-Type": "application/json",
+    },
+    body: JSON.stringify({ from: mail.from, to: [mail.to], subject: mail.subject, html: mail.html }),
+  });
+  return res.ok;
+}
+
+// --- handler -------------------------------------------------------------------
 
 Deno.serve(async (req) => {
   if (req.method === "OPTIONS") {
@@ -120,39 +173,20 @@ Deno.serve(async (req) => {
     return jsonResponse(409, { error: "invitation_not_sendable" });
   }
 
-  // send via Resend (AD-09)
+  // compose + deliver (AD-09/AD-23: single Resend-protocol path)
   const resendKey = Deno.env.get("RESEND_API_KEY");
-  const appUrl = (Deno.env.get("APP_URL") ?? "http://localhost:3000").replace(/\/$/, "");
-  const from = Deno.env.get("INVITATION_FROM_EMAIL") ?? "ClassPulse <onboarding@resend.dev>";
   if (!resendKey) {
     return jsonResponse(500, { error: "email_failed" });
   }
+  const appUrl = (Deno.env.get("APP_URL") ?? "http://localhost:3000").replace(/\/$/, "");
+  const from = Deno.env.get("INVITATION_FROM_EMAIL") ?? "ClassPulse <onboarding@resend.dev>";
 
   const schoolName = (invitation.school as { name?: string } | null)?.name ?? "your school";
   const acceptUrl = `${appUrl}/invite?token=${encodeURIComponent(token)}`;
-  const html = [
-    `<div style="font-family:system-ui,sans-serif;max-width:480px;margin:0 auto">`,
-    `<h2>You're invited to join ${escapeHtml(schoolName)} on ClassPulse</h2>`,
-    `<p>A Principal has invited you as a Teacher. Click the button below to accept.</p>`,
-    `<p><a href="${acceptUrl}" style="display:inline-block;background:#16a34a;color:#fff;padding:12px 24px;border-radius:8px;text-decoration:none;font-weight:600">Accept invitation</a></p>`,
-    `<p style="color:#6b7280;font-size:13px">This link is single-use and expires in 7 days.</p>`,
-    `</div>`,
-  ].join("");
+  const mail = composeInvitationMail({ from, to: invitation.email, schoolName, acceptUrl });
 
-  const res = await fetch("https://api.resend.com/emails", {
-    method: "POST",
-    headers: {
-      Authorization: `Bearer ${resendKey}`,
-      "Content-Type": "application/json",
-    },
-    body: JSON.stringify({
-      from,
-      to: [invitation.email],
-      subject: `You're invited to join ${schoolName} on ClassPulse`,
-      html,
-    }),
-  });
-  if (!res.ok) {
+  const sent = await sendViaResend(resendKey, mail);
+  if (!sent) {
     // invitation unchanged, still pending — Principal can retry (BACKEND_DESIGN)
     return jsonResponse(502, { error: "email_failed" });
   }

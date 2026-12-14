@@ -18,7 +18,7 @@
 - **Database:** migrations 00001–00010 applied (13 tables, 8 canonical RPCs, `vice_principal` role constraint). Verified by direct catalog queries after push.
 - **Web:** Vercel project `classpulse-web` (team `shifaurrehmans-projects`). Vercel settings: framework **Next.js**, Root Directory **`web`**, SSO deployment protection **off** (public production URL). Deploys run from the repo root (`vercel deploy --prod`) so the full monorepo uploads and `packages/shared` resolves; the link file is `.vercel/project.json` (gitignored).
 - **Web env vars** (Production + Preview): `NEXT_PUBLIC_SUPABASE_URL`, `NEXT_PUBLIC_SUPABASE_ANON_KEY` (values mirror `supabase/.env`: `CLOUD_URL`, `CLOUD_PUBLISHABLE_KEY`).
-- **Edge secrets:** `APP_URL=https://classpulse-web.vercel.app` set. `RESEND_API_KEY` **not yet set** — invitation emails cannot send until it is added (`supabase secrets set RESEND_API_KEY=…`). Until then invitations are created but email delivery fails. Note: Resend's default `onboarding@resend.dev` sender only delivers to the Resend account owner's address.
+- **Edge secrets:** `APP_URL=https://classpulse-web.vercel.app` and `RESEND_API_KEY` are set (2026-12-14). Sending works, but Resend's shared `onboarding@resend.dev` sender only delivers to the Resend account owner's address — a verified sending domain (post-purchase: `supabase secrets set INVITATION_FROM_EMAIL=…`) is needed to reach arbitrary inboxes. **Local development never contacts Resend:** `supabase/.env.local` routes the function through `scripts/resend-mock.mjs` into Mailpit (AD-23); see `scripts/dev.sh`.
 - **Mobile:** `mobile/.env` points at the cloud project (`EXPO_PUBLIC_SUPABASE_URL` / `…_ANON_KEY`); the local-stack config is backed up at `mobile/.env.local-stack` — swap back for local development. Both files are gitignored. Expo Go testing works against production; EAS production builds are post-MVP.
 
 ## Verification performed at deploy (2026-12-14)
@@ -28,17 +28,17 @@
 - `ip6_teacher_attendance.sh` against cloud: **19/19 PASS**.
 - Test data lives in cloud from these runs (smoke school + suite fixtures) — created only through real flows.
 
-## Deploy via GitHub Actions (available, currently dormant)
+## Deploy via GitHub Actions (active)
 
 A manual full-stack pipeline lives at [`.github/workflows/deploy-production.yml`](../../.github/workflows/deploy-production.yml): **Actions → Deploy production → Run workflow** on `main`. It pushes pending migrations, redeploys the edge function (idempotent), deploys the web app to Vercel from the repo root, then smokes the live URL and — by default — runs the ip5 + ip6 security suites against production. Two dispatch inputs: `skip_migrations` (web-only hotfix) and `run_suites`.
 
-**Decision (2026-12-14):** deploys go through the manual runbook below; the pipeline stays dormant until a `VERCEL_TOKEN` is added. Three of the four secrets are already set on the repo (`SUPABASE_ACCESS_TOKEN`, `SUPABASE_DB_PASSWORD`, `CLOUD_ANON_KEY`).
+**Decision (updated 2026-12-14):** deploys run through this pipeline (`VERCEL_TOKEN` added; first validation dispatch rides with the Mailpit change). The manual runbook below remains the fallback.
 
 **Required repo secrets** (Settings → Secrets and variables → Actions):
 
 | Secret | Origin | Status |
 |---|---|---|
-| `VERCEL_TOKEN` | Vercel → Settings → Tokens (Full Account scope) | **pending** (add to activate the pipeline) |
+| `VERCEL_TOKEN` | Vercel → Settings → Tokens (Full Account scope) | set |
 | `SUPABASE_ACCESS_TOKEN` | supabase.com → Account → Access Tokens | set |
 | `SUPABASE_DB_PASSWORD` | cloud DB password (local `supabase/.env` → `CLOUD_DB_PASSWORD`) | set |
 | `CLOUD_ANON_KEY` | publishable key (local `supabase/.env` → `CLOUD_PUBLISHABLE_KEY`) | set |
