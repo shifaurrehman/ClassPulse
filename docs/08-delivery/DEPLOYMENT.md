@@ -34,6 +34,8 @@ A manual full-stack pipeline lives at [`.github/workflows/deploy-production.yml`
 
 **Decision (updated 2026-12-14):** deploys run through this pipeline (`VERCEL_TOKEN` added; first validation dispatch rides with the Mailpit change). The manual runbook below remains the fallback.
 
+**First validated run (2026-12-14, run [#49279463178](https://github.com/shifaurrehman/ClassPulse/actions/runs/49279463178)):** deploy + verify both green — migrations (no-op), edge function, Vercel web, live smoke, ip5 **39/39**, ip6 **19/19** against production. (The first dispatch [#49277160994](https://github.com/shifaurrehman/ClassPulse/actions/runs/49277160994) failed at the Vercel step — the root `prepare` script ran `lefthook install`, unavailable on Vercel's build container; fixed by guarding the script, PR #7.)
+
 **Required repo secrets** (Settings → Secrets and variables → Actions):
 
 | Secret | Origin | Status |
