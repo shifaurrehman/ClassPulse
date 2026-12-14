@@ -37,3 +37,8 @@ yarn-debug.log*
 yarn-error.log*
 .vercel
 coverage/
+
+# playwright artifacts
+web/test-results/
+web/playwright-report/
+web/e2e/.auth/
