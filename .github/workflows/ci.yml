@@ -1,0 +1,97 @@
+name: CI
+
+# T3 of the test pyramid (docs/07-testing/TEST_STRATEGY.md):
+# every PR/push → lint + typecheck + unit + E2E (real local Supabase stack);
+# nightly/manual → DB/RLS/security shell suites on a runner-hosted stack.
+
+on:
+  pull_request:
+    paths-ignore:
+      - "docs/**"
+      - "**.md"
+  push:
+    branches: [main]
+    paths-ignore:
+      - "docs/**"
+      - "**.md"
+  workflow_dispatch:
+  schedule:
+    # Nightly DB/RLS/security suites (03:30 UTC).
+    - cron: "30 3 * * *"
+
+concurrency:
+  group: ci-${{ github.ref }}
+  cancel-in-progress: true
+
+jobs:
+  static:
+    name: lint + typecheck
+    if: github.event_name != 'schedule'
+    runs-on: ubuntu-latest
+    timeout-minutes: 10
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-node@v4
+        with:
+          node-version: 22
+          cache: npm
+      - run: npm ci
+      - name: Lint (web)
+        run: npm run lint --workspace web
+      - name: Typecheck (shared)
+        run: npm run typecheck --workspace @classpulse/shared
+      - name: Typecheck (web)
+        run: npm run typecheck --workspace web
+      - name: Typecheck (mobile)
+        run: npm run typecheck --workspace mobile
+
+  unit:
+    name: unit tests
+    if: github.event_name != 'schedule'
+    runs-on: ubuntu-latest
+    timeout-minutes: 10
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-node@v4
+        with:
+          node-version: 22
+          cache: npm
+      - run: npm ci
+      - name: Run unit pyramid (shared + web + mobile)
+        run: npm run test:unit
+
+  e2e:
+    name: web E2E (local stack)
+    if: github.event_name != 'schedule'
+    runs-on: ubuntu-latest
+    timeout-minutes: 25
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-node@v4
+        with:
+          node-version: 22
+          cache: npm
+      - run: npm ci
+      - name: Install Playwright chromium
+        run: npx playwright install --with-deps chromium
+      - uses: ./.github/actions/setup-local-stack
+      - name: Run Playwright journeys
+        run: npm run test:e2e --workspace web
+
+  db-suites:
+    name: DB / RLS / security suites (nightly + manual)
+    # Shell suites against a runner-hosted local stack. Production runs of the
+    # same suites live in deploy-production.yml (against cloud, with overrides).
+    if: github.event_name == 'schedule' || github.event_name == 'workflow_dispatch'
+    runs-on: ubuntu-latest
+    timeout-minutes: 30
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-node@v4
+        with:
+          node-version: 22
+          cache: npm
+      - run: npm ci
+      - uses: ./.github/actions/setup-local-stack
+      - name: Run all DB suites
+        run: npm run test:db

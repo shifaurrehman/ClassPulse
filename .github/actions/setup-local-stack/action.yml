@@ -1,0 +1,42 @@
+name: "Setup local Supabase stack"
+description: >
+  Installs the Supabase CLI, starts the local Docker stack (with the
+  postgrest tag workaround), applies migrations, and writes web/.env.local
+  pointing at the local stack for E2E.
+
+runs:
+  using: "composite"
+  steps:
+    - name: Install Supabase CLI
+      shell: bash
+      run: npm i -g supabase
+
+    - name: Workaround postgrest v17.1 tag mismatch
+      # CLI 3.6.0 pins public.ecr.aws/supabase/postgrest:v17.1, which no
+      # registry serves (upstream publishes v17.1-middleware). Retag locally
+      # when the pinned tag is unavailable.
+      shell: bash
+      run: |
+        docker pull public.ecr.aws/supabase/postgrest:v17.1 || {
+          docker pull supabase/postgrest:v17.1-middleware
+          docker tag supabase/postgrest:v17.1-middleware public.ecr.aws/supabase/postgrest:v17.1
+        }
+
+    - name: Start local stack
+      shell: bash
+      run: supabase start
+
+    - name: Apply migrations
+      shell: bash
+      run: supabase db reset
+
+    - name: Write web env (local stack)
+      # web/.env.local is gitignored; CI derives its values from the running
+      # stack (no secrets in the workflow file).
+      shell: bash
+      run: |
+        eval "$(supabase status -o env | grep -E '^(API_URL|ANON_KEY)=')"
+        {
+          echo "NEXT_PUBLIC_SUPABASE_URL=$API_URL"
+          echo "NEXT_PUBLIC_SUPABASE_ANON_KEY=$ANON_KEY"
+        } > web/.env.local

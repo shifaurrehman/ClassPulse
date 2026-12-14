@@ -10,10 +10,11 @@
     "web": "npm run dev --workspace web",
     "mobile": "npm run start --workspace mobile",
     "build:shared": "npm run build --workspace @classpulse/shared",
-    "prepare": "lefthook install || echo 'lefthook unavailable — skipping git hooks (expected on Vercel/CI)'",
+    "prepare": "lefthook install || echo 'lefthook unavailable \u2014 skipping git hooks (expected on Vercel/CI)'",
     "test": "npm run test:unit",
     "test:unit": "npm run test --workspace @classpulse/shared && npm run test --workspace web && npm run test --workspace mobile",
-    "test:e2e": "npm run test:e2e --workspace web"
+    "test:e2e": "npm run test:e2e --workspace web",
+    "test:db": "bash scripts/test-db.sh"
   },
   "devDependencies": {
     "eslint": "^10",
