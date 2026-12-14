@@ -28,18 +28,20 @@
 - `ip6_teacher_attendance.sh` against cloud: **19/19 PASS**.
 - Test data lives in cloud from these runs (smoke school + suite fixtures) — created only through real flows.
 
-## Deploy via GitHub Actions (preferred)
+## Deploy via GitHub Actions (available, currently dormant)
 
 A manual full-stack pipeline lives at [`.github/workflows/deploy-production.yml`](../../.github/workflows/deploy-production.yml): **Actions → Deploy production → Run workflow** on `main`. It pushes pending migrations, redeploys the edge function (idempotent), deploys the web app to Vercel from the repo root, then smokes the live URL and — by default — runs the ip5 + ip6 security suites against production. Two dispatch inputs: `skip_migrations` (web-only hotfix) and `run_suites`.
 
+**Decision (2026-12-14):** deploys go through the manual runbook below; the pipeline stays dormant until a `VERCEL_TOKEN` is added. Three of the four secrets are already set on the repo (`SUPABASE_ACCESS_TOKEN`, `SUPABASE_DB_PASSWORD`, `CLOUD_ANON_KEY`).
+
 **Required repo secrets** (Settings → Secrets and variables → Actions):
 
-| Secret | Origin |
-|---|---|
-| `VERCEL_TOKEN` | Vercel → Settings → Tokens (Full Account scope) |
-| `SUPABASE_ACCESS_TOKEN` | supabase.com → Account → Access Tokens |
-| `SUPABASE_DB_PASSWORD` | cloud DB password (local `supabase/.env` → `CLOUD_DB_PASSWORD`) |
-| `CLOUD_ANON_KEY` | publishable key (local `supabase/.env` → `CLOUD_PUBLISHABLE_KEY`) |
+| Secret | Origin | Status |
+|---|---|---|
+| `VERCEL_TOKEN` | Vercel → Settings → Tokens (Full Account scope) | **pending** (add to activate the pipeline) |
+| `SUPABASE_ACCESS_TOKEN` | supabase.com → Account → Access Tokens | set |
+| `SUPABASE_DB_PASSWORD` | cloud DB password (local `supabase/.env` → `CLOUD_DB_PASSWORD`) | set |
+| `CLOUD_ANON_KEY` | publishable key (local `supabase/.env` → `CLOUD_PUBLISHABLE_KEY`) | set |
 
 **Recommended:** create a `production` environment (Settings → Environments) with required reviewers so even a manual dispatch needs an approval click — the workflow already references it.
 
