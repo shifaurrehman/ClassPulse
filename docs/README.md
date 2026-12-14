@@ -50,19 +50,19 @@ One account can belong to many Schools, with a different role in each. Principal
 
 | Document | Status |
 |---|---|
-| AUTHENTICATION.md · SCHOOL_CREATION_AND_SWITCHING.md · CLASS_MANAGEMENT.md · STUDENT_MANAGEMENT.md · TEACHER_MANAGEMENT.md · TEACHER_ASSIGNMENTS.md · ATTENDANCE.md · DASHBOARDS_AND_REPORTING.md | 🕘 (Phase 5) |
+| [AUTHENTICATION.md](05-features/AUTHENTICATION.md) · [SCHOOL_CREATION_AND_SWITCHING.md](05-features/SCHOOL_CREATION_AND_SWITCHING.md) · [CLASS_MANAGEMENT.md](05-features/CLASS_MANAGEMENT.md) · [STUDENT_MANAGEMENT.md](05-features/STUDENT_MANAGEMENT.md) · [TEACHER_MANAGEMENT.md](05-features/TEACHER_MANAGEMENT.md) · [TEACHER_ASSIGNMENTS.md](05-features/TEACHER_ASSIGNMENTS.md) · [ATTENDANCE.md](05-features/ATTENDANCE.md) · [DASHBOARDS_AND_REPORTING.md](05-features/DASHBOARDS_AND_REPORTING.md) | ✅ (as-built) |
 
 ### 06 — Security
 
 | Document | Status |
 |---|---|
-| SECURITY_MODEL.md · TENANT_ISOLATION.md · ROLE_PERMISSION_MATRIX.md · THREAT_MODEL.md · SECURITY_CHECKLIST.md | 🕘 (Phase 6) |
+| [SECURITY_MODEL.md](06-security/SECURITY_MODEL.md) · [TENANT_ISOLATION.md](06-security/TENANT_ISOLATION.md) · [ROLE_PERMISSION_MATRIX.md](06-security/ROLE_PERMISSION_MATRIX.md) · [THREAT_MODEL.md](06-security/THREAT_MODEL.md) · [SECURITY_CHECKLIST.md](06-security/SECURITY_CHECKLIST.md) | ✅ (as-built) |
 
 ### 07 — Testing
 
 | Document | Status |
 |---|---|
-| TEST_STRATEGY.md · DATABASE_TESTS.md · RLS_TEST_CASES.md · INTEGRATION_TESTS.md · ACCEPTANCE_CRITERIA.md | 🕘 (Phase 6) |
+| [TEST_STRATEGY.md](07-testing/TEST_STRATEGY.md) · [DATABASE_TESTS.md](07-testing/DATABASE_TESTS.md) · [RLS_TEST_CASES.md](07-testing/RLS_TEST_CASES.md) · [INTEGRATION_TESTS.md](07-testing/INTEGRATION_TESTS.md) · [ACCEPTANCE_CRITERIA.md](07-testing/ACCEPTANCE_CRITERIA.md) | ✅ (as-built) |
 
 ### 08 — Delivery
 
