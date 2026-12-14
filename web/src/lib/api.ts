@@ -17,7 +17,9 @@ import type {
   Enrollment,
   MembershipWithProfile,
   MembershipWithSchool,
+  SchoolBillingStatus,
   SchoolClass,
+  SchoolInvoice,
   SchoolInvitation,
   Student,
   TeacherAssignment,
@@ -484,4 +486,39 @@ export function useClearSchoolCache() {
   return () => {
     queryClient.removeQueries({ queryKey: qk.schoolTree });
   };
+}
+
+// ---- Billing (AD-24 / F20) ---------------------------------------------------
+
+export function useBillingStatus(schoolId: string) {
+  const supabase = getSupabaseBrowserClient();
+  return useQuery({
+    queryKey: qk.school(schoolId).billing,
+    queryFn: async (): Promise<SchoolBillingStatus | null> => {
+      const { data, error } = await supabase.rpc("school_billing_status", {
+        p_school_id: schoolId,
+      });
+      if (error) throw error;
+      const row = Array.isArray(data) ? data[0] : data;
+      return (row ?? null) as SchoolBillingStatus | null;
+    },
+  });
+}
+
+export function useInvoices(schoolId: string) {
+  const supabase = getSupabaseBrowserClient();
+  return useQuery({
+    queryKey: qk.school(schoolId).invoices,
+    queryFn: async (): Promise<SchoolInvoice[]> => {
+      const { data, error } = await supabase
+        .from("school_invoices")
+        .select(
+          "id, school_id, seats, billing_cycle, period_start, period_end, amount, status, due_date, paid_at, paid_amount, payment_method, note, created_at",
+        )
+        .eq("school_id", schoolId)
+        .order("period_start", { ascending: false });
+      if (error) throw error;
+      return (data ?? []) as SchoolInvoice[];
+    },
+  });
 }

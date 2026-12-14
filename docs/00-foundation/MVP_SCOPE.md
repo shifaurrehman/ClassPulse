@@ -36,6 +36,7 @@ Surfaces: **W** = web, **M** = mobile. Feature IDs `F01`–`F16` are referenced 
 | F17 | Teacher attendance (AD-18, AD-19) | Vice Principal, Principal | W | `submit_teacher_attendance` records one session per School per day covering all teacher Memberships; Principal dashboard shows Teachers present/absent KPIs. Post-MVP scope extension, registered in ASSUMPTIONS_AND_CONSTRAINTS. |
 | F18 | Reports (AD-20 follow-up) | Principal, Vice Principal | W | Four read-model reports over client-side aggregations of RLS reads (no new RPCs/tables): attendance overview, class comparison, student-level with low-attendance flag (< 90%), teacher attendance + submission discipline. Preset + custom date ranges; CSV and PDF export generated client-side. |
 | F19 | Settings (AD-21) | All members | W | Sectioned settings page: Account (display name via `profiles_update_self`, password change via Supabase auth), Appearance (light/dark/system), School profile (name + timezone via `schools_update_principal`, principals only, timezone behind a confirmation), and read-only school/role/year info. No new RPCs, tables, or write paths. |
+| F20 | Billing foundation (AD-24) | Principal (writes), All members (status) | W, M, DB | Linear PKR 10/student plans (packages 750/1,500/2,500 + custom), 1-month trial auto-created with the School, annual = 2 months free on everything, grace ladder (default 10 days) with countdown banners, `school_blocked` on attendance submissions only when unpaid past grace, operator-side payment recording (`scripts/billing/record-payment.sh`), manual bank/cash collection — no gateway. |
 
 Deliberate boundary decisions inside these features (all adopted defaults, see [ASSUMPTIONS_AND_CONSTRAINTS.md](ASSUMPTIONS_AND_CONSTRAINTS.md#4-adopted-defaults-register)): academic years are auto-created at School creation with no management UI (AD-03); invitations create Teacher Memberships only (AD-05); corrections have no time window (AD-08); Teachers get a read-only web view (AD-02); a `/invite` route exists on both apps (AD-12).
 
@@ -64,7 +65,7 @@ Consciously out of the MVP. Each item lists what the MVP does instead, so the bo
 
 | ID | Capability | MVP behavior instead |
 |---|---|---|
-| D01 | Billing & subscriptions | Every School is free-tier; no plan concept anywhere in the schema. |
+| D01 | Billing & subscriptions | **Partially lifted (AD-24/F20):** plans, trial, invoices and grace-then-block enforcement exist (manual bank/cash collection, no gateway). Still deferred: payment processing/gateway, proration, email dunning. |
 | D02 | Fees & invoices | Nothing. No tables, no UI. |
 | D03 | Parent portal | Parents do not exist as accounts; Students have no login. |
 | D04 | Student portal | Same as D03. |

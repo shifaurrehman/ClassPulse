@@ -6,6 +6,7 @@ import { useParams } from "next/navigation";
 import { AboutSection } from "@/components/settings/about-section";
 import { AccountSection } from "@/components/settings/account-section";
 import { AppearanceSection } from "@/components/settings/appearance-section";
+import { BillingSection } from "@/components/settings/billing-section";
 import { SchoolSection } from "@/components/settings/school-section";
 import { useAuth } from "@/lib/auth-context";
 import { useSchoolStore } from "@/lib/school-store";
@@ -56,6 +57,11 @@ export default function SettingsPage() {
             timezone={active?.timezone ?? "—"}
           />
         </div>
+      </div>
+
+      {/* Billing spans the full width below the grid (AD-24 / F20). */}
+      <div className="mt-5">
+        <BillingSection schoolId={schoolId} role={role} />
       </div>
     </div>
   );

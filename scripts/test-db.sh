@@ -8,11 +8,12 @@ set -uo pipefail
 cd "$(dirname "$0")/.."
 
 SUITES=(
-  ip1_smoke.sh          # 11 tables, RLS enabled, policy counts, signup trigger
+  ip1_smoke.sh          # tables, RLS enabled, policy counts, signup trigger
   ip2_rpc_tests.sh      # RPC contracts + every classpulse.<code> error
   ip2_edge_tests.sh     # Edge guard chain + Mailpit delivery (auto-serves)
   ip5_security_tests.sh # cross-tenant / RPC abuse / direct-write matrix
   ip6_teacher_attendance.sh # teacher-attendance rules (AD-19)
+  ip7_billing.sh        # billing ladder (AD-24/F20)
 )
 
 # The local stack must be up (or point the overrides at cloud).

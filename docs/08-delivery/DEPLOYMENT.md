@@ -68,6 +68,20 @@ Gotchas learned during the first deploy:
 3. New Vercel projects may enable SSO deployment protection — production returned 404/302-to-SSO until it was disabled.
 4. The cloud database idles and refuses pooler connections (`EAUTHQUERY`) until woken — hit `https://<ref>.supabase.co/auth/v1/health` and wait ~60s before `db push`.
 
+## Billing operations (AD-24)
+
+Collection is manual (bank transfer / cash) and confirming money is an **operator action** — there is deliberately no admin role in the product (D13), so principals can never mark invoices paid:
+
+```bash
+# list pending invoices (local stack; add DB_URL=… for cloud)
+psql "$DB_URL" -c "select i.id, s.name, i.amount, i.due_date from school_invoices i join schools s on s.id=i.school_id where i.status='pending' order by i.due_date;"
+
+# record a payment → the School unblocks on its next billing-status read
+scripts/billing/record-payment.sh <invoice-id> bank_transfer "Dec EFT"
+```
+
+Blocking is derived, never stored: an unpaid invoice past its due date (issue + 10 days) blocks **attendance submissions only** — reads and management writes always work. Cancelling a subscription (operator-only, via SQL) blocks immediately.
+
 ## Secrets inventory (never commit)
 
 | Secret | Lives in | Used by |

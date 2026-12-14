@@ -89,7 +89,8 @@ test.describe("teacher", () => {
       await expect(page.getByRole("link", { name: hidden, exact: true })).toHaveCount(0);
     }
 
-    await page.getByRole("link", { name: "Settings" }).click();
+    // exact: the billing banner also links to Settings ("Settings → Billing")
+    await page.getByRole("link", { name: "Settings", exact: true }).click();
     await page.waitForURL(/\/settings/);
     await expect(page.getByText(/only principals can change school settings/i)).toBeVisible();
     await expect(page.locator("#school-name")).toBeDisabled();

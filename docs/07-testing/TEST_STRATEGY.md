@@ -16,7 +16,7 @@ Make the code predictable: every layer of risk gets a matching automated check. 
 |---|---|---|---|
 | Unit (pure logic) | **Vitest** — `packages/shared`, `web` | zod schemas, error mapping (`parseClassPulseError`), timezone math (`isoDateInTimeZone`, AR-08 display), report aggregations (`rateOf`, `studentRows`, `teacherRows`), CSV escaping, role-aware nav (`navFor`) | `npm run test:unit` |
 | Web E2E (journeys) | **Playwright** (chromium) | login → dashboard KPIs, attendance day view, students filters, reports export download, teacher read-only web | `npm run test:e2e` |
-| DB / RPC / RLS / Edge | **shell suites** `scripts/ip*.sh` | schema+RLS smoke, RPC contract + every `classpulse.<code>`, invitation security, cross-tenant matrix, teacher attendance | `npm run test:db` (local stack; `DB_URL`/`API_URL`/`ANON` overrides target cloud) |
+| DB / RPC / RLS / Edge | **shell suites** `scripts/ip*.sh` | schema+RLS smoke, RPC contract + every `classpulse.<code>`, invitation security, cross-tenant matrix, teacher attendance, billing ladder (AD-24: `ip7_billing.sh`) | `npm run test:db` (local stack; `DB_URL`/`API_URL`/`ANON` overrides target cloud) |
 
 ## Conventions
 
