@@ -14,7 +14,13 @@ One account can belong to multiple Schools, with a different role in each. Princ
 2. Copy `web/.env.example` to `web/.env.local` and `mobile/.env.example` to `mobile/.env`.
 3. Set each app's Supabase URL and publishable key. Never put a service-role key in either client app.
 4. Apply the database migrations and configure the Edge Function as described in [docs/](docs/README.md).
-5. Start the apps from the repository root:
+5. Start everything with one command — Supabase stack (if not running), the Resend mock (invitation emails land in [Mailpit](http://127.0.0.1:54324)), the Edge Function, and the web app:
+
+   ```sh
+   scripts/dev.sh
+   ```
+
+   or start the apps individually from the repository root:
 
    ```sh
    npm run web

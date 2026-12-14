@@ -1,12 +1,34 @@
 #!/usr/bin/env bash
 # IP-2 Edge Function verification: fail-closed guard chain per EDGE_FUNCTIONS.md.
-# This script never sends invitation tokens to the external mail provider.
+# Delivery is exercised via the local SMTP fallback into Mailpit (AD-23) — no
+# external mail provider is ever contacted by this script.
 set -uo pipefail
 
 DB="postgresql://postgres:postgres@127.0.0.1:54322/postgres"
 API="http://127.0.0.1:54321"
 FN="$API/functions/v1/send-school-invitation"
+MAILPIT="http://127.0.0.1:54324"
 ANON="eyJhbGciOiJIUzI1NiIsInR5cCI6IkpXVCJ9.eyJpc3MiOiJzdXBhYmFzZS1kZW1vIiwicm9sZSI6ImFub24iLCJleHAiOjE5ODM4MTI5OTZ9.CRXP1A7WOeoJeXxjNni43kdQwgnWNReilDMblYTn_I0"
+
+# Serve the function + Resend mock ourselves if nobody is (cleaned up on exit).
+SERVE_PID=""
+MOCK_PID=""
+if ! curl -s -o /dev/null --max-time 2 -X POST "$FN" -H "Content-Type: application/json" -d '{}' | grep -q invalid_input; then
+  echo "== starting resend-mock + supabase functions serve (auto) =="
+  node "$(dirname "$0")/resend-mock.mjs" > /tmp/resend-mock.log 2>&1 &
+  MOCK_PID=$!
+  supabase functions serve send-school-invitation --env-file supabase/.env.local > /tmp/efn-serve.log 2>&1 &
+  SERVE_PID=$!
+  for _ in $(seq 1 30); do
+    curl -s -X POST "$FN" -H "Content-Type: application/json" -d '{}' | grep -q invalid_input && break
+    sleep 1
+  done
+fi
+cleanup() {
+  [ -n "$MOCK_PID" ] && kill "$MOCK_PID" 2>/dev/null
+  [ -n "$SERVE_PID" ] && pkill -P "$SERVE_PID" 2>/dev/null; kill "$SERVE_PID" 2>/dev/null
+}
+trap cleanup EXIT
 
 TS=$(date +%s)
 P_EMAIL="efn-p-$TS@test.dev"
@@ -95,8 +117,15 @@ R=$(call "$T_TOKEN" "{\"invitationId\":\"$INV_ID\",\"token\":\"$TOKEN\"}")
 echo "$R" | grep -q "HTTP403" && echo "$R" | grep -q "forbidden" && ok "non-principal caller → 403 forbidden" || bad "non-principal" "$R"
 
 echo
-echo "== email delivery safety =="
-echo "  SKIP: delivery is tested only with an explicitly authorized real inbox."
+echo "== email delivery (Resend mock → Mailpit, AD-23) =="
+R=$(call "$P_TOKEN" "{\"invitationId\":\"$INV_ID\",\"token\":\"$TOKEN\"}")
+echo "$R" | grep -q "HTTP200" && echo "$R" | grep -q '"sent":true' && ok "happy path → 200 {\"sent\":true}" || bad "happy path send" "$R"
+sleep 1
+M=$(curl -s "$MAILPIT/api/v1/messages?limit=10")
+echo "$M" | grep -q "$T_EMAIL" && ok "invite email arrived in Mailpit for $T_EMAIL" || bad "mailpit arrival" "$(echo "$M" | head -c 300)"
+echo "$M" | grep -q "invited to join" && ok "email subject rendered" || bad "mailpit subject" "$(echo "$M" | head -c 300)"
+SENT=$(psql "$DB" -Atc "select email_sent_at is not null from public.school_invitations where id='$INV_ID';")
+[ "$SENT" = "t" ] && ok "email_sent_at stamped on the invitation" || bad "email_sent_at stamp" "$SENT"
 
 # teacher accepts, then invitation is no longer sendable
 run_as "$T_ID" "select public.accept_school_invitation('$TOKEN');" >/dev/null 2>&1

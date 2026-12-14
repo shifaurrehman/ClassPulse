@@ -68,4 +68,4 @@ supabase functions deploy send-school-invitation --no-verify-jwt false
 supabase secrets set RESEND_API_KEY=… APP_URL=https://… INVITATION_FROM_EMAIL="ClassPulse <noreply@verified-domain>"
 ```
 
-Full variable reference: `08-delivery/ENVIRONMENT_VARIABLES.md` (planned). Development: Resend's onboarding key is acceptable for local testing; production sends need a verified domain (watch item [OQ-01](../00-foundation/ASSUMPTIONS_AND_CONSTRAINTS.md#5-open-questions-and-watch-items)).
+Full variable reference: `08-delivery/ENVIRONMENT_VARIABLES.md` (planned). Development: local runs never contact real Resend — `RESEND_API_URL` points the function at `scripts/resend-mock.mjs`, which delivers into the local stack's Mailpit (AD-23). Real Resend remains the production path (AD-09); production sends need a verified domain (watch item [OQ-01](../00-foundation/ASSUMPTIONS_AND_CONSTRAINTS.md#5-open-questions-and-watch-items)).
