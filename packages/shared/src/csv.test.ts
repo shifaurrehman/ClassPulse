@@ -1,11 +1,6 @@
-import { describe, expect, it, vi } from "vitest";
+import { describe, expect, it } from "vitest";
 
-// export.ts imports jspdf at module top; keep the browser-only PDF machinery
-// out of the node test environment — only csvEscape is under test here.
-vi.mock("jspdf", () => ({ jsPDF: class {} }));
-vi.mock("jspdf-autotable", () => ({ default: vi.fn() }));
-
-import { csvEscape } from "@/lib/export";
+import { buildCsvText, csvEscape } from "./csv";
 
 describe("csvEscape (RFC-4180)", () => {
   it("leaves plain values untouched", () => {
@@ -21,5 +16,19 @@ describe("csvEscape (RFC-4180)", () => {
   it("renders null and undefined as empty cells", () => {
     expect(csvEscape(null)).toBe("");
     expect(csvEscape(undefined)).toBe("");
+  });
+});
+
+describe("buildCsvText", () => {
+  it("joins headers and rows with RFC-4180 escaping", () => {
+    expect(
+      buildCsvText(
+        ["Student", "Present", "Rate"],
+        [
+          ["Aisha Khan", 9, "90%"],
+          ["Khan, Aisha", 8, null],
+        ],
+      ),
+    ).toBe('Student,Present,Rate\nAisha Khan,9,90%\n"Khan, Aisha",8,');
   });
 });

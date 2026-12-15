@@ -23,6 +23,7 @@ export default function SchoolTabsLayout() {
       <Tabs.Screen name="dashboard" options={{ title: "Dashboard" }} />
       <Tabs.Screen name="classes" options={{ title: "Classes" }} />
       <Tabs.Screen name="attendance" options={{ title: "Attendance" }} />
+      <Tabs.Screen name="settings" options={{ title: "Settings" }} />
     </Tabs>
   );
 }

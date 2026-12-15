@@ -8,6 +8,8 @@ import { useMySchools } from "@/lib/api";
 import { useAuth } from "@/lib/auth-context";
 import { useSchoolStore } from "@/lib/school-store";
 
+import { BillingBanner } from "@/components/billing-banner";
+
 /**
  * School workspace layout (F04/F05): verifies Membership client-side,
  * resolves the role into the workspace store, and renders the tabs group
@@ -70,32 +72,48 @@ export default function SchoolLayout() {
   }
 
   return (
-    <Stack screenOptions={{ headerShown: false }}>
-      <Stack.Screen name="(tabs)" />
-      <Stack.Screen
-        name="students"
-        options={{
-          headerShown: true,
-          title: "Students",
-          headerBackTitle: "Back",
-          headerTintColor: colorScheme === "dark" ? "#34d399" : "#047857",
-          headerStyle: {
-            backgroundColor: colorScheme === "dark" ? "#1c1917" : "#ffffff",
-          },
-        }}
-      />
-      <Stack.Screen
-        name="teachers"
-        options={{
-          headerShown: true,
-          title: "Teachers",
-          headerBackTitle: "Back",
-          headerTintColor: colorScheme === "dark" ? "#34d399" : "#047857",
-          headerStyle: {
-            backgroundColor: colorScheme === "dark" ? "#1c1917" : "#ffffff",
-          },
-        }}
-      />
-    </Stack>
+    <View className="flex-1">
+      {/* AD-24 grace ladder: trial countdown → warning → blocked (all roles). */}
+      <BillingBanner schoolId={schoolId} />
+      <Stack screenOptions={{ headerShown: false }}>
+        <Stack.Screen name="(tabs)" />
+        <Stack.Screen
+          name="students"
+          options={{
+            headerShown: true,
+            title: "Students",
+            headerBackTitle: "Back",
+            headerTintColor: colorScheme === "dark" ? "#34d399" : "#047857",
+            headerStyle: {
+              backgroundColor: colorScheme === "dark" ? "#1c1917" : "#ffffff",
+            },
+          }}
+        />
+        <Stack.Screen
+          name="teachers"
+          options={{
+            headerShown: true,
+            title: "Teachers",
+            headerBackTitle: "Back",
+            headerTintColor: colorScheme === "dark" ? "#34d399" : "#047857",
+            headerStyle: {
+              backgroundColor: colorScheme === "dark" ? "#1c1917" : "#ffffff",
+            },
+          }}
+        />
+        <Stack.Screen
+          name="reports"
+          options={{
+            headerShown: true,
+            title: "Reports",
+            headerBackTitle: "Back",
+            headerTintColor: colorScheme === "dark" ? "#34d399" : "#047857",
+            headerStyle: {
+              backgroundColor: colorScheme === "dark" ? "#1c1917" : "#ffffff",
+            },
+          }}
+        />
+      </Stack>
+    </View>
   );
 }
