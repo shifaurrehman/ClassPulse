@@ -69,13 +69,11 @@ test("reports: preset range, KPI strip, and CSV export download", async ({ page 
 });
 
 // The chromium project authenticates as the principal via storageState — the
-// teacher journey must start from a truly empty session.
+// teacher journeys must start from a truly empty session.
 test.describe("teacher", () => {
   test.use({ storageState: { cookies: [], origins: [] } });
 
-  test("web is read-only with the correct nav", async ({ page }) => {
-    test.setTimeout(150_000); // first-compile of login/settings routes in dev
-
+  async function loginTaylor(page: import("@playwright/test").Page) {
     await page.goto("/login");
     await page.locator('input[type="email"]').fill("taylor@demo.test");
     await page.locator('input[type="password"]').fill("demo-password-1");
@@ -83,6 +81,12 @@ test.describe("teacher", () => {
     await page.waitForSelector("text=My Schools");
     await page.getByText("Demo Valley School").first().click();
     await page.waitForURL(/\/dashboard/);
+  }
+
+  test("web shows the correct nav and gating for teachers", async ({ page }) => {
+    test.setTimeout(150_000); // first-compile of login/settings routes in dev
+
+    await loginTaylor(page);
 
     // F16: no Students / Teachers / Reports for teachers
     for (const hidden of ["Students", "Teachers", "Reports"]) {
@@ -94,5 +98,52 @@ test.describe("teacher", () => {
     await page.waitForURL(/\/settings/);
     await expect(page.getByText(/only principals can change school settings/i)).toBeVisible();
     await expect(page.locator("#school-name")).toBeDisabled();
+  });
+
+  // AD-25 parity: Teachers submit attendance on web too (F12) — Take attendance
+  // is the default tab; the whole-school Day view stays (read-only).
+  test("submits attendance on web and lands in the read-only state", async ({ page }) => {
+    test.setTimeout(150_000);
+
+    await loginTaylor(page);
+    await page.getByRole("link", { name: "Attendance" }).click();
+    await page.waitForURL(/\/attendance/);
+
+    await expect(page.getByRole("tab", { name: "Take attendance" })).toBeVisible();
+    await expect(page.getByRole("tab", { name: "Day view" })).toBeVisible();
+    await expect(page.getByRole("tab", { name: "History" })).toBeVisible();
+    // The Teachers tab (AD-19 submission) stays principal/VP-only.
+    await expect(page.getByRole("tab", { name: "Teachers" })).toHaveCount(0);
+
+    // 6-B is taylor's class today; the seed leaves it unsubmitted for this
+    // journey (a retry or prior run simply sees it already submitted).
+    await page.getByRole("button", { name: "Grade 6 - B" }).click();
+    const submitButton = page.getByRole("button", { name: "Submit attendance" });
+    const closeButton = page.getByRole("button", { name: "Close" });
+    await expect(submitButton.or(closeButton)).toBeVisible();
+
+    if (await submitButton.isVisible()) {
+      // Roster defaults present (AR-03); one cycle marks Hassan Raza absent.
+      await expect(page.getByRole("button", { name: /Hassan Raza: Present/i })).toBeVisible();
+      await page.getByRole("button", { name: /Hassan Raza: Present/i }).click();
+      await expect(page.getByRole("button", { name: /Hassan Raza: Absent/i })).toBeVisible();
+
+      await submitButton.click();
+      // Invalidation flips the panel into the read-only drill-down (AR-05):
+      // the submitted session renders with no submission surface.
+      await expect(closeButton).toBeVisible();
+      await expect(page.getByText(/Grade 6 - B · /)).toBeVisible();
+    }
+
+    // The submitted session is read-only: the roster renders with no
+    // submission surface (F14 drill-down; Correct is principal-only).
+    await expect(page.getByText("Hassan Raza")).toBeVisible();
+    await expect(submitButton).toHaveCount(0);
+
+    // The teacher's Day view (kept, read-only) now shows 6-B submitted.
+    await page.getByRole("tab", { name: "Day view" }).click();
+    const rowSixB = page.getByRole("row").filter({ hasText: "Grade 6 - B" });
+    await expect(rowSixB).toBeVisible();
+    await expect(rowSixB.getByText("Submitted")).toBeVisible();
   });
 });

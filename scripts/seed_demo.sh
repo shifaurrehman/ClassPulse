@@ -126,9 +126,8 @@ submit() { # user_id, class_id, late_rn, absent_rn
     ) roster_json));" >/dev/null
 }
 submit "$T1_ID" "$CLASS_A" 2 5
-submit "$T1_ID" "$CLASS_B" 3 0
 submit "$T2_ID" "$CLASS_C" 4 1
-echo "  submitted 5-A, 6-B, 7-C; 8-D left not-submitted"
+echo "  submitted 5-A, 7-C; 6-B (taylor's web-journey class) + 8-D left not-submitted"
 
 echo "== one audited correction (principal) =="
 SESS=$(run_as "$P_ID" "select id from public.attendance_sessions where class_id='$CLASS_A' and session_date='$TODAY';" | tr -d '[:space:]')

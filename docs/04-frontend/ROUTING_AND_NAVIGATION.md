@@ -40,9 +40,9 @@ Route builders live once in `@classpulse/shared` (`webRoutes` / `mobileRoutes`) 
 | Dashboard / Classes / Attendance / Settings | ✅ | ✅ | ✅ |
 | Students / Teachers / Reports | ❌ | ✅ | ✅ |
 
-Teachers additionally see a read-only banner ("submit attendance from the mobile app" — AD-02).
+Teachers' Attendance page defaults to the **Take attendance** tab — teachers submit student attendance on web too (AD-25 supersedes AD-02's read-only web view). The whole-school Day view stays visible to them, read-only; the Teachers tab (AD-19 submission) renders for principal/VP only.
 
-**Mobile** — the tabs layout resolves the Membership role and renders: Dashboard · Classes · Attendance for every role; **content** differs (teacher sees only assigned classes; principals/VPs get day-summary dashboards). No management tabs exist on mobile.
+**Mobile** — the tabs layout resolves the Membership role and renders: Dashboard · Classes · Attendance for every role; **content** differs (teacher sees only assigned classes + the submission flow; principals/VPs get the day overview and a Students/Teachers toggle in Attendance — teacher attendance is the Teachers section). No management routes exist on mobile yet; the AD-25 parity phases add them.
 
 ## Deep links
 

@@ -1,9 +1,15 @@
 "use client";
 
-import type { AttendanceStatus } from "@classpulse/shared";
-import { humanDate } from "@classpulse/shared";
+import {
+  humanDate,
+  parseClassPulseError,
+  qk,
+  type AttendanceStatus,
+} from "@classpulse/shared";
 import { CheckCheckIcon } from "lucide-react";
 import { useMemo, useState } from "react";
+import { useQueryClient } from "@tanstack/react-query";
+import { toast } from "sonner";
 
 import { cn } from "cn";
 
@@ -37,6 +43,7 @@ export function TeacherAttendancePanel({
   const members = useMembers(schoolId);
   const attendance = useTeacherAttendance(schoolId, today);
   const submit = useSubmitTeacherAttendance(schoolId, today);
+  const queryClient = useQueryClient();
   const [draft, setDraft] = useState<Record<string, AttendanceStatus>>({});
 
   const roster = useMemo(
@@ -170,6 +177,19 @@ export function TeacherAttendancePanel({
                 onClick={() =>
                   submit.mutate(
                     roster.map((m) => ({ membership_id: m.id, status: draft[m.id] ?? "present" })),
+                    {
+                      onSuccess: () => toast.success("Teacher attendance submitted."),
+                      onError: (err) => {
+                        const parsed = parseClassPulseError(err);
+                        if (parsed.code === "already_submitted") {
+                          // Flip to the read-only submitted view (AD-19).
+                          void queryClient.invalidateQueries({
+                            queryKey: qk.school(schoolId).teacherAttendance(today),
+                          });
+                        }
+                        toast.error(parsed.message);
+                      },
+                    },
                   )
                 }
                 disabled={submit.isPending}

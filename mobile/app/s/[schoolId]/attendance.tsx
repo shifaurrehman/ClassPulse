@@ -6,11 +6,14 @@ import { Pressable, Text, View } from "react-native";
 
 import {
   ATTENDANCE_STATUS_META,
+  NEXT_STATUS,
   addDays,
+  cycleStatus,
   isClassPulseCode,
   parseClassPulseError,
   qk,
   schoolToday,
+  statusFor,
   submitAttendanceSchema,
   type AttendanceStatus,
   type SubmitAttendanceResult,
@@ -19,13 +22,16 @@ import {
 import {
   Card,
   Heading,
+  InlineAction,
   LoadingState,
   Notice,
   PrimaryButton,
   Screen,
   SectionTitle,
+  TextField,
 } from "@/components/ui";
 import { WorkspaceHeader } from "@/components/workspace-header";
+import { TeacherAttendancePanel } from "@/components/teacher-attendance-panel";
 import {
   useAttendanceHistory,
   useAttendanceRecords,
@@ -36,7 +42,6 @@ import {
 } from "@/lib/api";
 import { useSchoolStore } from "@/lib/school-store";
 import { getSupabaseClient } from "@/lib/supabase";
-import { cycleStatus, statusFor } from "@/lib/attendance-draft";
 
 const statusClasses: Record<AttendanceStatus, { background: string; text: string }> = {
   present: {
@@ -61,50 +66,174 @@ function SessionRecords({
   sessionId: string;
 }) {
   const records = useAttendanceRecords(schoolId, sessionId);
+  const isPrincipal = useSchoolStore((state) => state.active?.role === "principal");
   const [selectedStudentId, setSelectedStudentId] = useState<string | null>(null);
+  // F15 corrections (principal only — AR-06; the RPC guards anyway): a draft
+  // of only the changed records + an optional audited note.
+  const [correcting, setCorrecting] = useState(false);
+  const [changes, setChanges] = useState<Record<string, AttendanceStatus>>({});
+  const [note, setNote] = useState("");
+  const queryClient = useQueryClient();
+  const supabase = getSupabaseClient();
 
-  useEffect(() => setSelectedStudentId(null), [sessionId]);
+  useEffect(() => {
+    setSelectedStudentId(null);
+    setCorrecting(false);
+    setChanges({});
+    setNote("");
+  }, [sessionId]);
+
+  const correct = useMutation({
+    mutationFn: async () => {
+      const payload = Object.entries(changes).map(([record_id, status]) => ({
+        record_id,
+        status,
+      }));
+      if (payload.length === 0) {
+        throw new Error("Change at least one status first.");
+      }
+      const { error } = await supabase.rpc("correct_attendance", {
+        p_session_id: sessionId,
+        p_records: payload,
+        p_note: note.trim() || null,
+      });
+      if (error) throw error;
+    },
+    onSuccess: async () => {
+      await queryClient.invalidateQueries({
+        queryKey: qk.school(schoolId).session(sessionId),
+      });
+      await queryClient.invalidateQueries({ queryKey: qk.school(schoolId).attendance });
+      setCorrecting(false);
+      setChanges({});
+      setNote("");
+    },
+  });
+
+  const dirtyCount = Object.keys(changes).length;
+
+  const cycleRecord = (record: {
+    id: string;
+    status: AttendanceStatus;
+    student?: { full_name?: string | null } | null;
+  }) => {
+    setChanges((current) => {
+      const effective = current[record.id] ?? record.status;
+      const next = NEXT_STATUS[effective];
+      const draft = { ...current };
+      if (next === record.status) delete draft[record.id];
+      else draft[record.id] = next;
+      return draft;
+    });
+  };
 
   if (records.isLoading) return <LoadingState label="Loading attendance records…" />;
   if (records.error) {
     return <Notice>{parseClassPulseError(records.error).message}</Notice>;
   }
   if (!records.data?.length) {
-    return <Text className="text-sm text-slate-600 dark:text-slate-400">No records were returned.</Text>;
+    return (
+      <Text className="text-sm text-slate-600 dark:text-slate-400">No records were returned.</Text>
+    );
   }
 
   return (
     <View className="gap-2">
-      {records.data.map((record) => (
-        <View
-          key={record.id}
-          className="flex-row items-start justify-between border-t border-slate-100 py-2 dark:border-slate-800"
-        >
-          <Pressable
-            accessibilityRole="button"
-            className="flex-1 pr-3"
-            onPress={() =>
-              setSelectedStudentId((current) =>
-                current === record.student_id ? null : record.student_id,
-              )
-            }
+      {records.data.map((record) => {
+        const effective =
+          correcting && changes[record.id] !== undefined
+            ? changes[record.id]
+            : record.status;
+        const name = record.student?.full_name ?? "Student";
+        return (
+          <View
+            key={record.id}
+            className="flex-row items-start justify-between border-t border-slate-100 py-2 dark:border-slate-800"
           >
-            <Text className="font-medium text-brand-700 dark:text-brand-400">
-              {record.student?.full_name ?? "Student"} · history
-            </Text>
-            {record.correction_note ? (
-              <Text className="text-xs text-slate-500 dark:text-slate-400">
-                Correction: {record.correction_note}
+            <Pressable
+              accessibilityRole="button"
+              className="flex-1 pr-3"
+              onPress={() =>
+                setSelectedStudentId((current) =>
+                  current === record.student_id ? null : record.student_id,
+                )
+              }
+            >
+              <Text className="font-medium text-brand-700 dark:text-brand-400">
+                {name} · history
               </Text>
+              {record.correction_note ? (
+                <Text className="text-xs text-slate-500 dark:text-slate-400">
+                  Correction: {record.correction_note}
+                </Text>
+              ) : null}
+            </Pressable>
+            <Pressable
+              accessibilityRole="button"
+              accessibilityLabel={
+                correcting
+                  ? `${name}: ${ATTENDANCE_STATUS_META[effective].label}. Tap to change status.`
+                  : `${name}: ${ATTENDANCE_STATUS_META[record.status].label}.`
+              }
+              className={`min-w-28 rounded-lg border px-3 py-2 ${
+                correcting ? "border-slate-200 dark:border-slate-700" : ""
+              } ${statusClasses[effective].background}`}
+              disabled={!correcting}
+              onPress={() => correcting && cycleRecord(record)}
+            >
+              <Text
+                className={`text-center text-sm font-semibold ${statusClasses[effective].text}`}
+              >
+                {ATTENDANCE_STATUS_META[effective].label}
+              </Text>
+            </Pressable>
+          </View>
+        );
+      })}
+      {isPrincipal ? (
+        correcting ? (
+          <View className="gap-3">
+            <TextField
+              label="Correction note (optional)"
+              value={note}
+              onChangeText={(value) => setNote(value.slice(0, 500))}
+              placeholder="e.g. Parent called — arrived late"
+              autoCapitalize="sentences"
+            />
+            {correct.error ? (
+              <Notice>{parseClassPulseError(correct.error).message}</Notice>
             ) : null}
-          </Pressable>
-          <Text
-            className={`rounded-md px-2 py-1 text-xs font-semibold ${statusClasses[record.status].background} ${statusClasses[record.status].text}`}
-          >
-            {ATTENDANCE_STATUS_META[record.status].label}
-          </Text>
-        </View>
-      ))}
+            <View className="flex-row gap-2">
+              <View className="flex-1">
+                <PrimaryButton
+                  variant="outline"
+                  label="Cancel"
+                  onPress={() => {
+                    setCorrecting(false);
+                    setChanges({});
+                    setNote("");
+                  }}
+                />
+              </View>
+              <View className="flex-1">
+                <PrimaryButton
+                  label={
+                    dirtyCount > 0 ? `Save correction (${dirtyCount})` : "Save correction"
+                  }
+                  loading={correct.isPending}
+                  disabled={correct.isPending || dirtyCount === 0}
+                  onPress={() => correct.mutate()}
+                />
+              </View>
+            </View>
+          </View>
+        ) : (
+          <InlineAction
+            label="Correct this session"
+            onPress={() => setCorrecting(true)}
+          />
+        )
+      ) : null}
       {selectedStudentId ? (
         <StudentHistory schoolId={schoolId} studentId={selectedStudentId} />
       ) : null}
@@ -164,8 +293,15 @@ export default function AttendanceScreen() {
     ? routeClassId[0]
     : routeClassId;
   const active = useSchoolStore((state) => state.active);
-  const principal = active?.role === "principal";
+  const role = active?.role;
+  const isPrincipal = role === "principal";
+  // AD-18/AD-25: vice principals join the principal branch (they could take
+  // teacher attendance) — the submission flow stays teacher-only.
+  const isManagement = isPrincipal || role === "vice_principal";
   const today = schoolToday(active?.timezone ?? "UTC");
+  const [teacherSection, setTeacherSection] = useState<"students" | "teachers">(
+    "students",
+  );
   const assignments = useMyTeacherAssignments(schoolId);
   const assignedClassIds = new Set(
     (assignments.data ?? []).map((assignment) => assignment.class_id),
@@ -182,7 +318,7 @@ export default function AttendanceScreen() {
       : selectedClassId && assignedClassIds.has(selectedClassId)
         ? selectedClassId
         : null;
-  const roster = useRoster(schoolId, principal ? null : classId);
+  const roster = useRoster(schoolId, isManagement ? null : classId);
   const queryClient = useQueryClient();
   const supabase = getSupabaseClient();
   const { isConnected, isInternetReachable } = useNetInfo();
@@ -265,15 +401,49 @@ export default function AttendanceScreen() {
     <Screen>
       <WorkspaceHeader />
       <Heading
-        title={principal ? "Attendance overview" : "Take attendance"}
+        title={isManagement ? "Attendance overview" : "Take attendance"}
         description={
-          principal
+          isManagement
             ? `School-local day · ${today}`
             : `Mark exceptions for today · ${today}`
         }
       />
 
-      {principal ? (
+      {isManagement ? (
+        <View className="flex-row gap-2">
+          {(["students", "teachers"] as const).map((section) => (
+            <Pressable
+              key={section}
+              accessibilityRole="button"
+              accessibilityLabel={`Show ${section} attendance`}
+              onPress={() => setTeacherSection(section)}
+              className={`rounded-lg border px-3 py-1.5 ${
+                teacherSection === section
+                  ? "border-brand bg-brand-soft"
+                  : "border-slate-200 dark:border-slate-700"
+              }`}
+            >
+              <Text
+                className={`text-xs font-medium ${
+                  teacherSection === section
+                    ? "text-brand-700 dark:text-brand-400"
+                    : "text-slate-700 dark:text-slate-300"
+                }`}
+              >
+                {section === "students" ? "Students" : "Teachers"}
+              </Text>
+            </Pressable>
+          ))}
+        </View>
+      ) : null}
+
+      {isManagement && teacherSection === "teachers" ? (
+        <TeacherAttendancePanel
+          schoolId={schoolId}
+          today={today}
+          timeZone={active?.timezone ?? "UTC"}
+        />
+      ) : isManagement ? (
         <>
           {summary.isLoading ? <LoadingState /> : null}
           {summary.error ? (

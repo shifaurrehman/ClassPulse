@@ -2,7 +2,12 @@
 
 import { useMutation, useQuery, useQueryClient } from "@tanstack/react-query";
 
-import { qk, type ClassDaySummaryRow } from "@classpulse/shared";
+import {
+  isClassPulseCode,
+  qk,
+  submitAttendanceSchema,
+  type ClassDaySummaryRow,
+} from "@classpulse/shared";
 import type {
   AcademicYear,
   AttendanceActivityItem,
@@ -10,6 +15,8 @@ import type {
   AttendanceStatus,
   AttendanceTrend,
   AttendanceTrendPoint,
+  SubmitAttendanceInput,
+  SubmitAttendanceResult,
   SubmitTeacherAttendanceResult,
   TeacherAttendanceRecord,
   TeacherAttendanceSession,
@@ -368,6 +375,53 @@ export function useSessionIdForClassDate(schoolId: string, classId: string | nul
         .maybeSingle();
       if (error) throw error;
       return data?.id ?? null;
+    },
+  });
+}
+
+/** F12 on web (AD-25 platform parity): a Teacher with an active assignment
+ *  submits one class's attendance for the school-local today, atomically
+ *  through the one RPC (AR-04) — same semantics as the mobile screen. */
+export function useSubmitAttendance(schoolId: string) {
+  const queryClient = useQueryClient();
+  return useMutation({
+    mutationFn: async (input: SubmitAttendanceInput): Promise<SubmitAttendanceResult> => {
+      const supabase = getSupabaseBrowserClient();
+      const parsed = submitAttendanceSchema.safeParse(input);
+      if (!parsed.success) {
+        throw new Error(parsed.error.issues[0]?.message ?? "Attendance data is invalid.");
+      }
+      const { data, error } = await supabase.rpc("submit_attendance", {
+        p_class_id: parsed.data.class_id,
+        p_session_date: parsed.data.session_date,
+        p_records: parsed.data.records,
+      });
+      if (error) throw error;
+      const row = Array.isArray(data) ? data[0] : data;
+      if (!row) throw new Error("Attendance submission returned no result.");
+      return row as SubmitAttendanceResult;
+    },
+    onSuccess: async (_result, variables) => {
+      // Prefix-match summary(date) + trend(...) + session(...) in one call.
+      await queryClient.invalidateQueries({ queryKey: qk.school(schoolId).attendance });
+      // The panel's already-submitted probe (useSessionIdForClassDate) uses
+      // exactly this composite key — flip it so the UI goes read-only.
+      await queryClient.invalidateQueries({
+        queryKey: qk.school(schoolId).submittedToday(
+          `${variables.class_id}@${variables.session_date}`,
+        ),
+      });
+    },
+    onError: async (error, variables) => {
+      // A duplicate submission still means today's session exists — surface
+      // the read-only view instead of a dead-end error state (AR-05).
+      if (isClassPulseCode(error, "already_submitted")) {
+        await queryClient.invalidateQueries({
+          queryKey: qk.school(schoolId).submittedToday(
+            `${variables.class_id}@${variables.session_date}`,
+          ),
+        });
+      }
     },
   });
 }

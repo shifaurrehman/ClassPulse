@@ -6,7 +6,6 @@ import {
   ChevronDownIcon,
   LogOutIcon,
   MenuIcon,
-  SmartphoneIcon,
   XIcon,
 } from "lucide-react";
 import Link from "next/link";
@@ -227,15 +226,6 @@ export function SchoolShell({
             );
           })}
         </nav>
-
-        {role === "teacher" && (
-          <div className="px-3 pb-3">
-            <span className="inline-flex items-start gap-1.5 rounded-lg bg-pulse-soft px-3 py-2 text-xs leading-snug text-status-pending-text">
-              <SmartphoneIcon aria-hidden="true" className="mt-0.5 size-3.5 shrink-0" />
-              Teacher view on web is read-only — submit attendance from the mobile app.
-            </span>
-          </div>
-        )}
 
         <div className="hidden items-center justify-between gap-2 border-t border-line px-3 py-3 lg:flex">
           <AccountMenu
