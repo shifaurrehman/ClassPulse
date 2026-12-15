@@ -1,6 +1,14 @@
 "use client";
 
-import { addDays, shortDate, schoolToday } from "@classpulse/shared";
+import {
+  addDays,
+  LOW_ATTENDANCE_THRESHOLD,
+  rateOf,
+  schoolToday,
+  shortDate,
+  studentRows,
+  teacherRows,
+} from "@classpulse/shared";
 import { TrendingDownIcon, TrendingUpIcon } from "lucide-react";
 import { useMemo, useState } from "react";
 import { useParams } from "next/navigation";
@@ -20,12 +28,6 @@ import {
   useStudents,
   useTeacherAttendanceRange,
 } from "@/lib/api";
-import {
-  LOW_ATTENDANCE_THRESHOLD,
-  rateOf,
-  studentRows,
-  teacherRows,
-} from "@/lib/reports";
 import { useSchoolStore } from "@/lib/school-store";
 
 type Preset = "7d" | "30d" | "month" | "custom";

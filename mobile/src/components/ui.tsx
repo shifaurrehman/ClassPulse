@@ -111,7 +111,7 @@ export function TextField({
   placeholder?: string;
   error?: string;
   secureTextEntry?: boolean;
-  keyboardType?: "default" | "email-address";
+  keyboardType?: "default" | "email-address" | "numeric" | "phone-pad";
   autoCapitalize?: "none" | "words" | "sentences";
 }) {
   const colorScheme = useColorScheme();

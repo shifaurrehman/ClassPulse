@@ -20,13 +20,15 @@ The as-built Expo app. Mobile exists primarily so **Teachers can take attendance
 | `login.tsx` | `/login` | sign in / sign up / reset (shared schemas) |
 | `schools.tsx` | `/schools` | My Schools + create (timezone defaults to device — OQ-02) |
 | `invite.tsx` | `/invite` | accept invitation (`?token=`) |
-| `s/[schoolId]/_layout.tsx` | stack shell | verifies Membership client-side, resolves role, renders the `(tabs)` group + the AD-25 management stack routes (students, teachers) |
-| `s/[schoolId]/(tabs)/_layout.tsx` | tabs | Dashboard · Classes · Attendance — role-aware content (F16) |
-| `s/[schoolId]/(tabs)/dashboard.tsx` | tab | role-aware overview — principal/VP: day summary (F13) + **Management card** (Students/Teachers); teacher: my classes |
+| `s/[schoolId]/_layout.tsx` | stack shell | verifies Membership client-side, resolves role, renders the **billing banner (AD-24)** + the `(tabs)` group + the AD-25 management stack routes (students, teachers, reports) |
+| `s/[schoolId]/(tabs)/_layout.tsx` | tabs | Dashboard · Classes · Attendance · Settings — role-aware content (F16) |
+| `s/[schoolId]/(tabs)/dashboard.tsx` | tab | role-aware overview — principal/VP: day summary (F13) + **Management card** (Students/Teachers/Reports); teacher: my classes |
 | `s/[schoolId]/(tabs)/classes.tsx` | tab | teacher: exactly their assigned classes (F10); principal: create/rename/archive (F06) + archived list |
 | `s/[schoolId]/(tabs)/attendance.tsx` | tab | **the core screen** — role-aware: teacher submission flow; principal/VP day overview + Teachers section (AD-19) + corrections — see below |
+| `s/[schoolId]/(tabs)/settings.tsx` | tab | Settings (F19, AD-25): Account (display name + password), School profile (principal-only writes, AD-21 semantics), Billing status + plan selection + invoices (AD-24) |
 | `s/[schoolId]/students.tsx` | stack | Students management (F07, AD-25): list + filters + search, create/edit, enroll/transfer, deactivate |
 | `s/[schoolId]/teachers.tsx` | stack | Teachers (F08/F09, AD-25): members + role badges, invite (RPC → Edge Function, in-sheet retry), revoke, assign/end |
+| `s/[schoolId]/reports.tsx` | stack | Reports (F18, AD-25): principal/VP entity + preset/custom ranges + KPI strip + low-attendance flag; **CSV via share sheet** (PDF web-only) |
 
 Supporting: `src/lib/api.ts` (hooks incl. members/teacher-attendance), `src/components/teacher-attendance-panel.tsx` (AD-19), `src/lib/school-store.ts`, `src/components/ui.tsx` (primitives), `workspace-header.tsx`. The pure status-cycling logic lives in `@classpulse/shared` (`attendance-draft.ts`), unit-tested there.
 
@@ -61,4 +63,4 @@ Session records drill-down gains a principal-only correct flow: tap cycles a rec
 
 ## Non-goals on mobile (by scope)
 
-Management (classes, students, teachers) ships on mobile (AD-25); no reports/settings yet — those land with the remaining parity phase (registered in GLOSSARY §Routes). No offline queue (D10): the offline gate is honest by design.
+Full platform parity as of AD-25: management, reports (view + CSV share) and settings ship on mobile. Registered cuts: **PDF export stays web-only** (mobile reports view + CSV), and there is **no appearance/theme toggle** — mobile follows the system theme. No offline queue (D10): the offline gate is honest by design.

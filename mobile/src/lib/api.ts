@@ -4,6 +4,7 @@ import {
   addDays,
   qk,
   type AcademicYear,
+  type AttendanceRangeSession,
   type AttendanceRecord,
   type AttendanceSession,
   type AttendanceStatus,
@@ -11,11 +12,14 @@ import {
   type Enrollment,
   type MembershipWithProfile,
   type MembershipWithSchool,
+  type SchoolBillingStatus,
   type SchoolClass,
+  type SchoolInvoice,
   type SchoolInvitation,
   type Student,
   type StudentAttendanceRecord,
   type SubmitTeacherAttendanceResult,
+  type TeacherAttendanceRangeSession,
   type TeacherAttendanceRecord,
   type TeacherAttendanceSession,
   type TeacherAssignment,
@@ -367,6 +371,82 @@ export function useAssignments(schoolId: string) {
         .order("assigned_at", { ascending: false });
       if (error) throw error;
       return (data ?? []) as unknown as TeacherAssignment[];
+    },
+  });
+}
+
+/** F18 range read: raw sessions+records for the report aggregations (shared
+ * reports.ts in @classpulse — same cached shape as web). */
+export function useAttendanceRange(schoolId: string, fromIso: string, toIso: string) {
+  const supabase = getSupabaseClient();
+  return useQuery({
+    queryKey: qk.school(schoolId).attendanceRange(fromIso, toIso),
+    queryFn: async (): Promise<AttendanceRangeSession[]> => {
+      const { data, error } = await supabase
+        .from("attendance_sessions")
+        .select(
+          "id, class_id, session_date, submitted_at, class:classes(id, name), attendance_records(student_id, status)",
+        )
+        .eq("school_id", schoolId)
+        .gte("session_date", fromIso)
+        .lte("session_date", toIso)
+        .order("session_date");
+      if (error) throw error;
+      return (data ?? []) as unknown as AttendanceRangeSession[];
+    },
+  });
+}
+
+/** F18 range read: teacher attendance sessions (AD-19 data). */
+export function useTeacherAttendanceRange(schoolId: string, fromIso: string, toIso: string) {
+  const supabase = getSupabaseClient();
+  return useQuery({
+    queryKey: qk.school(schoolId).teacherAttendanceRange(fromIso, toIso),
+    queryFn: async (): Promise<TeacherAttendanceRangeSession[]> => {
+      const { data, error } = await supabase
+        .from("teacher_attendance_sessions")
+        .select("id, session_date, submitted_at, teacher_attendance_records(membership_id, status)")
+        .eq("school_id", schoolId)
+        .gte("session_date", fromIso)
+        .lte("session_date", toIso)
+        .order("session_date");
+      if (error) throw error;
+      return (data ?? []) as unknown as TeacherAttendanceRangeSession[];
+    },
+  });
+}
+
+/** AD-24: billing status for the School (all roles; lazy rollover inside). */
+export function useBillingStatus(schoolId: string) {
+  const supabase = getSupabaseClient();
+  return useQuery({
+    queryKey: qk.school(schoolId).billing,
+    queryFn: async (): Promise<SchoolBillingStatus | null> => {
+      const { data, error } = await supabase.rpc("school_billing_status", {
+        p_school_id: schoolId,
+      });
+      if (error) throw error;
+      const row = Array.isArray(data) ? data[0] : data;
+      return (row ?? null) as SchoolBillingStatus | null;
+    },
+  });
+}
+
+/** AD-24: invoice history (paid operator-side only). */
+export function useInvoices(schoolId: string) {
+  const supabase = getSupabaseClient();
+  return useQuery({
+    queryKey: qk.school(schoolId).invoices,
+    queryFn: async (): Promise<SchoolInvoice[]> => {
+      const { data, error } = await supabase
+        .from("school_invoices")
+        .select(
+          "id, school_id, seats, billing_cycle, period_start, period_end, amount, status, due_date, paid_at, paid_amount, payment_method, note, created_at",
+        )
+        .eq("school_id", schoolId)
+        .order("period_start", { ascending: false });
+      if (error) throw error;
+      return (data ?? []) as SchoolInvoice[];
     },
   });
 }

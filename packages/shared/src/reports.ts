@@ -1,10 +1,26 @@
-// Reports (F18) — pure aggregation helpers over AttendanceRangeSession /
-// TeacherAttendanceRangeSession. No fetching, no side effects: every report
-// derives from the same cached range read (web/src/lib/api.ts).
-
-import type { AttendanceRangeSession, TeacherAttendanceRangeSession } from "@/lib/api";
+// Reports (F18) — pure aggregation over the range read-models. Shared by
+// web + mobile (AD-25): no fetching, no side effects; every report derives
+// from the same cached range reads (each app's api layer).
 
 export const LOW_ATTENDANCE_THRESHOLD = 0.9;
+
+/** F18 range read: one class's attendance sessions with their records. */
+export interface AttendanceRangeSession {
+  id: string;
+  class_id: string;
+  session_date: string;
+  submitted_at: string;
+  class?: { id: string; name: string } | null;
+  attendance_records: Array<{ student_id: string; status: string }>;
+}
+
+/** F18 range read: teacher attendance sessions with their records (AD-19). */
+export interface TeacherAttendanceRangeSession {
+  id: string;
+  session_date: string;
+  submitted_at: string;
+  teacher_attendance_records: Array<{ membership_id: string; status: string }>;
+}
 
 type StatusTally = { present: number; late: number; absent: number };
 
@@ -124,6 +140,7 @@ export function teacherRows(
       byMembership.set(r.membership_id, row);
     }
   }
+
   const rows = [...byMembership.values()];
   for (const row of rows) row.rate = rateOf(row);
   return rows.sort((a, b) => (b.rate ?? -1) - (a.rate ?? -1));

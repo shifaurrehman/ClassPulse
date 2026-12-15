@@ -1,7 +1,7 @@
 import { describe, expect, it } from "vitest";
 
-import type { AttendanceRangeSession, TeacherAttendanceRangeSession } from "@/lib/api";
-import { LOW_ATTENDANCE_THRESHOLD, rateOf, studentRows, teacherRows } from "@/lib/reports";
+import type { AttendanceRangeSession, TeacherAttendanceRangeSession } from "./reports";
+import { LOW_ATTENDANCE_THRESHOLD, rateOf, studentRows, teacherRows } from "./reports";
 
 function session(
   date: string,

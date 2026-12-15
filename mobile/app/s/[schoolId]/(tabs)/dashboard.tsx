@@ -126,6 +126,15 @@ export default function DashboardScreen() {
                 <Text className="text-xs font-semibold text-brand-700 dark:text-brand-400">Manage →</Text>
               </View>
             </Pressable>
+            <Pressable
+              accessibilityRole="button"
+              onPress={() => router.push(mobileRoutes.reports(schoolId))}
+            >
+              <View className="flex-row items-center justify-between border-t border-slate-100 py-2.5 dark:border-slate-800">
+                <Text className="font-medium text-slate-900 dark:text-slate-100">Reports</Text>
+                <Text className="text-xs font-semibold text-brand-700 dark:text-brand-400">View →</Text>
+              </View>
+            </Pressable>
           </Card>
         </>
       ) : (

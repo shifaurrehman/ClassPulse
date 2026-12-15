@@ -16,9 +16,7 @@ The canonical route lists (owned by the [GLOSSARY](../00-foundation/GLOSSARY.md#
 | App | Routes |
 |---|---|
 | Web | `/login` · `/schools` · `/invite` · `/s/{schoolId}/dashboard` · `/s/{schoolId}/classes` · `/s/{schoolId}/students` · `/s/{schoolId}/teachers` · `/s/{schoolId}/attendance` · `/s/{schoolId}/reports` (AD-20) · `/s/{schoolId}/settings` (AD-20) |
-| Mobile | `/login` · `/schools` · `/invite` · `/s/{schoolId}/dashboard` · `/s/{schoolId}/classes` · `/s/{schoolId}/attendance` (tabs) · `/s/{schoolId}/students` (AD-25) · `/s/{schoolId}/teachers` (AD-25) |
-
-`/s/{schoolId}/reports` and `/s/{schoolId}/settings` are also registered for mobile (AD-25) — they land with the remaining parity phase.
+| Mobile | `/login` · `/schools` · `/invite` · `/s/{schoolId}/dashboard` · `/s/{schoolId}/classes` · `/s/{schoolId}/attendance` (tabs) · `/s/{schoolId}/students` (AD-25) · `/s/{schoolId}/teachers` (AD-25) · `/s/{schoolId}/reports` (AD-25) · `/s/{schoolId}/settings` (AD-25) |
 
 Route builders live once in `@classpulse/shared` (`webRoutes` / `mobileRoutes`) — screens never string-build paths.
 
@@ -44,7 +42,7 @@ Route builders live once in `@classpulse/shared` (`webRoutes` / `mobileRoutes`) 
 
 Teachers' Attendance page defaults to the **Take attendance** tab — teachers submit student attendance on web too (AD-25 supersedes AD-02's read-only web view). The whole-school Day view stays visible to them, read-only; the Teachers tab (AD-19 submission) renders for principal/VP only.
 
-**Mobile** — a Stack layout (Membership guard + workspace context) wraps the `(tabs)` group and the AD-25 management stack routes. The tabs render Dashboard · Classes · Attendance for every role; **content** differs (teacher sees only assigned classes + the submission flow; principals/VPs get the day overview, the Attendance Students/Teachers toggle, and a role-aware **Management card** on the Dashboard linking to Students and Teachers). VPs see the management screens read-only — principal-only write actions are hidden on both platforms (AD-18/AD-25); the server remains the floor.
+**Mobile** — a Stack layout (Membership guard + workspace context + the AD-24 billing banner) wraps the `(tabs)` group and the AD-25 management stack routes. The tabs render **Dashboard · Classes · Attendance · Settings** for every role; **content** differs (teacher sees only assigned classes + the submission flow; principals/VPs get the day overview, the Attendance Students/Teachers toggle, and a role-aware **Management card** on the Dashboard linking to Students, Teachers and Reports). VPs see the management screens read-only — principal-only write actions are hidden on both platforms (AD-18/AD-25); the server remains the floor. Mobile follows the system theme (no appearance toggle — AD-25 cut).
 
 ## Deep links
 

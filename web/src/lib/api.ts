@@ -11,6 +11,7 @@ import {
 import type {
   AcademicYear,
   AttendanceActivityItem,
+  AttendanceRangeSession,
   AttendanceRecord,
   AttendanceStatus,
   AttendanceTrend,
@@ -18,6 +19,7 @@ import type {
   SubmitAttendanceInput,
   SubmitAttendanceResult,
   SubmitTeacherAttendanceResult,
+  TeacherAttendanceRangeSession,
   TeacherAttendanceRecord,
   TeacherAttendanceSession,
   AttendanceSession,
@@ -31,6 +33,8 @@ import type {
   Student,
   TeacherAssignment,
 } from "@classpulse/shared";
+// Re-exported for existing consumers (F18 range read types live in shared).
+export type { AttendanceRangeSession, TeacherAttendanceRangeSession } from "@classpulse/shared";
 
 import { useAuth } from "@/lib/auth-context";
 import { getSupabaseBrowserClient } from "@/lib/supabase/client";
@@ -479,15 +483,8 @@ export function useSubmitTeacherAttendance(schoolId: string, isoDate: string) {
 }
 
 /** Reports (F18): raw sessions+records over a range; aggregation happens in
- * web/src/lib/reports.ts so multiple reports share one cached read. */
-export interface AttendanceRangeSession {
-  id: string;
-  class_id: string;
-  session_date: string;
-  submitted_at: string;
-  class?: { id: string; name: string } | null;
-  attendance_records: Array<{ student_id: string; status: string }>;
-}
+ * @classpulse/shared (reports.ts — AD-25) so multiple reports share one
+ * cached read. */
 
 export function useAttendanceRange(schoolId: string, fromIso: string, toIso: string) {
   const supabase = getSupabaseBrowserClient();
@@ -507,13 +504,6 @@ export function useAttendanceRange(schoolId: string, fromIso: string, toIso: str
       return (data ?? []) as unknown as AttendanceRangeSession[];
     },
   });
-}
-
-export interface TeacherAttendanceRangeSession {
-  id: string;
-  session_date: string;
-  submitted_at: string;
-  teacher_attendance_records: Array<{ membership_id: string; status: string }>;
 }
 
 export function useTeacherAttendanceRange(schoolId: string, fromIso: string, toIso: string) {
