@@ -42,4 +42,12 @@ export const mobileRoutes = {
   teachers: (schoolId: string) => `${schoolBase(schoolId)}/teachers`,
   reports: (schoolId: string) => `${schoolBase(schoolId)}/reports`,
   settings: (schoolId: string) => `${schoolBase(schoolId)}/settings`,
+  // AD-26 report drill-downs (stack screens; the range travels with the
+  // deep link so the detail matches the hub's selected window).
+  reportClass: (schoolId: string, classId: string, fromIso: string, toIso: string) =>
+    `${schoolBase(schoolId)}/report-class?classId=${classId}&from=${fromIso}&to=${toIso}`,
+  reportStudent: (schoolId: string, studentId: string, fromIso: string, toIso: string) =>
+    `${schoolBase(schoolId)}/report-student?studentId=${studentId}&from=${fromIso}&to=${toIso}`,
+  reportTeacher: (schoolId: string, teacherId: string, fromIso: string, toIso: string) =>
+    `${schoolBase(schoolId)}/report-teacher?teacherId=${teacherId}&from=${fromIso}&to=${toIso}`,
 };

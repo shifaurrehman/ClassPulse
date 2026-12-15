@@ -108,7 +108,7 @@ Role notes: **platform parity (AD-25)** — every capability ships on both web a
 | App | Routes |
 |---|---|
 | Web (Next.js) | `/login` · `/schools` · `/invite` · `/s/{schoolId}/dashboard` · `/s/{schoolId}/classes` · `/s/{schoolId}/students` · `/s/{schoolId}/teachers` · `/s/{schoolId}/attendance` · `/s/{schoolId}/reports` (AD-20) · `/s/{schoolId}/settings` (AD-20) |
-| Mobile (Expo Router) | `/login` · `/schools` · `/invite` · `/s/{schoolId}/dashboard` · `/s/{schoolId}/classes` · `/s/{schoolId}/attendance` · `/s/{schoolId}/students` (AD-25) · `/s/{schoolId}/teachers` (AD-25) · `/s/{schoolId}/reports` (AD-25) · `/s/{schoolId}/settings` (AD-25) |
+| Mobile (Expo Router) | `/login` · `/schools` · `/invite` · `/s/{schoolId}/dashboard` · `/s/{schoolId}/classes` · `/s/{schoolId}/attendance` · `/s/{schoolId}/students` (AD-25) · `/s/{schoolId}/teachers` (AD-25) · `/s/{schoolId}/reports` (AD-25) · `/s/{schoolId}/report-class` · `/s/{schoolId}/report-student` · `/s/{schoolId}/report-teacher` (AD-26 drill-downs; class/student/teacher id + range by query param) · `/s/{schoolId}/settings` (AD-25) |
 
 `{schoolId}` is the School's UUID. Server-side checks re-verify membership for the route's School on every request — the URL is not authorization.
 
