@@ -124,14 +124,14 @@ export default function ReportClassScreen() {
 
   if (!canView) {
     return (
-      <Screen>
+      <Screen edges={{ top: false }}>
         <Heading title="Class report" description="Reports are for principals and vice principals." />
       </Screen>
     );
   }
 
   return (
-    <Screen>
+    <Screen edges={{ top: false }}>
       <Heading
         title={row?.className ?? "Class report"}
         description={`Class report · ${fromIso} to ${toIso}`}

@@ -156,14 +156,14 @@ export default function ReportTeacherScreen() {
 
   if (!canView) {
     return (
-      <Screen>
+      <Screen edges={{ top: false }}>
         <Heading title="Teacher report" description="Reports are for principals and vice principals." />
       </Screen>
     );
   }
 
   return (
-    <Screen>
+    <Screen edges={{ top: false }}>
       <Heading
         title={att?.teacherName ?? "Teacher report"}
         description={`Teacher report · ${fromIso} to ${toIso}`}

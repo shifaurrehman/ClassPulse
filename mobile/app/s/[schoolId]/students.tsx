@@ -204,7 +204,7 @@ export default function StudentsScreen() {
   );
 
   return (
-    <Screen>
+    <Screen edges={{ top: false }}>
       <Heading
         title="Students"
         description={`${activeStudents.length} active · ${inactiveStudents.length} inactive`}

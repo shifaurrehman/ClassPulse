@@ -2,6 +2,7 @@
 module.exports = {
   preset: "jest-expo",
   rootDir: ".",
+  setupFiles: ["<rootDir>/jest.setup.js"],
   testPathIgnorePatterns: ["/node_modules/", "/android/", "/ios/"],
   moduleNameMapper: {
     "^@/(.*)$": "<rootDir>/src/$1",
