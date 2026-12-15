@@ -33,7 +33,7 @@ Never raw `bg-white` / `text-gray-900` / slate-only styles without a `dark:` cou
 |---|---|
 | `ui/` (shadcn, radix-based) | button · card · input · label · select · table · dialog · alert-dialog · badge · sonner (toasts) · tabs · textarea · dropdown-menu · chart (Recharts) |
 | `dashboard/` | `kpi-tile` (unit-tested) · `arc-meter` · `attendance-trend-chart` · `activity-feed` · `my-classes` · `dashboard-skeletons` |
-| `reports/` (F18) | `report-kpi` · `report-table` (tested) · `report-toolbar` (ranges, CSV/PDF export) |
+| `reports/` (F18, AD-26) | `report-kpi` · `report-table` (tested; drill-through + visible-rows reporting) · `report-toolbar` (CSV/PDF export, PDF summary block) · `class-table` (tested) · `teacher-table` (tested) · `class-report` / `student-report` (tested) / `teacher-report` · `drilldown-header` |
 | `settings/` (F19) | `about-` / `account-` / `appearance-` / `school-section` (first three tested) |
 | `attendance/` | `teacher-attendance-panel` (AD-19 submission UI) |
 | root | `theme-toggle` · `providers` |

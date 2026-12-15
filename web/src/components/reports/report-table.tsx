@@ -1,8 +1,8 @@
 "use client";
 
 import { shortDate } from "@classpulse/shared";
-import { SearchIcon } from "lucide-react";
-import { useState } from "react";
+import { ChevronRightIcon, SearchIcon } from "lucide-react";
+import { useEffect, useState } from "react";
 
 import { cn } from "cn";
 
@@ -55,12 +55,21 @@ export function ReportTable({
   rows,
   classes,
   isLoading,
+  onRowClick,
+  onVisibleRowsChange,
+  showClassFilter = true,
 }: {
   entity: "students" | "teachers";
   rows: ReportRow[];
   /** Active classes for the filter dropdown (students only). */
   classes: Array<{ id: string; name: string }>;
   isLoading: boolean;
+  /** Opens the row's drill-down report when provided. */
+  onRowClick?: (row: ReportRow) => void;
+  /** Reports the filtered rows upward so exports match what is on screen. */
+  onVisibleRowsChange?: (visible: ReportRow[]) => void;
+  /** Hide the class dropdown when the table is already scoped to one class. */
+  showClassFilter?: boolean;
 }) {
   const [search, setSearch] = useState("");
   const [classFilter, setClassFilter] = useState("all");
@@ -71,6 +80,10 @@ export function ReportTable({
     if (entity === "students" && classFilter !== "all" && r.group !== classFilter) return false;
     return true;
   });
+
+  useEffect(() => {
+    onVisibleRowsChange?.(visible);
+  }, [visible, onVisibleRowsChange]);
 
   const isStudents = entity === "students";
 
@@ -101,7 +114,7 @@ export function ReportTable({
               onChange={(e) => setSearch(e.target.value)}
             />
           </div>
-          {isStudents && (
+          {isStudents && showClassFilter && (
             <Select value={classFilter} onValueChange={setClassFilter}>
               <SelectTrigger className="w-40">
                 <SelectValue />
@@ -144,7 +157,11 @@ export function ReportTable({
             </TableHeader>
             <TableBody>
               {visible.map((r) => (
-                <TableRow key={r.id}>
+                <TableRow
+                  key={r.id}
+                  className={onRowClick ? "cursor-pointer" : undefined}
+                  onClick={onRowClick ? () => onRowClick(r) : undefined}
+                >
                   <TableCell className="text-center tabular text-ink-secondary">
                     {r.lastRecorded ? shortDate(r.lastRecorded) : "—"}
                   </TableCell>
@@ -154,7 +171,15 @@ export function ReportTable({
                         {initialsOf(r.name)}
                       </span>
                       <span className="flex flex-col items-start">
-                        <span className="font-medium text-ink-primary">{r.name}</span>
+                        <span className="font-medium text-ink-primary">
+                          {r.name}
+                          {onRowClick && (
+                            <ChevronRightIcon
+                              aria-hidden="true"
+                              className="ml-1 inline size-3.5 text-ink-muted"
+                            />
+                          )}
+                        </span>
                         {r.lowAttendance && (
                           <Badge className="border-transparent bg-status-pending-bg px-1.5 py-0 text-[10px] text-status-pending-text hover:bg-status-pending-bg">
                             Below 90%

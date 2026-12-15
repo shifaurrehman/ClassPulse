@@ -37,6 +37,9 @@ export function downloadPdf(
   toIso: string,
   headers: Array<string | number | null | undefined>,
   rows: Array<Array<string | number | null | undefined>>,
+  /** Optional key/value summary block above the table — makes single-entity
+   *  reports (e.g. a student's) share-ready for parents/staff. */
+  summary?: Array<{ label: string; value: string }>,
 ) {
   const doc = new jsPDF({ orientation: headers.length > 6 ? "landscape" : "portrait" });
   doc.setFontSize(14);
@@ -45,8 +48,35 @@ export function downloadPdf(
   doc.setTextColor(110);
   doc.text(`${schoolName} · ${fromIso} to ${toIso} · generated ${new Date().toLocaleDateString()}`, 14, 23);
 
+  let startY = 28;
+  if (summary && summary.length > 0) {
+    const perRow = 3;
+    const summaryRows: string[][] = [];
+    for (let i = 0; i < summary.length; i += perRow) {
+      summaryRows.push(
+        summary.slice(i, i + perRow).flatMap(({ label, value }) => [label, value]),
+      );
+    }
+    autoTable(doc, {
+      startY,
+      body: summaryRows,
+      styles: { fontSize: 9, cellPadding: 2.5, minCellWidth: 26 },
+      columnStyles: Object.fromEntries(
+        summaryRows[0].map((_, i) => [
+          i,
+          i % 2 === 0
+            ? { fontStyle: "bold" as const, textColor: 87, fillColor: [245, 244, 240] } // label cells
+            : { textColor: 28 },
+        ]),
+      ),
+      margin: { left: 14, right: 14 },
+    });
+    // jsPDF autotable exposes the final cursor position.
+    startY = (doc as unknown as { lastAutoTable: { finalY: number } }).lastAutoTable.finalY + 6;
+  }
+
   autoTable(doc, {
-    startY: 28,
+    startY,
     head: [headers.map((header) => (header === null || header === undefined ? "—" : String(header)))],
     body: rows.map((row) => row.map((cell) => (cell === null || cell === undefined ? "—" : String(cell)))),
     styles: { fontSize: 9, cellPadding: 2.5 },

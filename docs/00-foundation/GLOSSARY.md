@@ -103,7 +103,7 @@ Signatures and error contracts are specified in `02-database/RPC_FUNCTIONS.md` (
 
 ### Routes
 
-Role notes: **platform parity (AD-25)** — every capability ships on both web and mobile; the mobile list below gains the management/report/settings routes, and the web list is unchanged (routes already exist). Teacher attendance (AD-19) and principal corrections live inside `/s/{schoolId}/attendance` on both platforms — no separate route. `/invite` is an adopted default (AD-12). `/reports` and `/settings` originated as web stubs (AD-20) and are now real surfaces (F18/F19).
+Role notes: **platform parity (AD-25)** — every capability ships on both web and mobile; the mobile list below gains the management/report/settings routes, and the web list is unchanged (routes already exist). Teacher attendance (AD-19) and principal corrections live inside `/s/{schoolId}/attendance` on both platforms — no separate route. `/invite` is an adopted default (AD-12). `/reports` and `/settings` originated as web stubs (AD-20) and are now real surfaces (F18/F19). Report drill-downs address the existing `/reports` route with query params — `?tab=`, `?class=`, `?student=`, `?teacher=` (AD-26; the `?date=`/`?session=` precedent) — no new route entries.
 
 | App | Routes |
 |---|---|
