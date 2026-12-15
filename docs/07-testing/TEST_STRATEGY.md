@@ -15,7 +15,7 @@ Make the code predictable: every layer of risk gets a matching automated check. 
 | Layer | Tool | Scope | Command |
 |---|---|---|---|
 | Unit (pure logic) | **Vitest** — `packages/shared`, `web` | zod schemas, error mapping (`parseClassPulseError`), timezone math (`isoDateInTimeZone`, AR-08 display), report aggregations (`rateOf`, `studentRows`, `teacherRows`), CSV escaping, role-aware nav (`navFor`) | `npm run test:unit` |
-| Web E2E (journeys) | **Playwright** (chromium) | login → dashboard KPIs, attendance day view, students filters, reports export download, teacher read-only web | `npm run test:e2e` |
+| Web E2E (journeys) | **Playwright** (chromium) | login → dashboard KPIs, attendance day view, students filters, reports export download, teacher nav/gating + **teacher web-submission journey** (AD-25) | `npm run test:e2e` |
 | DB / RPC / RLS / Edge | **shell suites** `scripts/ip*.sh` | schema+RLS smoke, RPC contract + every `classpulse.<code>`, invitation security, cross-tenant matrix, teacher attendance, billing ladder (AD-24: `ip7_billing.sh`) | `npm run test:db` (local stack; `DB_URL`/`API_URL`/`ANON` overrides target cloud) |
 
 ## Conventions
@@ -34,6 +34,6 @@ Make the code predictable: every layer of risk gets a matching automated check. 
 
 `.github/workflows/ci.yml`: every PR/push to main runs **lint + typecheck + unit + web E2E** (the E2E job stands up a real local Supabase stack on the runner via `.github/actions/setup-local-stack`, which also carries the postgrest `v17.1` tag workaround). A **nightly** (03:30 UTC) / manually dispatchable job runs the full DB suites via `npm run test:db` on the same runner-hosted stack. Docs-only changes skip CI. `lefthook` pre-push gained `test:unit`.
 
-## T2 (planned)
+## T2 (component + mobile)
 
-Web component tests (Vitest + Testing Library/jsdom): settings sections, `kpi-tile` count-up (fake timers), `report-table` fixtures — skipping `components/ui/*` shadcn primitives and the recharts chart (E2E covers it). Mobile: jest-expo + Testing Library RN for the school store, error mapping, login validation, and the attendance status reducer.
+Web component tests (Vitest + Testing Library/jsdom): settings sections, `kpi-tile` count-up (fake timers), `report-table` fixtures, `take-attendance-panel` — skipping `components/ui/*` shadcn primitives and the recharts chart (E2E covers it). Mobile: jest-expo + Testing Library RN — the school store, error mapping, login validation, and the attendance status reducer (shared), plus the AD-25 parity components: `teacher-attendance-panel`, the students/teachers/settings screens (role gating), and `billing-banner` ladder copy. `moduleNameMapper` pins `^react$`/`^react-dom$` to `mobile/node_modules` — workspace hoisting otherwise splits the React instance between app and Testing Library; RNTL v14's `render` is async and presses go through `userEvent`.
