@@ -67,6 +67,7 @@ import {
   useMembers,
 } from "@/lib/api";
 import { getSupabaseBrowserClient } from "@/lib/supabase/client";
+import { useSchoolStore } from "@/lib/school-store";
 
 function InviteDialog({
   open,
@@ -307,6 +308,9 @@ function AssignDialog({
 
 export default function TeachersPage() {
   const { schoolId } = useParams<{ schoolId: string }>();
+  // AD-18/AD-25: management screens render read-only for Vice Principals —
+  // principal-only write actions are hidden here; RLS remains the floor.
+  const isPrincipal = useSchoolStore((s) => s.active?.role === "principal");
   const members = useMembers(schoolId);
   const invitations = useInvitations(schoolId);
   const assignments = useAssignments(schoolId);
@@ -365,10 +369,14 @@ export default function TeachersPage() {
           </p>
         </div>
         <div className="flex gap-2">
-          <Button variant="outline" onClick={() => setAssignOpen(true)}>
-            Assign to class
-          </Button>
-          <Button onClick={() => setInviteOpen(true)}>Invite staff</Button>
+          {isPrincipal && (
+            <>
+              <Button variant="outline" onClick={() => setAssignOpen(true)}>
+                Assign to class
+              </Button>
+              <Button onClick={() => setInviteOpen(true)}>Invite staff</Button>
+            </>
+          )}
         </div>
       </div>
 
@@ -446,14 +454,16 @@ export default function TeachersPage() {
                     </TableCell>
                     <TableCell>{new Date(inv.expires_at).toLocaleDateString()}</TableCell>
                     <TableCell className="text-right">
-                      <Button
-                        variant="ghost"
-                        size="sm"
-                        className="text-destructive"
-                        onClick={() => setRevoke({ id: inv.id, email: inv.email })}
-                      >
-                        Revoke
-                      </Button>
+                      {isPrincipal && (
+                        <Button
+                          variant="ghost"
+                          size="sm"
+                          className="text-destructive"
+                          onClick={() => setRevoke({ id: inv.id, email: inv.email })}
+                        >
+                          Revoke
+                        </Button>
+                      )}
                     </TableCell>
                   </TableRow>
                 ))}
@@ -498,14 +508,16 @@ export default function TeachersPage() {
                         {member?.profile?.display_name ?? member?.profile?.email ?? "Teacher"} →{" "}
                         {a.class?.name ?? "Class"}
                       </span>
-                      <Button
-                        variant="ghost"
-                        size="sm"
-                        className="text-destructive"
-                        onClick={() => endAssignment.mutate(a.id)}
-                      >
-                        End
-                      </Button>
+                      {isPrincipal && (
+                        <Button
+                          variant="ghost"
+                          size="sm"
+                          className="text-destructive"
+                          onClick={() => endAssignment.mutate(a.id)}
+                        >
+                          End
+                        </Button>
+                      )}
                     </li>
                   );
                 })}

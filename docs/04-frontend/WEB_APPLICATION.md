@@ -20,9 +20,9 @@ The as-built Next.js app: route tree, the school shell pattern, and what each sc
 | `/invite` | client | public+token | accept invitation; prompts sign-in when logged out; `email_mismatch` handled explicitly |
 | `/s/[schoolId]` layout | **server** | members only | re-verifies Membership + resolves role per request; non-members → `/schools`; renders the shell |
 | `…/dashboard` | client | all | KPI tiles, trend chart, activity feed (principal) / my classes (teacher) |
-| `…/classes` | client | all | principal: create/rename/archive; teacher: assigned classes only |
-| `…/students` | client | principal | create/edit/deactivate, enroll/transfer (two-write trade-off), filters + search |
-| `…/teachers` | client | principal | invite (RPC → Edge Function, with in-dialog retry), members list, revoke, assign/unassign |
+| `…/classes` | client | all | principal: create/rename/archive; teacher: assigned classes only; VP: same view as teacher (read-only) |
+| `…/students` | client | principal (writes) · VP read-only (AD-25) | create/edit/deactivate, enroll/transfer (two-write trade-off), filters + search |
+| `…/teachers` | client | principal (writes) · VP read-only (AD-25) | invite (RPC → Edge Function, with in-dialog retry), members list, revoke, assign/unassign |
 | `…/attendance` | client | all | role-aware tabs — teacher: **Take attendance** (default; assigned-class roster, tap-cycle, atomic submit — F12 on web, AD-25) · Day view (read-only) · History; principal/VP: Day view (`class_day_summary`), session drill-down + **correction dialog (principal)**, history range, **Teachers tab = teacher-attendance submission (AD-19)** |
 | `…/reports` | client | principal+VP | four tabbed reports with CSV + PDF export (F18) |
 | `…/settings` | client | all | profile, school name/timezone (AD-21 semantics), appearance, about (F19) |

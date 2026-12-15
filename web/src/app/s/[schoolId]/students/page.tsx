@@ -61,6 +61,7 @@ import {
 } from "@/components/ui/table";
 import { useClasses, useCurrentYear, useEnrollments, useStudents } from "@/lib/api";
 import { getSupabaseBrowserClient } from "@/lib/supabase/client";
+import { useSchoolStore } from "@/lib/school-store";
 
 function StudentDialog({
   open,
@@ -230,6 +231,9 @@ function EnrollDialog({
 
 export default function StudentsPage() {
   const { schoolId } = useParams<{ schoolId: string }>();
+  // AD-18/AD-25: management screens render read-only for Vice Principals —
+  // principal-only write actions are hidden here; RLS remains the floor.
+  const isPrincipal = useSchoolStore((s) => s.active?.role === "principal");
   const students = useStudents(schoolId);
   const enrollments = useEnrollments(schoolId);
   const allClasses = useClasses(schoolId, { activeOnly: false });
@@ -322,7 +326,9 @@ export default function StudentsPage() {
             {active.length} active · {inactive.length} inactive
           </p>
         </div>
-        <Button onClick={() => setStudentDialog({ mode: "create" })}>Add student</Button>
+        {isPrincipal && (
+          <Button onClick={() => setStudentDialog({ mode: "create" })}>Add student</Button>
+        )}
       </div>
 
       <Card>
@@ -402,35 +408,39 @@ export default function StudentsPage() {
                         {enr ? classById.get(enr.classId) ?? "—" : <span className="text-muted-foreground">Not enrolled</span>}
                       </TableCell>
                       <TableCell className="text-right">
-                        <Button
-                          variant="ghost"
-                          size="sm"
-                          onClick={() =>
-                            setEnrollDialog({
-                              studentId: s.id,
-                              studentName: s.full_name,
-                              enrollmentId: enr?.enrollmentId ?? null,
-                              className: enr ? classById.get(enr.classId) ?? null : null,
-                            })
-                          }
-                        >
-                          {enr ? "Transfer" : "Enroll"}
-                        </Button>
-                        <Button
-                          variant="ghost"
-                          size="sm"
-                          onClick={() => setStudentDialog({ mode: "edit", id: s.id, full_name: s.full_name })}
-                        >
-                          Edit
-                        </Button>
-                        <Button
-                          variant="ghost"
-                          size="sm"
-                          className="text-destructive"
-                          onClick={() => setDeactivate({ id: s.id, full_name: s.full_name })}
-                        >
-                          Deactivate
-                        </Button>
+                        {isPrincipal && (
+                          <>
+                            <Button
+                              variant="ghost"
+                              size="sm"
+                              onClick={() =>
+                                setEnrollDialog({
+                                  studentId: s.id,
+                                  studentName: s.full_name,
+                                  enrollmentId: enr?.enrollmentId ?? null,
+                                  className: enr ? classById.get(enr.classId) ?? null : null,
+                                })
+                              }
+                            >
+                              {enr ? "Transfer" : "Enroll"}
+                            </Button>
+                            <Button
+                              variant="ghost"
+                              size="sm"
+                              onClick={() => setStudentDialog({ mode: "edit", id: s.id, full_name: s.full_name })}
+                            >
+                              Edit
+                            </Button>
+                            <Button
+                              variant="ghost"
+                              size="sm"
+                              className="text-destructive"
+                              onClick={() => setDeactivate({ id: s.id, full_name: s.full_name })}
+                            >
+                              Deactivate
+                            </Button>
+                          </>
+                        )}
                       </TableCell>
                     </TableRow>
                   );

@@ -36,4 +36,10 @@ export const mobileRoutes = {
   dashboard: (schoolId: string) => `${schoolBase(schoolId)}/dashboard`,
   classes: (schoolId: string) => `${schoolBase(schoolId)}/classes`,
   attendance: (schoolId: string) => `${schoolBase(schoolId)}/attendance`,
+  // AD-25 parity: management/report/settings routes (registered in
+  // GLOSSARY §Routes; reports/settings screens land with their phases).
+  students: (schoolId: string) => `${schoolBase(schoolId)}/students`,
+  teachers: (schoolId: string) => `${schoolBase(schoolId)}/teachers`,
+  reports: (schoolId: string) => `${schoolBase(schoolId)}/reports`,
+  settings: (schoolId: string) => `${schoolBase(schoolId)}/settings`,
 };

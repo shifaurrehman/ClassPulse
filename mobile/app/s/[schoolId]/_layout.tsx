@@ -1,7 +1,6 @@
 import { useEffect } from "react";
-import { ActivityIndicator, Text, View } from "react-native";
-import { useColorScheme } from "react-native";
-import { Tabs, useLocalSearchParams, useRouter } from "expo-router";
+import { ActivityIndicator, Text, View, useColorScheme } from "react-native";
+import { Stack, useLocalSearchParams, useRouter } from "expo-router";
 
 import { mobileRoutes, parseClassPulseError } from "@classpulse/shared";
 
@@ -9,6 +8,12 @@ import { useMySchools } from "@/lib/api";
 import { useAuth } from "@/lib/auth-context";
 import { useSchoolStore } from "@/lib/school-store";
 
+/**
+ * School workspace layout (F04/F05): verifies Membership client-side,
+ * resolves the role into the workspace store, and renders the tabs group
+ * plus the AD-25 management stack routes (students, teachers — reports
+ * and settings land with their phases).
+ */
 export default function SchoolLayout() {
   const colorScheme = useColorScheme();
   const { schoolId } = useLocalSearchParams<{ schoolId: string }>();
@@ -65,20 +70,32 @@ export default function SchoolLayout() {
   }
 
   return (
-    <Tabs
-      screenOptions={{
-        headerShown: false,
-        tabBarActiveTintColor: colorScheme === "dark" ? "#34d399" : "#047857",
-        tabBarInactiveTintColor: colorScheme === "dark" ? "#94a3b8" : "#64748b",
-        tabBarStyle: {
-          backgroundColor: colorScheme === "dark" ? "#1c1917" : "#ffffff",
-          borderTopColor: colorScheme === "dark" ? "#292524" : "#e7e5e4",
-        },
-      }}
-    >
-      <Tabs.Screen name="dashboard" options={{ title: "Dashboard" }} />
-      <Tabs.Screen name="classes" options={{ title: "Classes" }} />
-      <Tabs.Screen name="attendance" options={{ title: "Attendance" }} />
-    </Tabs>
+    <Stack screenOptions={{ headerShown: false }}>
+      <Stack.Screen name="(tabs)" />
+      <Stack.Screen
+        name="students"
+        options={{
+          headerShown: true,
+          title: "Students",
+          headerBackTitle: "Back",
+          headerTintColor: colorScheme === "dark" ? "#34d399" : "#047857",
+          headerStyle: {
+            backgroundColor: colorScheme === "dark" ? "#1c1917" : "#ffffff",
+          },
+        }}
+      />
+      <Stack.Screen
+        name="teachers"
+        options={{
+          headerShown: true,
+          title: "Teachers",
+          headerBackTitle: "Back",
+          headerTintColor: colorScheme === "dark" ? "#34d399" : "#047857",
+          headerStyle: {
+            backgroundColor: colorScheme === "dark" ? "#1c1917" : "#ffffff",
+          },
+        }}
+      />
+    </Stack>
   );
 }

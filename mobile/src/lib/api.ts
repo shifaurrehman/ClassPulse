@@ -3,6 +3,7 @@ import { useMutation, useQuery, useQueryClient } from "@tanstack/react-query";
 import {
   addDays,
   qk,
+  type AcademicYear,
   type AttendanceRecord,
   type AttendanceSession,
   type AttendanceStatus,
@@ -11,6 +12,8 @@ import {
   type MembershipWithProfile,
   type MembershipWithSchool,
   type SchoolClass,
+  type SchoolInvitation,
+  type Student,
   type StudentAttendanceRecord,
   type SubmitTeacherAttendanceResult,
   type TeacherAttendanceRecord,
@@ -275,6 +278,95 @@ export function useSubmitTeacherAttendance(schoolId: string, isoDate: string) {
         queryKey: qk.school(schoolId).teacherAttendance(isoDate),
       });
       await queryClient.invalidateQueries({ queryKey: qk.school(schoolId).attendance });
+    },
+  });
+}
+
+// ---- Management surfaces (AD-25 parity — same shapes as the web api) ------
+
+export function useCurrentYear(schoolId: string) {
+  const supabase = getSupabaseClient();
+  return useQuery({
+    queryKey: qk.school(schoolId).year,
+    queryFn: async (): Promise<AcademicYear | null> => {
+      const { data, error } = await supabase
+        .from("academic_years")
+        .select("*")
+        .eq("school_id", schoolId)
+        .eq("is_current", true)
+        .maybeSingle();
+      if (error) throw error;
+      return data;
+    },
+  });
+}
+
+export function useStudents(schoolId: string) {
+  const supabase = getSupabaseClient();
+  return useQuery({
+    queryKey: qk.school(schoolId).students,
+    queryFn: async (): Promise<Student[]> => {
+      const { data, error } = await supabase
+        .from("students")
+        .select("*")
+        .eq("school_id", schoolId)
+        .order("full_name");
+      if (error) throw error;
+      return data ?? [];
+    },
+  });
+}
+
+export function useEnrollments(schoolId: string) {
+  const supabase = getSupabaseClient();
+  return useQuery({
+    queryKey: qk.school(schoolId).enrollments,
+    queryFn: async (): Promise<Enrollment[]> => {
+      const { data, error } = await supabase
+        .from("class_students")
+        .select(
+          "school_id, class_id, student_id, academic_year_id, status, enrolled_at, ended_at, created_at, updated_at, student:students(id, full_name)",
+        )
+        .eq("school_id", schoolId)
+        .order("enrolled_at", { ascending: false });
+      if (error) throw error;
+      return (data ?? []) as unknown as Enrollment[];
+    },
+  });
+}
+
+export function useInvitations(schoolId: string) {
+  const supabase = getSupabaseClient();
+  return useQuery({
+    queryKey: qk.school(schoolId).invitations,
+    queryFn: async (): Promise<SchoolInvitation[]> => {
+      const { data, error } = await supabase
+        .from("school_invitations")
+        .select(
+          "id, school_id, email, role, status, expires_at, email_sent_at, created_at, created_by, accepted_at, accepted_by",
+        )
+        .eq("school_id", schoolId)
+        .order("created_at", { ascending: false });
+      if (error) throw error;
+      return data ?? [];
+    },
+  });
+}
+
+export function useAssignments(schoolId: string) {
+  const supabase = getSupabaseClient();
+  return useQuery({
+    queryKey: qk.school(schoolId).assignments,
+    queryFn: async (): Promise<TeacherAssignment[]> => {
+      const { data, error } = await supabase
+        .from("teacher_assignments")
+        .select(
+          "id, school_id, class_id, membership_id, assigned_at, ended_at, created_at, updated_at, class:classes(id, name)",
+        )
+        .eq("school_id", schoolId)
+        .order("assigned_at", { ascending: false });
+      if (error) throw error;
+      return (data ?? []) as unknown as TeacherAssignment[];
     },
   });
 }
