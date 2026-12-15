@@ -36,6 +36,10 @@ A manual full-stack pipeline lives at [`.github/workflows/deploy-production.yml`
 
 **First validated run (2026-12-14, run [#49279463178](https://github.com/shifaurrehman/ClassPulse/actions/runs/49279463178)):** deploy + verify both green — migrations (no-op), edge function, Vercel web, live smoke, ip5 **39/39**, ip6 **19/19** against production. (The first dispatch [#49277160994](https://github.com/shifaurrehman/ClassPulse/actions/runs/49277160994) failed at the Vercel step — the root `prepare` script ran `lefthook install`, unavailable on Vercel's build container; fixed by guarding the script, PR #7.)
 
+**AD-24 billing deploy (2026-12-14, run [#49309135871](https://github.com/shifaurrehman/ClassPulse/actions/runs/49309135871)):** deploy + verify green — migration 00011 applied, edge function, Vercel web, live smoke, ip5 **39/39**, ip6 **19/19** against production — billing enforcement live. (Recorded retroactively with the entry below.)
+
+**AD-25 platform parity deploy (2026-12-15, run [#49532204350](https://github.com/shifaurrehman/ClassPulse/actions/runs/49532204350)):** deploy + verify green — no pending migrations (the parity program is frontend-only — PRs #16–#20), edge function redeploy, Vercel web, live smoke, ip5 **39/39**, ip6 **19/19** against production.
+
 **Required repo secrets** (Settings → Secrets and variables → Actions):
 
 | Secret | Origin | Status |
