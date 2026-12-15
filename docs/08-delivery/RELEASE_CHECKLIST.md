@@ -31,8 +31,8 @@ The release train: **branch → PR → CI → user merges → dispatch deploy �
 ## Mobile (EAS — independent of web deploys)
 
 - [ ] Dev dogfood: Expo Go against a dev server (`npx expo start` in `mobile/`, scan the QR) — no build needed.
-- [ ] Distribution builds: `mobile/eas.json` profiles — `development` (client + internal APK/simulator), `preview` (internal APK + device iOS), `production` (app-bundle, autoIncrement, `submit.production` scaffolded). First run requires `eas login` and project init; store submission needs Apple/Google credentials.
-- [ ] Mobile has no CI gate yet — run `npm run test:unit --workspace mobile` before shipping a build.
+- [ ] **Release = manual dispatch** (free Expo account; build minutes are scarce — never on push/PR): run the mobile test suite locally, dogfood in Expo Go, *then* dispatch the **EAS release (mobile)** workflow with platform + profile (`preview` = internal APK, `production` = store bundle). Check the build quota on expo.dev first; the workflow also lists recent builds before spending minutes.
+- [ ] First store submission additionally needs Apple/Google credentials on EAS (`eas submit`, `submit.production` scaffolded).
 
 ## What is *not* a release step
 
