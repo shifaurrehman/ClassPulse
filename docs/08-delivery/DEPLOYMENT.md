@@ -40,6 +40,8 @@ A manual full-stack pipeline lives at [`.github/workflows/deploy-production.yml`
 
 **AD-25 platform parity deploy (2026-12-15, run [#49532204350](https://github.com/shifaurrehman/ClassPulse/actions/runs/49532204350)):** deploy + verify green — no pending migrations (the parity program is frontend-only — PRs #16–#20), edge function redeploy, Vercel web, live smoke, ip5 **39/39**, ip6 **19/19** against production.
 
+**AD-26 reports restructure deploy (2026-12-15, run [#49566669255](https://github.com/shifaurrehman/ClassPulse/actions/runs/49566669255)):** deploy + verify green — no pending migrations (reports restructure is frontend-only — PRs #22 web tabs/drill-downs/scoped exports, #23 mobile hub + drill-down screens), edge function redeploy, Vercel web, live smoke, ip5 **39/39**, ip6 **19/19** against production.
+
 **Required repo secrets** (Settings → Secrets and variables → Actions):
 
 | Secret | Origin | Status |
