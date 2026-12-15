@@ -53,11 +53,24 @@ test("students page filters by class and searches by name", async ({ page }) => 
   }
 });
 
-test("reports: preset range, KPI strip, and CSV export download", async ({ page }) => {
+test("reports: class comparison, drill-downs, and scoped CSV export", async ({ page }) => {
   await enterDemoValleySchool(page);
   await page.getByRole("link", { name: "Reports" }).click();
   await page.waitForURL(/\/reports/);
 
+  // Default tab: Classes (all-classes comparison).
+  await expect(page.getByText("Class Comparison")).toBeVisible();
+  await expect(page.getByText("Grade 5 - A").first()).toBeVisible();
+
+  // Class drill-down: per-student breakdown + session log, then back.
+  await page.getByText("Grade 5 - A").first().click();
+  await expect(page.getByText("Session Log")).toBeVisible();
+  await expect(page.getByText(/class report · /i)).toBeVisible();
+  await page.getByRole("button", { name: /all classes/i }).click();
+  await expect(page.getByText("Class Comparison")).toBeVisible();
+
+  // Students tab: the at-risk table + CSV export scoped to it.
+  await page.getByRole("tab", { name: "Students" }).click();
   await expect(page.getByText("Date recorded").first()).toBeVisible();
   await expect(page.getByRole("button", { name: /export csv/i })).toBeVisible();
 
@@ -66,6 +79,17 @@ test("reports: preset range, KPI strip, and CSV export download", async ({ page 
     page.getByRole("button", { name: /export csv/i }).click(),
   ]);
   expect(download.suggestedFilename()).toMatch(/^classpulse-student-attendance-/);
+
+  // Student drill-down: day-by-day timeline.
+  await page.getByRole("row").filter({ hasText: "%" }).first().click();
+  await expect(page.getByText(/attendance by day/i)).toBeVisible();
+  await page.getByRole("button", { name: /all students/i }).click();
+  await expect(page.getByText("Date recorded").first()).toBeVisible();
+
+  // Teachers tab: submission-discipline columns.
+  await page.getByRole("tab", { name: "Teachers" }).click();
+  await expect(page.getByText("Submissions").first()).toBeVisible();
+  await expect(page.getByText("On-time").first()).toBeVisible();
 });
 
 // The chromium project authenticates as the principal via storageState — the
