@@ -31,7 +31,7 @@ The as-built Expo app. Mobile exists primarily so **Teachers can take attendance
 | `s/[schoolId]/reports.tsx` | stack | Reports hub (F18, AD-25/AD-26): principal/VP picks a category — **Classes (class comparison) · Students · Teachers (attendance + submission discipline)** — with preset/custom ranges, a scoped KPI strip, and **CSV via share sheet scoped to the visible category** (PDF web-only) |
 | `s/[schoolId]/report-{class,student,teacher}.tsx` | stack | Report drill-downs (AD-26): the selected window travels by param; class report (KPIs + per-student list + session log), student report (summary + day-by-day timeline), teacher report (own attendance + per-class submission record); each with its own scoped CSV share |
 
-Supporting: `src/lib/api.ts` (hooks incl. members/teacher-attendance), `src/components/teacher-attendance-panel.tsx` (AD-19), `src/lib/school-store.ts`, `src/components/ui.tsx` (primitives), `src/lib/share-csv.ts` (scoped report share), `workspace-header.tsx`. The pure status-cycling logic lives in `@classpulse/shared` (`attendance-draft.ts`), unit-tested there.
+Supporting: `src/lib/api.ts` (hooks incl. members/teacher-attendance), `src/components/teacher-attendance-panel.tsx` (AD-19), `src/lib/school-store.ts`, `src/components/ui.tsx` (primitives), `src/lib/share-csv.ts` (scoped report share), `src/lib/api-logger.ts` (dev-only fetch interceptor — logs every Supabase request + result to the Metro terminal; `__DEV__`-gated, `console.debug` per the debug-guard), `workspace-header.tsx`. The pure status-cycling logic lives in `@classpulse/shared` (`attendance-draft.ts`), unit-tested there.
 
 ## The attendance screen — as built (AD-25 parity)
 
