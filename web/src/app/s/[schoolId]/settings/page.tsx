@@ -30,7 +30,7 @@ export default function SettingsPage() {
             configuration
           </p>
         </div>
-        <span className="inline-flex items-center gap-1.5 rounded-full border border-brand/30 bg-brand-soft px-2.5 py-1 text-xs font-medium text-brand">
+        <span className="inline-flex items-center gap-1.5 rounded-full border border-brand/30 bg-brand-soft px-2.5 py-1 text-xs font-medium text-brand-text">
           <span aria-hidden="true" className="size-1.5 rounded-full bg-brand" />
           {roleLabel(role)} Access
         </span>

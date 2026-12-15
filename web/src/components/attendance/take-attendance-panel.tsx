@@ -166,7 +166,7 @@ export function TakeAttendancePanel({ schoolId }: { schoolId: string }) {
                 className={cn(
                   "rounded-lg border px-3 py-1.5 text-sm font-medium transition-colors",
                   assignment.class_id === selectedClassId
-                    ? "border-brand/40 bg-brand-soft text-brand"
+                    ? "border-brand/40 bg-brand-soft text-brand-text"
                     : "border-line text-ink-secondary hover:bg-subtle hover:text-ink-primary",
                 )}
               >

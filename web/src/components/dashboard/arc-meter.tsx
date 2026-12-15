@@ -56,7 +56,7 @@ export function ArcMeter({
         <div className="text-2xl font-semibold tabular tracking-tight text-ink-primary">
           {value === null ? "—" : `${Math.round(value)}%`}
         </div>
-        <div className="mt-0.5 text-[11px] font-medium text-brand">{label}</div>
+        <div className="mt-0.5 text-[11px] font-medium text-brand-text">{label}</div>
       </div>
     </div>
   );

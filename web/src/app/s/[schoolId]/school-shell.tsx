@@ -53,7 +53,7 @@ function Wordmark() {
 function CurrentSchool({ schoolName, role }: { schoolName: string; role: Role }) {
   return (
     <div className="flex items-center gap-2.5 rounded-[10px] border border-line bg-card px-3 py-2.5">
-      <span className="flex size-8 shrink-0 items-center justify-center rounded-lg border border-brand/30 bg-brand-soft text-brand">
+      <span className="flex size-8 shrink-0 items-center justify-center rounded-lg border border-brand/30 bg-brand-soft text-brand-text">
         <Building2Icon aria-hidden="true" className="size-4" />
       </span>
       <div className="min-w-0">
@@ -216,7 +216,7 @@ export function SchoolShell({
                 className={cn(
                   "flex items-center gap-2.5 rounded-lg border px-3 py-2 text-[13.5px] font-medium transition-colors",
                   active
-                    ? "border-brand/30 bg-brand-soft font-semibold text-brand"
+                    ? "border-brand/30 bg-brand-soft font-semibold text-brand-text"
                     : "border-transparent text-ink-secondary hover:bg-card hover:text-ink-primary",
                 )}
               >

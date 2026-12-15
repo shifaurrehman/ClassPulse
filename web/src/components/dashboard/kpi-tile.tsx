@@ -54,7 +54,7 @@ export function KpiTile({
     <Card size="sm" className="gap-1">
       <div className="flex items-center justify-between px-(--card-spacing) pt-(--card-spacing)">
         <div className="flex items-center gap-2.5">
-          <span className="flex size-8 shrink-0 items-center justify-center rounded-lg bg-brand-soft text-brand">
+          <span className="flex size-8 shrink-0 items-center justify-center rounded-lg bg-brand-soft text-brand-text">
             <Icon aria-hidden="true" className="size-4" />
           </span>
           <span className="text-sm text-ink-secondary">{label}</span>

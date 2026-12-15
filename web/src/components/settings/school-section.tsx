@@ -133,7 +133,7 @@ export function SchoolSection({
     <Card className="[--card-spacing:0px]">
       {/* Header strip (mockup .card-header) */}
       <div className="flex items-center gap-3 border-b border-line px-5.5 pt-4.5 pb-4">
-        <span className="flex size-9 shrink-0 items-center justify-center rounded-[9px] border border-line bg-subtle text-brand">
+        <span className="flex size-9 shrink-0 items-center justify-center rounded-[9px] border border-line bg-subtle text-brand-text">
           <SchoolIcon aria-hidden="true" className="size-4.5" />
         </span>
         <div>
