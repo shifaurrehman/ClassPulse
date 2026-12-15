@@ -8,9 +8,11 @@
     "icon": "./assets/icon.png",
     "userInterfaceStyle": "automatic",
     "ios": {
+      "bundleIdentifier": "com.shifaurrehman.classpulse",
       "supportsTablet": true
     },
     "android": {
+      "package": "com.shifaurrehman.classpulse",
       "adaptiveIcon": {
         "backgroundColor": "#ECFDF5",
         "foregroundImage": "./assets/android-icon-foreground.png",
@@ -26,6 +28,17 @@
       "expo-router",
       "expo-splash-screen",
       "expo-sharing"
-    ]
+    ],
+    "extra": {
+      "router": {
+        "asyncRoutes": {
+          "web": true
+        }
+      },
+      "eas": {
+        "projectId": "7387e398-8cb7-44bd-997c-859c368a37ec"
+      }
+    },
+    "owner": "shifaurrehman"
   }
 }
