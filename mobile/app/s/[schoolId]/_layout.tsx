@@ -113,6 +113,43 @@ export default function SchoolLayout() {
             },
           }}
         />
+        {/* AD-26 report drill-downs (stack screens; range travels by param). */}
+        <Stack.Screen
+          name="report-class"
+          options={{
+            headerShown: true,
+            title: "Class report",
+            headerBackTitle: "Reports",
+            headerTintColor: colorScheme === "dark" ? "#34d399" : "#047857",
+            headerStyle: {
+              backgroundColor: colorScheme === "dark" ? "#1c1917" : "#ffffff",
+            },
+          }}
+        />
+        <Stack.Screen
+          name="report-student"
+          options={{
+            headerShown: true,
+            title: "Student report",
+            headerBackTitle: "Reports",
+            headerTintColor: colorScheme === "dark" ? "#34d399" : "#047857",
+            headerStyle: {
+              backgroundColor: colorScheme === "dark" ? "#1c1917" : "#ffffff",
+            },
+          }}
+        />
+        <Stack.Screen
+          name="report-teacher"
+          options={{
+            headerShown: true,
+            title: "Teacher report",
+            headerBackTitle: "Reports",
+            headerTintColor: colorScheme === "dark" ? "#34d399" : "#047857",
+            headerStyle: {
+              backgroundColor: colorScheme === "dark" ? "#1c1917" : "#ffffff",
+            },
+          }}
+        />
       </Stack>
     </View>
   );
