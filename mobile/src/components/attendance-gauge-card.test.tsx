@@ -7,10 +7,14 @@ function Harness({
   studentTotals,
   teacherTotals,
   teacherCount,
+  classesPending = 0,
+  teacherPending = false,
 }: {
   studentTotals: { present: number; late: number; absent: number };
   teacherTotals: { present: number; late: number; absent: number };
   teacherCount: number;
+  classesPending?: number;
+  teacherPending?: boolean;
 }) {
   const [mode, setMode] = useState<"students" | "teachers">("students");
   return (
@@ -20,6 +24,8 @@ function Harness({
       studentTotals={studentTotals}
       teacherTotals={teacherTotals}
       teacherCount={teacherCount}
+      classesPending={classesPending}
+      teacherPending={teacherPending}
       isLoading={false}
     />
   );
@@ -67,5 +73,37 @@ describe("AttendanceGaugeCard (dashboard hero gauge)", () => {
     );
     const studentsPill = view.getByLabelText("Show students attendance");
     expect(studentsPill.props.accessibilityState).toMatchObject({ selected: true });
+  });
+
+  it("shows the all-submitted chip when nothing is pending", async () => {
+    const view = await render(
+      <Harness studentTotals={students} teacherTotals={teachers} teacherCount={2} />,
+    );
+    expect(view.getByText("All submitted")).toBeTruthy();
+  });
+
+  it("combines pending classes and teacher attendance into one chip", async () => {
+    const view = await render(
+      <Harness
+        studentTotals={students}
+        teacherTotals={teachers}
+        teacherCount={2}
+        classesPending={3}
+        teacherPending
+      />
+    );
+    expect(view.getByText("3 classes + teachers pending")).toBeTruthy();
+  });
+
+  it("word-singularizes one pending class and reports teacher-only separately", async () => {
+    const onlyClasses = await render(
+      <Harness studentTotals={students} teacherTotals={teachers} teacherCount={2} classesPending={1} />,
+    );
+    expect(onlyClasses.getByText("1 class pending")).toBeTruthy();
+
+    const onlyTeachers = await render(
+      <Harness studentTotals={students} teacherTotals={teachers} teacherCount={2} teacherPending />,
+    );
+    expect(onlyTeachers.getByText("Teacher attendance pending")).toBeTruthy();
   });
 });

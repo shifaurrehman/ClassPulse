@@ -1,4 +1,4 @@
-import { useMemo, useState } from "react";
+import { useMemo } from "react";
 import { Text, View } from "react-native";
 
 import { rateOf } from "@classpulse/shared";
@@ -20,6 +20,8 @@ export function AttendanceGaugeCard({
   studentTotals,
   teacherTotals,
   teacherCount,
+  classesPending,
+  teacherPending,
   isLoading,
 }: {
   mode: GaugeMode;
@@ -30,10 +32,34 @@ export function AttendanceGaugeCard({
   teacherTotals: { present: number; late: number; absent: number };
   /** Teachers on today's roster (records may be partial). */
   teacherCount: number;
+  /** Classes whose attendance is still unsubmitted today. */
+  classesPending: number;
+  /** True until today's teacher-attendance session exists. */
+  teacherPending: boolean;
   isLoading: boolean;
 }) {
   const totals = mode === "students" ? studentTotals : teacherTotals;
   const rate = rateOf(totals);
+
+  // Pending chip (top-right): short, mobile-friendly status.
+  const chip = (() => {
+    if (classesPending === 0 && !teacherPending) {
+      return { text: "All submitted", tone: "good" as const };
+    }
+    if (classesPending > 0 && teacherPending) {
+      return {
+        text: `${classesPending} ${classesPending === 1 ? "class" : "classes"} + teachers pending`,
+        tone: "warn" as const,
+      };
+    }
+    if (classesPending > 0) {
+      return {
+        text: `${classesPending} ${classesPending === 1 ? "class" : "classes"} pending`,
+        tone: "warn" as const,
+      };
+    }
+    return { text: "Teacher attendance pending", tone: "warn" as const };
+  })();
 
   const subline = useMemo(() => {
     if (isLoading) return null;
@@ -50,7 +76,18 @@ export function AttendanceGaugeCard({
 
   return (
     <Card>
-      <SectionTitle>Attendance today</SectionTitle>
+      <View className="flex-row items-start justify-between gap-3">
+        <SectionTitle>Attendance today</SectionTitle>
+        <Text
+          className={`rounded-full px-2 py-0.5 text-[11px] font-semibold ${
+            chip.tone === "good"
+              ? "bg-status-present-bg text-status-present-text dark:bg-status-present-dark-bg dark:text-status-present-dark-text"
+              : "bg-status-pending-bg text-status-pending-text dark:bg-status-pending-dark-bg dark:text-status-pending-dark-text"
+          }`}
+        >
+          {chip.text}
+        </Text>
+      </View>
       {isLoading ? (
         <LoadingState label="Loading attendance…" />
       ) : (

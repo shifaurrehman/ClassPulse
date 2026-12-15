@@ -18,7 +18,7 @@ import {
   SectionTitle,
 } from "@/components/ui";
 import { WorkspaceHeader } from "@/components/workspace-header";
-import { useDaySummary, useMyTeacherAssignments, useTeacherAttendance } from "@/lib/api";
+import { useDaySummary, useMembers, useMyTeacherAssignments, useTeacherAttendance } from "@/lib/api";
 import { useSchoolStore } from "@/lib/school-store";
 import { useSchoolId } from "@/lib/use-school-id";
 
@@ -36,6 +36,7 @@ export default function DashboardScreen() {
   const summary = useDaySummary(schoolId, today);
   const assignments = useMyTeacherAssignments(schoolId);
   const teacherAttendance = useTeacherAttendance(schoolId, today);
+  const members = useMembers(schoolId);
   const submittedCount = (summary.data ?? []).filter((row) => row.is_submitted).length;
   const notSubmitted = (summary.data ?? []).filter((row) => !row.is_submitted);
   const submitted = (summary.data ?? []).filter((row) => row.is_submitted);
@@ -60,6 +61,14 @@ export default function DashboardScreen() {
     },
     { present: 0, late: 0, absent: 0 },
   );
+
+  // Stat-card fractions: marked vs expected for classes, students, teachers.
+  const studentsMarked = studentTotals.present + studentTotals.late + studentTotals.absent;
+  const rosterTotal = (summary.data ?? []).reduce(
+    (acc, row) => acc + (row.total_students ?? 0),
+    0,
+  );
+  const teacherTotal = (members.data ?? []).filter((member) => member.role === "teacher").length;
 
   return (
     <Screen edges={{ top: false, bottom: false }}>
@@ -86,6 +95,8 @@ export default function DashboardScreen() {
             studentTotals={studentTotals}
             teacherTotals={teacherTotals}
             teacherCount={teacherRecords.length}
+            classesPending={notSubmitted.length}
+            teacherPending={teacherRecords.length === 0}
             isLoading={summary.isLoading || teacherAttendance.isLoading}
           />
 
@@ -93,20 +104,34 @@ export default function DashboardScreen() {
             <Card className="flex-1">
               <Text className="text-sm text-slate-600 dark:text-slate-400">Classes</Text>
               <Text className="tabular-nums text-2xl font-bold text-slate-950 dark:text-slate-50">
-                {(summary.data ?? []).length}
-              </Text>
-            </Card>
-            <Card className="flex-1">
-              <Text className="text-sm text-slate-600 dark:text-slate-400">Submitted</Text>
-              <Text className="tabular-nums text-2xl font-bold text-status-present-text dark:text-status-present-dark-text">
                 {submittedCount}
+                <Text className="text-lg font-semibold text-slate-400 dark:text-slate-500">
+                  /{summary.data?.length ?? 0}
+                </Text>
               </Text>
+              <Text className="text-xs text-slate-500 dark:text-slate-400">submitted</Text>
             </Card>
             <Card className="flex-1">
-              <Text className="text-sm text-slate-600 dark:text-slate-400">Remaining</Text>
-              <Text className="tabular-nums text-2xl font-bold text-status-pending-text dark:text-status-pending-dark-text">
-                {notSubmitted.length}
+              <Text className="text-sm text-slate-600 dark:text-slate-400">Students</Text>
+              <Text className="tabular-nums text-2xl font-bold text-slate-950 dark:text-slate-50">
+                {studentsMarked}
+                <Text className="text-lg font-semibold text-slate-400 dark:text-slate-500">
+                  /{rosterTotal}
+                </Text>
               </Text>
+              <Text className="text-xs text-slate-500 dark:text-slate-400">marked today</Text>
+            </Card>
+            <Card className="flex-1">
+              <Text className="text-sm text-slate-600 dark:text-slate-400">Teachers</Text>
+              <Text className="tabular-nums text-2xl font-bold text-slate-950 dark:text-slate-50">
+                {teacherTotal === 0 ? "—" : teacherRecords.length}
+                {teacherTotal > 0 ? (
+                  <Text className="text-lg font-semibold text-slate-400 dark:text-slate-500">
+                    /{teacherTotal}
+                  </Text>
+                ) : null}
+              </Text>
+              <Text className="text-xs text-slate-500 dark:text-slate-400">marked</Text>
             </Card>
           </View>
 
