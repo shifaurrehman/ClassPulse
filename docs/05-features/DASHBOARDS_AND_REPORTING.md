@@ -16,11 +16,19 @@
 
 `class_day_summary(p_school_id, p_date)` is the shared read model: per active class — submitted flag, roster size, P/A/L counts, submitted_at; unsubmitted sorts first; SECURITY INVOKER (reads through the caller's RLS).
 
-## Reports (F18 — web + mobile, principal + VP)
+## Reports (F18 — web + mobile, principal + VP; restructured per AD-26)
 
-`/s/{schoolId}/reports` — **client-side aggregations over RLS reads** (no new RPCs/tables, per AD-20's registry discipline): attendance overview, class comparison, student-level with a **low-attendance flag (< 90%)**, teacher attendance + submission discipline — selected as the Students/Teachers entity with preset + custom date ranges and a previous-period delta.
+`/s/{schoolId}/reports` — **client-side aggregations over RLS reads** (no new RPCs/tables, per AD-20's registry discipline), organized as **three report tabs with drill-downs** (AD-26):
 
-The aggregation logic lives once in `@classpulse/shared` (`reports.ts` — `rateOf`, `studentRows`, `teacherRows`) — both apps derive their reports from the same cached range reads. **CSV export ships on both platforms** (web: Blob download; mobile: OS share sheet via `expo-file-system`/`expo-sharing` — `csvEscape`/`buildCsvText` shared in `csv.ts`); **PDF export stays web-only** (AD-25).
+| Tab (default first) | All-… view | Drill-down (click a row) |
+|---|---|---|
+| **Classes** | Class comparison — roster, sessions held, P/A/L, rate, flagged students; null-rate classes (never submitted) sort first and carry a "No sessions" badge | Class report: KPIs, per-student table (reuse `report-table`), session-by-session log (date, submitted, **on-time** = submitted on the session date in the School timezone) |
+| **Students** | At-risk table with the **low-attendance flag (< 90%)**, search + class filter | Student report: summary KPIs + **day-by-day status timeline**; the PDF (summary block + daily log) is the parent-shareable artifact |
+| **Teachers** | Teacher attendance **+ submission discipline**: assigned classes, sessions submitted / expected (school days × classes proxy), on-time % | Teacher report: own attendance timeline + per-class submission record |
+
+Drill-downs are addressed with query params on the existing route — `?tab=`, `?class=`, `?student=`, `?teacher=` (attendance `?date=`/`?session=` precedent; no new routes). The shared date-range bar (7d/30d/this month/custom + previous-period delta) and the tab-scoped KPI strip sit above the tabs. **Exports are scoped to exactly what is on screen** — active tab, applied filters, or the open drill-down (fixes the pre-AD-26 behavior where exports ignored the table filters).
+
+The aggregation logic lives once in `@classpulse/shared` (`reports.ts` — `rateOf`, `studentRows`, `teacherRows`, `classRows`, `classSessionLog`, `studentTimeline`, `teacherSubmissionRows`) — both apps derive their reports from the same cached range reads. **CSV export ships on both platforms** (web: Blob download; mobile: OS share sheet via `expo-file-system`/`expo-sharing` — `csvEscape`/`buildCsvText` shared in `csv.ts`); **PDF export stays web-only** (AD-25) and carries a key/value summary block above the table. The mobile restructure (categories → stack drill-downs) is the registered follow-up under AD-25/AD-26.
 
 ## History (F14) & billing surfaces (F20)
 
@@ -28,4 +36,4 @@ History views live with attendance ([ATTENDANCE.md](ATTENDANCE.md)); billing sta
 
 ## Verified by
 
-`ip2_rpc_tests.sh` (summary counts + unsubmitted nulls + ordering) · shared unit tests (report aggregations `rateOf`, `studentRows`, `teacherRows`; CSV escaping; `navFor` role logic) · web E2E (dashboard KPIs from seed, reports preset range + KPI strip + CSV download) · component tests (kpi-tile, report-table, **mobile billing-banner ladder + settings sections**).
+`ip2_rpc_tests.sh` (summary counts + unsubmitted nulls + ordering) · shared unit tests (report aggregations `rateOf`, `studentRows`, `teacherRows`, `classRows`, `classSessionLog` incl. timezone on-time, `studentTimeline`, `teacherSubmissionRows`; CSV escaping; `navFor` role logic) · web E2E (dashboard KPIs from seed, reports class comparison → class drill-down → students tab + scoped CSV download → student timeline → teachers tab) · component tests (kpi-tile, report-table, **class-table, teacher-table, student-report**, mobile billing-banner ladder + settings sections).

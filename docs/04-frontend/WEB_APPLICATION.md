@@ -24,7 +24,7 @@ The as-built Next.js app: route tree, the school shell pattern, and what each sc
 | `…/students` | client | principal (writes) · VP read-only (AD-25) | create/edit/deactivate, enroll/transfer (two-write trade-off), filters + search |
 | `…/teachers` | client | principal (writes) · VP read-only (AD-25) | invite (RPC → Edge Function, with in-dialog retry), members list, revoke, assign/unassign |
 | `…/attendance` | client | all | role-aware tabs — teacher: **Take attendance** (default; assigned-class roster, tap-cycle, atomic submit — F12 on web, AD-25) · Day view (read-only) · History; principal/VP: Day view (`class_day_summary`), session drill-down + **correction dialog (principal)**, history range, **Teachers tab = teacher-attendance submission (AD-19)** |
-| `…/reports` | client | principal+VP | four tabbed reports with CSV + PDF export (F18) |
+| `…/reports` | client | principal+VP | three report tabs — **Classes (default) · Students · Teachers** — each with a query-param drill-down (`?tab|class|student|teacher=`) and exports scoped to what is on screen (F18, AD-26) |
 | `…/settings` | client | all | profile, school name/timezone (AD-21 semantics), appearance, about (F19) |
 
 Supporting files: `school-shell.tsx` (client shell: nav + switcher + role banner), `nav.ts` (`navFor(schoolId, role)` — pure, unit-tested), `middleware.ts` (session refresh + auth gate).
