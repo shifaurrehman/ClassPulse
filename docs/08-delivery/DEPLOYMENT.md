@@ -50,6 +50,7 @@ A manual full-stack pipeline lives at [`.github/workflows/deploy-production.yml`
 | `SUPABASE_ACCESS_TOKEN` | supabase.com → Account → Access Tokens | set |
 | `SUPABASE_DB_PASSWORD` | cloud DB password (local `supabase/.env` → `CLOUD_DB_PASSWORD`) | set |
 | `CLOUD_ANON_KEY` | publishable key (local `supabase/.env` → `CLOUD_PUBLISHABLE_KEY`) | set |
+| `EXPO_TOKEN` | expo.dev → Account → Access Tokens (for the manual EAS release workflow) | ⚠️ to set |
 
 **Recommended:** create a `production` environment (Settings → Environments) with required reviewers so even a manual dispatch needs an approval click — the workflow already references it.
 
@@ -97,16 +98,10 @@ Blocking is derived, never stored: an unpaid invoice past its due date (issue + 
 | `RESEND_API_KEY` | Supabase secrets (**pending from user**) | invitation emails |
 | Vercel token | Vercel CLI login (`~/Library/Application Support/com.vercel.cli/`) | deploys |
 
-## Mobile builds (EAS) — scaffolded, pending first run
+## Mobile builds (EAS) — manual release pipeline
 
-`mobile/eas.json` defines the profiles: **development** (dev-client APK/simulator), **preview** (internal APK for pilot teachers), **production** (app-bundle + auto-increment, store submission config). One-time setup by the account owner:
+`mobile/eas.json` defines the profiles: **development** (dev-client APK/simulator), **preview** (internal APK for pilot teachers), **production** (app-bundle + auto-increment, store submission config). The app is linked to **@shifaurrehman/classpulse** (projectId in `app.json`; ids `com.shifaurrehman.classpulse`), and the first preview APK shipped 2026-12-15 (build `426141ef`) — EAS now holds the Android keystore; **deleting the project would lose it**.
 
-```bash
-npm i -g eas-cli
-cd mobile
-eas login          # Expo account (creates one if needed)
-eas build:configure
-eas build --profile preview --platform android   # pilot install via QR/link
-```
+Releases are **manual by design** (free Expo account — build minutes are scarce): dispatch the **EAS release (mobile)** workflow (`.github/workflows/eas-release.yml`) with a platform + profile only for a major, locally-tested update. The run shows recent builds first (quota context), then builds and waits — a red run means the remote build failed. Required repo secret: `EXPO_TOKEN` (Expo → Account → Access Tokens; ⚠️ **not set yet**).
 
-Until the first `eas build`, pilot teachers use **Expo Go** against production (works today). Note: Expo Go uses Expo's published runtime — production builds pin `runtimeVersion` in `app.json` when store builds begin.
+Between releases, pilot teachers use **Expo Go** against production (works today) or the last installed APK. Note: Expo Go uses Expo's published runtime — production builds pin `runtimeVersion` in `app.json` when store builds begin.
