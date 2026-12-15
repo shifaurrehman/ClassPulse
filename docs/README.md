@@ -70,19 +70,19 @@ One account can belong to many Schools, with a different role in each. Principal
 |---|---|
 | [IMPLEMENTATION_PHASES.md](08-delivery/IMPLEMENTATION_PHASES.md) · [TWO_DAY_EXECUTION_PLAN.md](08-delivery/TWO_DAY_EXECUTION_PLAN.md) | ✅ (pulled forward) |
 | [DEPLOYMENT.md](08-delivery/DEPLOYMENT.md) · [PILOT_CHECKLIST.md](08-delivery/PILOT_CHECKLIST.md) | ✅ (as-built) |
-| DEPLOYMENT_GUIDE.md · ENVIRONMENT_VARIABLES.md · RELEASE_CHECKLIST.md | 🕘 (Phase 7) |
+| [ENVIRONMENT_VARIABLES.md](08-delivery/ENVIRONMENT_VARIABLES.md) · [RELEASE_CHECKLIST.md](08-delivery/RELEASE_CHECKLIST.md) | ✅ (as-built; the planned DEPLOYMENT_GUIDE.md collapsed into DEPLOYMENT.md — see DOCUMENTATION_AUDIT.md) |
 
 ### 09 — Future
 
 | Document | Status |
 |---|---|
-| POST_MVP_ROADMAP.md · TECHNICAL_DEBT.md | 🕘 (Phase 7) |
+| [POST_MVP_ROADMAP.md](09-future/POST_MVP_ROADMAP.md) · [TECHNICAL_DEBT.md](09-future/TECHNICAL_DEBT.md) | ✅ (living documents) |
 
 ### Audit
 
 | Document | Status |
 |---|---|
-| DOCUMENTATION_AUDIT.md | 🕘 (Phase 8) |
+| [DOCUMENTATION_AUDIT.md](DOCUMENTATION_AUDIT.md) | ✅ (Phase 8, completed 2026-12-15) |
 
 ## Reading paths
 
