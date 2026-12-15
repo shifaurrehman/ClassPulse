@@ -1,4 +1,4 @@
-import { Link, useLocalSearchParams } from "expo-router";
+import { Link, useLocalSearchParams, useRouter } from "expo-router";
 import { Pressable, Text, View } from "react-native";
 
 import {
@@ -23,7 +23,10 @@ export default function DashboardScreen() {
   const { schoolId } = useLocalSearchParams<{ schoolId: string }>();
   const active = useSchoolStore((state) => state.active);
   const today = schoolToday(active?.timezone ?? "UTC");
-  const principal = active?.role === "principal";
+  // AD-18/AD-25: vice principals share the principal dashboard (day summary);
+  // the teacher branch is for Teachers only.
+  const isManagement = active?.role === "principal" || active?.role === "vice_principal";
+  const router = useRouter();
   const summary = useDaySummary(schoolId, today);
   const assignments = useMyTeacherAssignments(schoolId);
   const submittedCount = (summary.data ?? []).filter((row) => row.is_submitted).length;
@@ -38,16 +41,16 @@ export default function DashboardScreen() {
         description={`Today · ${today} · School local time`}
       />
 
-      {principal && summary.isLoading ? <LoadingState /> : null}
-      {!principal && assignments.isLoading ? <LoadingState /> : null}
-      {principal && summary.error ? (
+      {isManagement && summary.isLoading ? <LoadingState /> : null}
+      {!isManagement && assignments.isLoading ? <LoadingState /> : null}
+      {isManagement && summary.error ? (
         <Notice>{parseClassPulseError(summary.error).message}</Notice>
       ) : null}
-      {!principal && assignments.error ? (
+      {!isManagement && assignments.error ? (
         <Notice>{parseClassPulseError(assignments.error).message}</Notice>
       ) : null}
 
-      {principal ? (
+      {isManagement ? (
         <>
           <View className="flex-row gap-3">
             <Card className="flex-1">
@@ -74,7 +77,7 @@ export default function DashboardScreen() {
             <SectionTitle>Today&apos;s attendance</SectionTitle>
             {(summary.data ?? []).length === 0 && !summary.isLoading ? (
               <Text className="text-sm text-slate-600 dark:text-slate-400">
-                No active classes yet. Classes are managed on the web app.
+                No active classes yet. Create the first class from the Classes tab.
               </Text>
             ) : null}
             {notSubmitted.concat(submitted).map((row) => (
@@ -101,6 +104,28 @@ export default function DashboardScreen() {
                 </Text>
               </View>
             ))}
+          </Card>
+
+          <Card>
+            <SectionTitle>Management</SectionTitle>
+            <Pressable
+              accessibilityRole="button"
+              onPress={() => router.push(mobileRoutes.students(schoolId))}
+            >
+              <View className="flex-row items-center justify-between border-t border-slate-100 py-2.5 dark:border-slate-800">
+                <Text className="font-medium text-slate-900 dark:text-slate-100">Students</Text>
+                <Text className="text-xs font-semibold text-brand-700 dark:text-brand-400">Manage →</Text>
+              </View>
+            </Pressable>
+            <Pressable
+              accessibilityRole="button"
+              onPress={() => router.push(mobileRoutes.teachers(schoolId))}
+            >
+              <View className="flex-row items-center justify-between border-t border-slate-100 py-2.5 dark:border-slate-800">
+                <Text className="font-medium text-slate-900 dark:text-slate-100">Teachers</Text>
+                <Text className="text-xs font-semibold text-brand-700 dark:text-brand-400">Manage →</Text>
+              </View>
+            </Pressable>
           </Card>
         </>
       ) : (

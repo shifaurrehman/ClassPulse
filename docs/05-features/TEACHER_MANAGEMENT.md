@@ -7,7 +7,7 @@
 | **Depends on** | [INVITATION_WORKFLOW.md](../03-backend/INVITATION_WORKFLOW.md), [EDGE_FUNCTIONS.md](../03-backend/EDGE_FUNCTIONS.md), [AD-04](../00-foundation/ASSUMPTIONS_AND_CONSTRAINTS.md)…[AD-06](../00-foundation/ASSUMPTIONS_AND_CONSTRAINTS.md) |
 | **Feeds** | [TEACHER_ASSIGNMENTS.md](TEACHER_ASSIGNMENTS.md) |
 
-## Behavior (as built) — web `/s/{schoolId}/teachers`
+## Behavior (as built) — web `/s/{schoolId}/teachers` + mobile `/s/{schoolId}/teachers` (stack route — AD-25)
 
 | Step | Actor | Path |
 |---|---|---|
@@ -29,4 +29,4 @@
 
 ## Verified by
 
-`ip2_rpc_tests.sh` (full lifecycle + every error) · `ip2_edge_tests.sh` (guard chain + Mailpit delivery) · `ip5_security_tests.sh` (token tampering, cross-email acceptance) · web E2E teacher journey.
+`ip2_rpc_tests.sh` (full lifecycle + every error) · `ip2_edge_tests.sh` (guard chain + Mailpit delivery) · `ip5_security_tests.sh` (token tampering, cross-email acceptance) · web E2E teacher journey · mobile component tests (`src/__screens__/teachers.test.tsx`: members + roles, VP read-only gating, pending list) — the same RPC/Edge paths run on both surfaces (AD-25).
