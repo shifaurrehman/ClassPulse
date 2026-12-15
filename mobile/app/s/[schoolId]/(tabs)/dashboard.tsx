@@ -1,3 +1,4 @@
+import { useState } from "react";
 import { Link, useRouter } from "expo-router";
 import { Pressable, Text, View } from "react-native";
 
@@ -7,6 +8,7 @@ import {
   schoolToday,
 } from "@classpulse/shared";
 
+import { AttendanceGaugeCard } from "@/components/attendance-gauge-card";
 import {
   Card,
   Heading,
@@ -16,9 +18,11 @@ import {
   SectionTitle,
 } from "@/components/ui";
 import { WorkspaceHeader } from "@/components/workspace-header";
-import { useDaySummary, useMyTeacherAssignments } from "@/lib/api";
+import { useDaySummary, useMyTeacherAssignments, useTeacherAttendance } from "@/lib/api";
 import { useSchoolStore } from "@/lib/school-store";
 import { useSchoolId } from "@/lib/use-school-id";
+
+type GaugeMode = "students" | "teachers";
 
 export default function DashboardScreen() {
   const schoolId = useSchoolId();
@@ -28,11 +32,34 @@ export default function DashboardScreen() {
   // the teacher branch is for Teachers only.
   const isManagement = active?.role === "principal" || active?.role === "vice_principal";
   const router = useRouter();
+  const [gaugeMode, setGaugeMode] = useState<GaugeMode>("students");
   const summary = useDaySummary(schoolId, today);
   const assignments = useMyTeacherAssignments(schoolId);
+  const teacherAttendance = useTeacherAttendance(schoolId, today);
   const submittedCount = (summary.data ?? []).filter((row) => row.is_submitted).length;
   const notSubmitted = (summary.data ?? []).filter((row) => !row.is_submitted);
   const submitted = (summary.data ?? []).filter((row) => row.is_submitted);
+
+  // Gauge inputs: today's student totals from the day summary, teacher
+  // totals from the teacher-attendance session (web dashboard parity).
+  const studentTotals = submitted.reduce(
+    (acc, row) => ({
+      present: acc.present + (row.present_count ?? 0),
+      late: acc.late + (row.late_count ?? 0),
+      absent: acc.absent + (row.absent_count ?? 0),
+    }),
+    { present: 0, late: 0, absent: 0 },
+  );
+  const teacherRecords = teacherAttendance.data?.records ?? [];
+  const teacherTotals = teacherRecords.reduce(
+    (acc, record) => {
+      if (record.status === "present") acc.present += 1;
+      else if (record.status === "late") acc.late += 1;
+      else if (record.status === "absent") acc.absent += 1;
+      return acc;
+    },
+    { present: 0, late: 0, absent: 0 },
+  );
 
   return (
     <Screen edges={{ top: false, bottom: false }}>
@@ -53,6 +80,15 @@ export default function DashboardScreen() {
 
       {isManagement ? (
         <>
+          <AttendanceGaugeCard
+            mode={gaugeMode}
+            onModeChange={setGaugeMode}
+            studentTotals={studentTotals}
+            teacherTotals={teacherTotals}
+            teacherCount={teacherRecords.length}
+            isLoading={summary.isLoading || teacherAttendance.isLoading}
+          />
+
           <View className="flex-row gap-3">
             <Card className="flex-1">
               <Text className="text-sm text-slate-600 dark:text-slate-400">Classes</Text>

@@ -42,7 +42,9 @@ Never raw `bg-white` / `text-gray-900` / slate-only styles without a `dark:` cou
 
 | Component | Purpose |
 |---|---|
-| `ui.tsx` | small primitives (Screen, Card, Button, Badge, Notice…) styled with NativeWind under the same token vocabulary |
+| `ui.tsx` | small primitives (Screen with per-edge insets, Card, Button, Badge, Notice, Segment pill…) styled with NativeWind under the same token vocabulary |
+| `arc-meter.tsx` | semicircular SVG gauge (dashboard hero — port of the web ArcMeter; react-native-svg) |
+| `attendance-gauge-card.tsx` (tested) | dashboard attendance gauge + Students/Teachers pill toggle |
 | `workspace-header.tsx` | School name + switcher + role chip above the tabs |
 
 ## Patterns both apps follow

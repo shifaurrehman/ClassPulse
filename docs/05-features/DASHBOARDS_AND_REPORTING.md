@@ -12,7 +12,7 @@
 | Surface | Principal / Vice Principal | Teacher |
 |---|---|---|
 | Web `/s/{id}/dashboard` | KPI tiles (classes, submitted today, not submitted), attendance trend chart, activity feed, my-classes | my classes + submission via Attendance (AD-25) |
-| Mobile dashboard tab | day summary (`class_day_summary`) with per-class P/A/L counts, submitted badge + **Management card** (Students/Teachers/Reports — AD-25) | today's assigned classes + submitted state |
+| Mobile dashboard tab | **attendance gauge** (arc meter + Students/Teachers pill toggle — students from the day summary, teachers from today's teacher-attendance records), day summary (`class_day_summary`) with per-class P/A/L counts, submitted badge + **Management card** (Students/Teachers/Reports — AD-25) | today's assigned classes + submitted state |
 
 `class_day_summary(p_school_id, p_date)` is the shared read model: per active class — submitted flag, roster size, P/A/L counts, submitted_at; unsubmitted sorts first; SECURITY INVOKER (reads through the caller's RLS).
 
