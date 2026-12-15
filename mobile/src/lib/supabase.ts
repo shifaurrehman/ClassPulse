@@ -4,6 +4,8 @@ import AsyncStorage from "@react-native-async-storage/async-storage";
 import { createClient } from "@supabase/supabase-js";
 import type { SupabaseClient } from "@supabase/supabase-js";
 
+import { createLoggingFetch } from "@/lib/api-logger";
+
 let client: SupabaseClient | null = null;
 
 export function getSupabaseClient() {
@@ -18,6 +20,8 @@ export function getSupabaseClient() {
   }
 
   client = createClient(url, publishableKey, {
+    // Dev-only interceptor: logs every request + result (queries, RPCs, auth).
+    global: { fetch: createLoggingFetch(url) },
     auth: {
       storage: AsyncStorage,
       autoRefreshToken: true,
