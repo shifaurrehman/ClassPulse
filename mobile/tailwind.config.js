@@ -36,7 +36,7 @@ module.exports = {
         ink: {
           primary: "#1C1917",
           secondary: "#57534E",
-          muted: "#A8A29E",
+          muted: "#6F6A64",
         },
         dark: {
           canvas: "#0C0A09",
@@ -47,7 +47,7 @@ module.exports = {
           ink: {
             primary: "#FAFAF9",
             secondary: "#A8A29E",
-            muted: "#78716C",
+            muted: "#96908A",
           },
         },
         brand: {

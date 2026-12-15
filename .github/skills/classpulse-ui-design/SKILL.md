@@ -29,12 +29,13 @@ Use these exact values when defining or consuming the theme tokens. Canonical ut
 | Border | `#E7E5E4` |
 | Primary | `#059669` (Emerald 600) |
 | Primary hover | `#047857` (Emerald 700) |
+| Brand text | `#047857` — small brand-colored TEXT uses this, not Primary (Primary as text is 3.58:1, fails AA) |
 | Brand soft | `rgba(5, 150, 105, 0.09)` |
 | Pulse accent | `#D97706` (Warm Amber 600 — live indicators, active term badges) |
 | Pulse soft | `rgba(217, 119, 6, 0.13)` |
 | Text primary | `#1C1917` |
 | Text secondary | `#57534E` |
-| Text muted | `#A8A29E` |
+| Text muted | `#6F6A64` (WCAG AA 4.78:1 on subtle) |
 | Card shadow | `0 1px 3px 0 rgba(28, 25, 23, 0.05), 0 1px 2px -1px rgba(28, 25, 23, 0.04)` |
 
 ### Dark Mode (`.dark`) — Deep Obsidian Stone
@@ -48,12 +49,13 @@ Use these exact values when defining or consuming the theme tokens. Canonical ut
 | Border | `#292524` |
 | Primary | `#10B981` (Emerald 500) |
 | Primary hover | `#34D399` (Emerald 400) |
+| Brand text | `#10B981` — same as Primary in dark (7.79:1, passes) |
 | Brand soft | `rgba(16, 185, 129, 0.15)` |
 | Pulse accent | `#FBBF24` (Warm Champagne Gold) |
 | Pulse soft | `rgba(251, 191, 36, 0.15)` |
 | Text primary | `#FAFAF9` |
 | Text secondary | `#A8A29E` |
-| Text muted | `#78716C` |
+| Text muted | `#96908A` (WCAG AA 4.81:1 on elevated) |
 | Card shadow | `none` |
 
 ### Semantic Status Pills

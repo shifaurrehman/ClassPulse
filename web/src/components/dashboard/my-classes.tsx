@@ -79,7 +79,7 @@ export function MyClasses({
           <p className="text-sm text-muted-foreground">Loading…</p>
         ) : assignments.length === 0 ? (
           <div className="flex flex-col items-center gap-3 py-10 text-center">
-            <span className="flex size-10 items-center justify-center rounded-full bg-brand-soft text-brand">
+            <span className="flex size-10 items-center justify-center rounded-full bg-brand-soft text-brand-text">
               <GraduationCapIcon aria-hidden="true" className="size-5" />
             </span>
             <div>

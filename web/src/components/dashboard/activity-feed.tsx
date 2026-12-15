@@ -152,7 +152,7 @@ export function ActivityFeed({
           </ul>
         )}
         <Link
-          className="mt-auto text-sm text-brand hover:underline"
+          className="mt-auto text-sm text-brand-text hover:underline"
           href={webRoutes.attendance(schoolId)}
         >
           View all activity
