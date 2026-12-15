@@ -75,7 +75,7 @@ Consciously out of the MVP. Each item lists what the MVP does instead, so the bo
 | D08 | Push notifications | No push of any kind; refresh-based UI only. |
 | D09 | Multiple campuses | One campus per School; no campus entity. |
 | D10 | Offline attendance sync | Online-only submission with explicit connectivity errors (NFR-COMP-01). |
-| D11 | Advanced analytics | Counts and lists only (F13, F14); no trends, exports or dashboards beyond the day view. |
+| D11 | Advanced analytics | Trend chart, dashboards, and the tabbed/drill-down report suite with exports ship (F13, F14, F18/AD-26); what stays deferred is *advanced* analytics — risk scoring, intervention tracking, comparative/predictive work. |
 | D12 | Bulk CSV import | Students and classes are entered manually, one at a time. |
 
 Adjacent configuration-level deferrals (not product features): custom SMTP is swapped in post-MVP if Supabase built-in email limits bite (AD-09); platform superadmin tooling does not exist (D13, operational scope).

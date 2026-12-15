@@ -1,0 +1,40 @@
+# Release Checklist
+
+| | |
+|---|---|
+| **Status** | ✅ As-built |
+| **Audience** | Developers, operators |
+| **Depends on** | [DEPLOYMENT.md](DEPLOYMENT.md) (pipeline details), [ENVIRONMENT_VARIABLES.md](ENVIRONMENT_VARIABLES.md) |
+| **Feeds** | — |
+
+The release train: **branch → PR → CI → user merges → dispatch deploy → verify → record**. Web deploys are pipeline-only; mobile releases go through EAS separately (§Mobile).
+
+## Before merge (every PR)
+
+- [ ] Branch off `main` (lefthook `branch-guard` blocks direct commits/pushes to `main` — never bypass it).
+- [ ] Conventional Commits subject ≤ 72 chars (lefthook `commit-msg` enforces).
+- [ ] No `console.log` / debug leftovers (`debug-guard`), no junk files (`junk-guard`), no secrets (`secrets`), no AI attribution lines (repo rule, CLAUDE.md).
+- [ ] CI green on the PR: lint (0 warnings), typecheck (web runs `next typegen` first), unit suites (shared + web + mobile), web E2E vs the local stack.
+- [ ] Docs touched for anything the docs set describes (as-built discipline — a merged change that contradicts a doc is a bug in one of them).
+- [ ] **The user merges** — merges are a human action in this repo.
+
+## Release to production (web + backend)
+
+1. [ ] `gh workflow run deploy-production.yml --ref main` (dispatch after merge; the workflow takes a `skip_migrations` input for frontend-only changes — still safe to run without it, `db push` is a no-op when nothing is pending).
+2. [ ] Watch the run to green — both jobs:
+   - **deploy** — link/push migrations → deploy edge function → Vercel web;
+   - **verify** — live smoke (HTTP 200), ip5 security **39/39**, ip6 integration **19/19** against production.
+3. [ ] A failed run is a stopped release: diagnose from the run log; the manual redeploy runbook in [DEPLOYMENT.md](DEPLOYMENT.md#manual-redeploy-runbook-fallback) is the fallback path. Vercel-side rollback: redeploy the previous deployment from the Vercel dashboard (migrations are forward-only — `db push` has no down).
+4. [ ] Record the validated run in DEPLOYMENT.md's run log (run id, date, what shipped, suites' counts) as a small docs PR.
+5. [ ] If the release changed user-facing behavior: update [PILOT_CHECKLIST.md](PILOT_CHECKLIST.md) dogfood notes accordingly.
+
+## Mobile (EAS — independent of web deploys)
+
+- [ ] Dev dogfood: Expo Go against a dev server (`npx expo start` in `mobile/`, scan the QR) — no build needed.
+- [ ] Distribution builds: `mobile/eas.json` profiles — `development` (client + internal APK/simulator), `preview` (internal APK + device iOS), `production` (app-bundle, autoIncrement, `submit.production` scaffolded). First run requires `eas login` and project init; store submission needs Apple/Google credentials.
+- [ ] Mobile has no CI gate yet — run `npm run test:unit --workspace mobile` before shipping a build.
+
+## What is *not* a release step
+
+- Local stack / Mailpit mock are dev-only (AD-23); nothing about them ships.
+- Operator billing actions (`scripts/billing/record-payment.sh`) are runtime ops, not releases — see DEPLOYMENT.md §Billing operations.

@@ -1,0 +1,56 @@
+# Environment Variables
+
+| | |
+|---|---|
+| **Status** | ✅ As-built |
+| **Audience** | Developers, operators |
+| **Depends on** | [DEPLOYMENT.md](DEPLOYMENT.md) (where the cloud values live), [TECHNOLOGY_STACK.md](../01-architecture/TECHNOLOGY_STACK.md) |
+| **Feeds** | [RELEASE_CHECKLIST.md](RELEASE_CHECKLIST.md) |
+
+One rule above all: **env files are never committed** (`web/.env*`, `mobile/.env*`, `supabase/.env*` are gitignored; lefthook's `secrets` and `junk-guard` hooks scan staged files, and CI's composite action derives values at runtime instead of embedding key literals). Every variable below is a *name*; values live only in the listed locations.
+
+## Web app (Next.js — client-exposed by design)
+
+| Variable | Purpose | Dev | Production |
+|---|---|---|---|
+| `NEXT_PUBLIC_SUPABASE_URL` | Cloud project URL | `web/.env.local` (derived from `supabase status -o env` against the **local** stack) | Vercel project env |
+| `NEXT_PUBLIC_SUPABASE_ANON_KEY` | Publishable key | same | same |
+
+`web/.env.example` documents the pair. These are publishable credentials — safe for the browser; RLS is the enforcement layer.
+
+## Mobile app (Expo — client-exposed by design)
+
+| Variable | Purpose | Dev |
+|---|---|---|
+| `EXPO_PUBLIC_SUPABASE_URL` | Cloud project URL | `mobile/.env` (cloud) · `mobile/.env.local-stack` (local stack) |
+| `EXPO_PUBLIC_SUPABASE_ANON_KEY` | Publishable key | same two files |
+
+`mobile/.env.example` documents the pair. Expo Go reads `.env`; switch to the local stack by swapping the file contents (both are gitignored).
+
+## Edge Function `send-school-invitation` (Deno, secrets in the Supabase vault)
+
+| Variable | Purpose | Where set |
+|---|---|---|
+| `RESEND_API_KEY` | Resend API key — required for real email | Cloud vault ✅ · never local (see AD-23) |
+| `APP_URL` | Absolute web base for invitation links | Cloud vault ✅ (`https://classpulse-web.vercel.app`) |
+| `INVITATION_FROM_EMAIL` | Verified sender (needs a purchased domain) | ⚠️ **not set** — falls back to Resend's shared `onboarding@resend.dev`, which only delivers to the account owner's inbox |
+| `RESEND_API_URL` | Override endpoint — **local mock only** | `supabase/.env.local` → `scripts/resend-mock.mjs` (AD-23) |
+
+## Local mock & test scripts (never leave this machine)
+
+| Variable | Consumer | Default |
+|---|---|---|
+| `RESEND_MOCK_PORT` | `scripts/resend-mock.mjs` | `54326` |
+| `MAILPIT_SMTP_HOST` / `MAILPIT_SMTP_PORT` | local `config.toml` (Edge → Mailpit relay) | `host.docker.internal` / `54325` |
+| `DB_URL`, `API_URL`, `ANON` | `scripts/test-db.sh` (nightly db suites vs cloud) | local stack values; CI overrides with cloud targets |
+
+## CI / deploy pipeline
+
+Repo secrets (Settings → Secrets and variables → Actions) — inventory and status in [DEPLOYMENT.md](DEPLOYMENT.md#required-repo-secrets): `VERCEL_TOKEN`, `SUPABASE_ACCESS_TOKEN`, `SUPABASE_DB_PASSWORD`, `CLOUD_ANON_KEY` (all set).
+
+Workflow-level constants in `.github/workflows/deploy-production.yml` (not secret): `SUPABASE_REF`, `VERCEL_ORG`, `VERCEL_PROJECT`, `PRODUCTION_URL`.
+
+## Gotchas
+
+- `supabase functions serve` runs inside the edge-runtime container — reach host processes via `host.docker.internal`, never `127.0.0.1` (AD-23).
+- Adding a variable: register it here first, then set it where the table says — and update `.env.example` if client-facing.
