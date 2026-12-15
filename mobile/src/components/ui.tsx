@@ -8,11 +8,25 @@ import {
   useColorScheme,
   View,
 } from "react-native";
-import { SafeAreaView } from "react-native-safe-area-context";
+import { useSafeAreaInsets } from "react-native-safe-area-context";
 
+/** App-wide screen scaffold. SDK 58 enforces edge-to-edge on Android, where
+ *  the legacy SafeAreaView proved unreliable (content under the status bar;
+ *  the window's default dark background bleeding through the unpainted
+ *  system-bar strips). Insets are applied explicitly and the canvas color
+ *  paints edge-to-edge behind them. */
 export function Screen({ children }: PropsWithChildren) {
+  const insets = useSafeAreaInsets();
   return (
-    <SafeAreaView className="flex-1 bg-slate-50 dark:bg-[#0C0A09]">
+    <View
+      className="flex-1 bg-slate-50 dark:bg-[#0C0A09]"
+      style={{
+        paddingTop: insets.top,
+        paddingBottom: insets.bottom,
+        paddingLeft: insets.left || undefined,
+        paddingRight: insets.right || undefined,
+      }}
+    >
       <ScrollView
         className="flex-1"
         contentContainerClassName="mx-auto w-full max-w-xl gap-5 px-5 py-5"
@@ -20,7 +34,7 @@ export function Screen({ children }: PropsWithChildren) {
       >
         {children}
       </ScrollView>
-    </SafeAreaView>
+    </View>
   );
 }
 

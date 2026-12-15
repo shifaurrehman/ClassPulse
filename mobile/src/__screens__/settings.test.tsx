@@ -1,6 +1,7 @@
 import { render } from "@testing-library/react-native";
 import type { ReactElement } from "react";
 import { QueryClient, QueryClientProvider } from "@tanstack/react-query";
+import { SafeAreaProvider } from "react-native-safe-area-context";
 
 import type { SchoolBillingStatus } from "@classpulse/shared";
 
@@ -55,7 +56,11 @@ function renderScreen(ui: ReactElement) {
   const client = new QueryClient({
     defaultOptions: { mutations: { retry: false }, queries: { retry: false } },
   });
-  return render(<QueryClientProvider client={client}>{ui}</QueryClientProvider>);
+  return render(
+    <QueryClientProvider client={client}>
+      <SafeAreaProvider>{ui}</SafeAreaProvider>
+    </QueryClientProvider>,
+  );
 }
 
 beforeEach(() => {
