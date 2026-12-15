@@ -103,12 +103,12 @@ Signatures and error contracts are specified in `02-database/RPC_FUNCTIONS.md` (
 
 ### Routes
 
-Role notes: `teachers` and `students` management screens are web-only; mobile has no route for them. `/invite` is an adopted default (AD-12). `/reports` and `/settings` are web-only stubs (AD-20).
+Role notes: **platform parity (AD-25)** — every capability ships on both web and mobile; the mobile list below gains the management/report/settings routes, and the web list is unchanged (routes already exist). Teacher attendance (AD-19) and principal corrections live inside `/s/{schoolId}/attendance` on both platforms — no separate route. `/invite` is an adopted default (AD-12). `/reports` and `/settings` originated as web stubs (AD-20) and are now real surfaces (F18/F19).
 
 | App | Routes |
 |---|---|
 | Web (Next.js) | `/login` · `/schools` · `/invite` · `/s/{schoolId}/dashboard` · `/s/{schoolId}/classes` · `/s/{schoolId}/students` · `/s/{schoolId}/teachers` · `/s/{schoolId}/attendance` · `/s/{schoolId}/reports` (AD-20) · `/s/{schoolId}/settings` (AD-20) |
-| Mobile (Expo Router) | `/login` · `/schools` · `/invite` · `/s/{schoolId}/dashboard` · `/s/{schoolId}/classes` · `/s/{schoolId}/attendance` |
+| Mobile (Expo Router) | `/login` · `/schools` · `/invite` · `/s/{schoolId}/dashboard` · `/s/{schoolId}/classes` · `/s/{schoolId}/attendance` · `/s/{schoolId}/students` (AD-25) · `/s/{schoolId}/teachers` (AD-25) · `/s/{schoolId}/reports` (AD-25) · `/s/{schoolId}/settings` (AD-25) |
 
 `{schoolId}` is the School's UUID. Server-side checks re-verify membership for the route's School on every request — the URL is not authorization.
 
