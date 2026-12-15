@@ -1,7 +1,6 @@
 import { useState } from "react";
 import { Controller, useForm } from "react-hook-form";
 import { zodResolver } from "@hookform/resolvers/zod";
-import { useLocalSearchParams } from "expo-router";
 import { useMutation, useQueryClient } from "@tanstack/react-query";
 import { Pressable, Text, View } from "react-native";
 
@@ -40,6 +39,7 @@ import { PickerField } from "@/components/picker-field";
 import { useBillingStatus, useInvoices } from "@/lib/api";
 import { useAuth } from "@/lib/auth-context";
 import { useSchoolStore } from "@/lib/school-store";
+import { useSchoolId } from "@/lib/use-school-id";
 import { getSupabaseClient } from "@/lib/supabase";
 
 const STATE_BADGE: Record<BillingState, { label: string; className: string } | undefined> = {
@@ -490,7 +490,7 @@ function BillingSection({ schoolId, isPrincipal }: { schoolId: string; isPrincip
  *  every role (school writes + plan selection principal-only — AD-21/AD-24
  *  semantics as on web; appearance follows the system theme — AD-25 cut). */
 export default function SettingsScreen() {
-  const { schoolId } = useLocalSearchParams<{ schoolId: string }>();
+  const schoolId = useSchoolId();
   const active = useSchoolStore((state) => state.active);
   const role = active?.role ?? "teacher";
   const isPrincipal = role === "principal";
