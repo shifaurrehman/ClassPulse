@@ -234,7 +234,7 @@ export default function ClassesPage() {
           <CardHeader>
             <CardTitle className="text-base">My classes</CardTitle>
             <CardDescription>
-              Classes you&apos;re actively assigned to. Attendance is submitted from the mobile app.
+              Classes you&apos;re actively assigned to. Submit attendance from the Attendance tab.
             </CardDescription>
           </CardHeader>
           <CardContent>

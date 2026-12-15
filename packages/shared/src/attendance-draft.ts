@@ -1,9 +1,9 @@
-import type { AttendanceStatus } from "@classpulse/shared";
+import type { AttendanceStatus } from "./constants";
 
 /**
- * Pure attendance-draft logic for the submission screen (F12): statuses
+ * Pure attendance-draft logic for the submission screens (F12): statuses
  * default to present (AR-03) and cycle present → absent → late on tap.
- * Extracted from the screen so the rules are unit-testable.
+ * Shared by web + mobile (AD-25 parity) so the rules are unit-tested once.
  */
 
 export type AttendanceDraft = Record<string, AttendanceStatus>;

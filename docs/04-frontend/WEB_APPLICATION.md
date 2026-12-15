@@ -9,7 +9,7 @@
 
 ## Purpose
 
-The as-built Next.js app: route tree, the school shell pattern, and what each screen does. Web is the Principal's console; Teachers get an explicitly read-only view (AD-02).
+The as-built Next.js app: route tree, the school shell pattern, and what each screen does. Web is the Principal's console; Teachers get their full submission surface — AD-25 parity supersedes AD-02's read-only web view.
 
 ## Route tree (`web/src/app`)
 
@@ -23,7 +23,7 @@ The as-built Next.js app: route tree, the school shell pattern, and what each sc
 | `…/classes` | client | all | principal: create/rename/archive; teacher: assigned classes only |
 | `…/students` | client | principal | create/edit/deactivate, enroll/transfer (two-write trade-off), filters + search |
 | `…/teachers` | client | principal | invite (RPC → Edge Function, with in-dialog retry), members list, revoke, assign/unassign |
-| `…/attendance` | client | all | day view (`class_day_summary`), session drill-down, **correction dialog (principal)**, history range, **Teachers tab = teacher-attendance submission (AD-19)** |
+| `…/attendance` | client | all | role-aware tabs — teacher: **Take attendance** (default; assigned-class roster, tap-cycle, atomic submit — F12 on web, AD-25) · Day view (read-only) · History; principal/VP: Day view (`class_day_summary`), session drill-down + **correction dialog (principal)**, history range, **Teachers tab = teacher-attendance submission (AD-19)** |
 | `…/reports` | client | principal+VP | four tabbed reports with CSV + PDF export (F18) |
 | `…/settings` | client | all | profile, school name/timezone (AD-21 semantics), appearance, about (F19) |
 
@@ -38,7 +38,7 @@ Supporting files: `school-shell.tsx` (client shell: nav + switcher + role banner
 ## Data + mutation conventions
 
 - Reads: `useMySchools`, `useClasses`, `useRoster`, `useDaySummary`, `useHistory`, … — all keyed via the shared `qk` factory.
-- Management writes go through PostgREST inserts/updates under principal RLS (classes, students, enrollments, revocation, assignment-end); rule-laden writes go through `supabase.rpc` (the 8 canonical RPCs).
+- Management writes go through PostgREST inserts/updates under principal RLS (classes, students, enrollments, revocation, assignment-end); rule-laden writes go through `supabase.rpc` (the canonical RPCs — attendance submission/correction, teacher attendance, invitations, billing).
 - Every mutation maps errors through `parseClassPulseError` → toast (sonner); expected constraint violations (duplicate class name, double enrollment) get specific friendly copy.
 - The invite flow keeps the raw token **only in dialog memory** for a retry; after that, revoke + re-invite (AD-06).
 

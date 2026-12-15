@@ -9,7 +9,7 @@
 
 ## Purpose
 
-The as-built Expo app. Mobile exists primarily so **Teachers can take attendance in ≤30s per class** (NFR-USA-01); principals/VPs get dashboards and history.
+The as-built Expo app. Mobile exists primarily so **Teachers can take attendance in ≤30s per class** (NFR-USA-01); principals/VPs get dashboards and history — and, since AD-25 parity, **teacher attendance submission** (VP/principal) and **principal corrections**.
 
 ## File map (`mobile/app`, Expo Router)
 
@@ -23,17 +23,29 @@ The as-built Expo app. Mobile exists primarily so **Teachers can take attendance
 | `s/[schoolId]/_layout.tsx` | tabs shell | verifies Membership client-side, resolves role, renders tabs: Dashboard · Classes · Attendance |
 | `s/[schoolId]/dashboard.tsx` | tab | role-aware overview; principal: day summary (F13) |
 | `s/[schoolId]/classes.tsx` | tab | teacher: exactly their assigned classes (F10); principal: all classes |
-| `s/[schoolId]/attendance.tsx` | tab | **the core screen** — see below |
+| `s/[schoolId]/attendance.tsx` | tab | **the core screen** — role-aware: teacher submission flow; principal/VP day overview + Teachers section (AD-19) + corrections — see below |
 
-Supporting: `src/lib/api.ts` (hooks), `src/lib/attendance-draft.ts` (pure status-cycling logic, unit-tested), `src/lib/school-store.ts`, `src/components/ui.tsx` (primitives), `workspace-header.tsx`.
+Supporting: `src/lib/api.ts` (hooks incl. members/teacher-attendance), `src/components/teacher-attendance-panel.tsx` (AD-19), `src/lib/school-store.ts`, `src/components/ui.tsx` (primitives), `workspace-header.tsx`. The pure status-cycling logic lives in `@classpulse/shared` (`attendance-draft.ts`), unit-tested there.
 
-## The attendance screen (F12) — as built
+## The attendance screen — as built (AD-25 parity)
+
+Role-aware: **teacher** → submission flow; **principal/VP** → Students/Teachers toggle. History (F14) renders for every role.
+
+### Student attendance (F12 — teacher)
 
 1. **Pick a class** (assigned only — the list itself is the AR-07 mirror) → roster loads (F11), every student defaulted **present** (AR-03) via `defaultDraft()`.
-2. **Tap exceptions** — status chip cycles present → absent → late (`cycleStatus()`, immutable; logic extracted and unit-tested).
+2. **Tap exceptions** — status chip cycles present → absent → late (`cycleStatus()`, immutable). The draft logic now lives in `@classpulse/shared/attendance-draft.ts` — unit-tested once for web + mobile.
 3. **Submit** → `submit_attendance(classId, schoolLocalToday, full roster)` — the client submits the complete set; the server re-derives the date (AR-08) and validates roster equality (AR-02).
-4. **States handled explicitly**: `already_submitted` → read-only submitted view (AR-05); `roster_mismatch` → "reopen the class" message; offline → hard gate with a clear message, nothing queued (AR-09, NFR-COMP-01).
-5. **History** (F14): last-30-days session list + per-student drill-down (`StudentHistory`) with correction notes.
+4. **States handled explicitly**: `already_submitted` → read-only submitted view (AR-05); `roster_mismatch` → "reopen the class" message; offline → hard gate with a clear message, nothing queued (AR-09, NFR-COMP-01); `school_blocked` → explicit notice (reads stay intact, NFR-INT-02).
+
+### Students / Teachers sections (principal + VP)
+
+- **Students** — the existing day-overview cards (F13). Vice principals land here too: the pre-parity build sent VP down the teacher branch (empty — VPs hold no assignments); AD-25 fixes that to the principal/VP branch.
+- **Teachers** — AD-19 teacher attendance (`src/components/teacher-attendance-panel.tsx`): roster = teacher Memberships defaulted present, tap-cycle chips, offline gate, one `submit_teacher_attendance` per school-day; the submitted day renders read-only ("immutable for the day" — no corrections in v1).
+
+### Corrections (F15 — principal only, AR-06)
+
+Session records drill-down gains a principal-only correct flow: tap cycles a record's status, an optional ≤500-char note, then `correct_attendance` submits **only changed records** (audited `corrected_by/at/note`); the RPC guard remains the boundary.
 
 ## Platform decisions
 
@@ -41,9 +53,9 @@ Supporting: `src/lib/api.ts` (hooks), `src/lib/attendance-draft.ts` (pure status
 |---|---|
 | Distribution | **Expo Go** (OQ-03 resolved — no dev client needed); EAS production builds post-MVP ([DEPLOYMENT.md](../08-delivery/DEPLOYMENT.md)) |
 | Styling | NativeWind (Tailwind on RN), class-per-element, same token vocabulary as web |
-| Testing | jest-expo units for pure logic + store; the submission journey is covered by the DB/RPC suites and web E2E (shared backend paths) |
+| Testing | jest-expo units for pure logic + store, plus component tests (`teacher-attendance-panel.test.tsx`); the web submission journey is covered by web E2E (shared backend paths + shared draft logic). `moduleNameMapper` pins `^react$`/`^react-dom$` to `mobile/node_modules` — workspace hoisting otherwise splits the React instance between app and Testing Library |
 | Env | `mobile/.env` (cloud) with `mobile/.env.local-stack` backup for local dev; `EXPO_PUBLIC_*` only |
 
 ## Non-goals on mobile (by scope)
 
-No management screens (web-only), no reports/settings (AD-20), no submission UI for principals/VPs beyond viewing — and no offline queue (D10): the offline gate is honest by design.
+No management screens and no reports/settings on mobile yet — those land with the remaining AD-25 parity phases (registered in GLOSSARY §Routes). Principals/VPs already submit teacher attendance; no offline queue (D10): the offline gate is honest by design.
