@@ -220,3 +220,36 @@ export function InlineAction({
 export function SectionTitle({ children }: { children: ReactNode }) {
   return <Text className="text-base font-semibold text-slate-900 dark:text-slate-100">{children}</Text>;
 }
+
+/** Pill-style toggle segment (reports hub categories, dashboard gauge). */
+export function Segment({
+  label,
+  active,
+  onPress,
+  accessibilityLabel,
+}: {
+  label: string;
+  active: boolean;
+  onPress: () => void;
+  accessibilityLabel: string;
+}) {
+  return (
+    <Pressable
+      accessibilityRole="button"
+      accessibilityLabel={accessibilityLabel}
+      accessibilityState={{ selected: active }}
+      onPress={onPress}
+      className={`rounded-lg border px-3 py-1.5 ${
+        active ? "border-brand bg-brand-soft" : "border-slate-200 dark:border-slate-700"
+      }`}
+    >
+      <Text
+        className={`text-xs font-medium ${
+          active ? "text-brand-700 dark:text-brand-400" : "text-slate-700 dark:text-slate-300"
+        }`}
+      >
+        {label}
+      </Text>
+    </Pressable>
+  );
+}

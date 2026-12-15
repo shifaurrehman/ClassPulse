@@ -29,7 +29,7 @@ Surfaces: **W** = web, **M** = mobile. Feature IDs `F01`–`F20` are referenced 
 | F10 | Teacher class list | Teacher | W, M | Teacher sees exactly their assigned classes in the selected School. |
 | F11 | Student roster | Teacher, Principal | M, W | Active roster per class is visible while taking attendance and in management views. |
 | F12 | Daily attendance submission | Teacher | W, M | Teacher submits one atomic session per class per date; defaults `present`, marks exceptions; rules in [Attendance rules](#attendance-rules). |
-| F13 | Principal attendance overview | Principal | W, M | Per-class day summary (`class_day_summary`) shows submitted/not-submitted and status counts. |
+| F13 | Principal attendance overview | Principal | W, M | Per-class day summary (`class_day_summary`) shows submitted/not-submitted and status counts; mobile dashboard adds an attendance gauge (arc %) toggleable between students and teachers. |
 | F14 | Basic attendance history | Teacher, Principal | W, M | Per-class date-range view and per-student view of past sessions. |
 | F15 | Principal attendance correction | Principal | W, M | `correct_attendance` updates records of a submitted session, audited (who/when/note). |
 | F16 | Role-aware navigation (web + mobile) | All members | W, M | Principals and Teachers each get correct nav for the selected School; every capability is reachable on both platforms (AD-25). |
