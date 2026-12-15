@@ -16,7 +16,7 @@ The canonical route lists (owned by the [GLOSSARY](../00-foundation/GLOSSARY.md#
 | App | Routes |
 |---|---|
 | Web | `/login` · `/schools` · `/invite` · `/s/{schoolId}/dashboard` · `/s/{schoolId}/classes` · `/s/{schoolId}/students` · `/s/{schoolId}/teachers` · `/s/{schoolId}/attendance` · `/s/{schoolId}/reports` (AD-20) · `/s/{schoolId}/settings` (AD-20) |
-| Mobile | `/login` · `/schools` · `/invite` · `/s/{schoolId}/dashboard` · `/s/{schoolId}/classes` · `/s/{schoolId}/attendance` (tabs) · `/s/{schoolId}/students` (AD-25) · `/s/{schoolId}/teachers` (AD-25) · `/s/{schoolId}/reports` (AD-25) · `/s/{schoolId}/settings` (AD-25) |
+| Mobile | `/login` · `/schools` · `/invite` · `/s/{schoolId}/dashboard` · `/s/{schoolId}/classes` · `/s/{schoolId}/attendance` (tabs) · `/s/{schoolId}/students` (AD-25) · `/s/{schoolId}/teachers` (AD-25) · `/s/{schoolId}/reports` (AD-25) · `/s/{schoolId}/report-{class,student,teacher}` (AD-26 drill-downs) · `/s/{schoolId}/settings` (AD-25) |
 
 Route builders live once in `@classpulse/shared` (`webRoutes` / `mobileRoutes`) — screens never string-build paths.
 
