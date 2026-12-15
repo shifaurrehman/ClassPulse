@@ -1,6 +1,7 @@
 import { useEffect } from "react";
 import { ActivityIndicator, Text, View, useColorScheme } from "react-native";
 import { Stack, useLocalSearchParams, useRouter } from "expo-router";
+import { useSafeAreaInsets } from "react-native-safe-area-context";
 
 import { mobileRoutes, parseClassPulseError } from "@classpulse/shared";
 
@@ -18,6 +19,7 @@ import { BillingBanner } from "@/components/billing-banner";
  */
 export default function SchoolLayout() {
   const colorScheme = useColorScheme();
+  const insets = useSafeAreaInsets();
   const { schoolId } = useLocalSearchParams<{ schoolId: string }>();
   const { session, loading: authLoading } = useAuth();
   const schools = useMySchools();
@@ -72,7 +74,16 @@ export default function SchoolLayout() {
   }
 
   return (
-    <View className="flex-1">
+    <View
+      className="flex-1"
+      style={{
+        // The banner + workspace sit BELOW the status bar (edge-to-edge —
+        // SDK 58): without this the trial text renders behind the clock and
+        // battery. The canvas paint keeps every strip theme-colored.
+        paddingTop: insets.top,
+        backgroundColor: colorScheme === "dark" ? "#0c0a09" : "#faf9f6",
+      }}
+    >
       {/* AD-24 grace ladder: trial countdown → warning → blocked (all roles). */}
       <BillingBanner schoolId={schoolId} />
       <Stack screenOptions={{ headerShown: false }}>
