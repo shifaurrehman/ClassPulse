@@ -51,6 +51,7 @@ export function useClasses(schoolId: string, activeOnly = true) {
   const supabase = getSupabaseClient();
   return useQuery({
     queryKey: qk.school(schoolId).classes,
+    enabled: !!schoolId,
     queryFn: async (): Promise<SchoolClass[]> => {
       let query = supabase
         .from("classes")
@@ -72,7 +73,7 @@ export function useMyTeacherAssignments(schoolId: string) {
   const supabase = getSupabaseClient();
   return useQuery({
     queryKey: qk.school(schoolId).myClasses,
-    enabled: !!session,
+    enabled: !!schoolId && !!session,
     queryFn: async (): Promise<TeacherAssignment[]> => {
       const { data: memberships, error: membershipError } = await supabase
         .from("school_memberships")
@@ -103,7 +104,7 @@ export function useRoster(schoolId: string, classId: string | null) {
   const supabase = getSupabaseClient();
   return useQuery({
     queryKey: qk.school(schoolId).roster(classId ?? ""),
-    enabled: !!classId,
+    enabled: !!schoolId && !!classId,
     queryFn: async (): Promise<Enrollment[]> => {
       const { data, error } = await supabase
         .from("class_students")
@@ -123,6 +124,7 @@ export function useDaySummary(schoolId: string, date: string) {
   const supabase = getSupabaseClient();
   return useQuery({
     queryKey: qk.school(schoolId).summary(date),
+    enabled: !!schoolId,
     queryFn: async (): Promise<ClassDaySummaryRow[]> => {
       const { data, error } = await supabase.rpc("class_day_summary", {
         p_school_id: schoolId,
@@ -140,6 +142,7 @@ export function useAttendanceHistory(schoolId: string, today: string, days = 30)
   const from = addDays(today, -days);
   return useQuery({
     queryKey: qk.school(schoolId).history(from, today),
+    enabled: !!schoolId,
     queryFn: async (): Promise<AttendanceSession[]> => {
       const { data, error } = await supabase
         .from("attendance_sessions")
@@ -163,7 +166,7 @@ export function useAttendanceRecords(
   const supabase = getSupabaseClient();
   return useQuery({
     queryKey: qk.school(schoolId).session(sessionId ?? ""),
-    enabled: !!sessionId,
+    enabled: !!schoolId && !!sessionId,
     queryFn: async (): Promise<AttendanceRecord[]> => {
       const { data, error } = await supabase
         .from("attendance_records")
@@ -187,7 +190,7 @@ export function useStudentAttendanceHistory(
   const from = addDays(today, -30);
   return useQuery({
     queryKey: qk.school(schoolId).studentHistory(studentId ?? "", from, today),
-    enabled: !!studentId,
+    enabled: !!schoolId && !!studentId,
     queryFn: async (): Promise<StudentAttendanceRecord[]> => {
       const { data, error } = await supabase
         .from("attendance_records")
@@ -214,6 +217,7 @@ export function useMembers(schoolId: string) {
   const supabase = getSupabaseClient();
   return useQuery({
     queryKey: qk.school(schoolId).members,
+    enabled: !!schoolId,
     queryFn: async (): Promise<MembershipWithProfile[]> => {
       const { data, error } = await supabase
         .from("school_memberships")
@@ -233,6 +237,7 @@ export function useTeacherAttendance(schoolId: string, isoDate: string) {
   const supabase = getSupabaseClient();
   return useQuery({
     queryKey: qk.school(schoolId).teacherAttendance(isoDate),
+    enabled: !!schoolId,
     queryFn: async (): Promise<{
       session: TeacherAttendanceSession;
       records: TeacherAttendanceRecord[];
@@ -292,6 +297,7 @@ export function useCurrentYear(schoolId: string) {
   const supabase = getSupabaseClient();
   return useQuery({
     queryKey: qk.school(schoolId).year,
+    enabled: !!schoolId,
     queryFn: async (): Promise<AcademicYear | null> => {
       const { data, error } = await supabase
         .from("academic_years")
@@ -309,6 +315,7 @@ export function useStudents(schoolId: string) {
   const supabase = getSupabaseClient();
   return useQuery({
     queryKey: qk.school(schoolId).students,
+    enabled: !!schoolId,
     queryFn: async (): Promise<Student[]> => {
       const { data, error } = await supabase
         .from("students")
@@ -325,6 +332,7 @@ export function useEnrollments(schoolId: string) {
   const supabase = getSupabaseClient();
   return useQuery({
     queryKey: qk.school(schoolId).enrollments,
+    enabled: !!schoolId,
     queryFn: async (): Promise<Enrollment[]> => {
       const { data, error } = await supabase
         .from("class_students")
@@ -343,6 +351,7 @@ export function useInvitations(schoolId: string) {
   const supabase = getSupabaseClient();
   return useQuery({
     queryKey: qk.school(schoolId).invitations,
+    enabled: !!schoolId,
     queryFn: async (): Promise<SchoolInvitation[]> => {
       const { data, error } = await supabase
         .from("school_invitations")
@@ -361,6 +370,7 @@ export function useAssignments(schoolId: string) {
   const supabase = getSupabaseClient();
   return useQuery({
     queryKey: qk.school(schoolId).assignments,
+    enabled: !!schoolId,
     queryFn: async (): Promise<TeacherAssignment[]> => {
       const { data, error } = await supabase
         .from("teacher_assignments")
@@ -381,6 +391,7 @@ export function useAttendanceRange(schoolId: string, fromIso: string, toIso: str
   const supabase = getSupabaseClient();
   return useQuery({
     queryKey: qk.school(schoolId).attendanceRange(fromIso, toIso),
+    enabled: !!schoolId,
     queryFn: async (): Promise<AttendanceRangeSession[]> => {
       const { data, error } = await supabase
         .from("attendance_sessions")
@@ -402,6 +413,7 @@ export function useTeacherAttendanceRange(schoolId: string, fromIso: string, toI
   const supabase = getSupabaseClient();
   return useQuery({
     queryKey: qk.school(schoolId).teacherAttendanceRange(fromIso, toIso),
+    enabled: !!schoolId,
     queryFn: async (): Promise<TeacherAttendanceRangeSession[]> => {
       const { data, error } = await supabase
         .from("teacher_attendance_sessions")
@@ -421,6 +433,7 @@ export function useBillingStatus(schoolId: string) {
   const supabase = getSupabaseClient();
   return useQuery({
     queryKey: qk.school(schoolId).billing,
+    enabled: !!schoolId,
     queryFn: async (): Promise<SchoolBillingStatus | null> => {
       const { data, error } = await supabase.rpc("school_billing_status", {
         p_school_id: schoolId,
@@ -437,6 +450,7 @@ export function useInvoices(schoolId: string) {
   const supabase = getSupabaseClient();
   return useQuery({
     queryKey: qk.school(schoolId).invoices,
+    enabled: !!schoolId,
     queryFn: async (): Promise<SchoolInvoice[]> => {
       const { data, error } = await supabase
         .from("school_invoices")

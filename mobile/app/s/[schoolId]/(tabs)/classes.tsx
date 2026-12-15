@@ -1,7 +1,7 @@
 import { useEffect, useState } from "react";
 import { Controller, useForm } from "react-hook-form";
 import { zodResolver } from "@hookform/resolvers/zod";
-import { Link, useLocalSearchParams } from "expo-router";
+import { Link } from "expo-router";
 import { useMutation, useQueryClient } from "@tanstack/react-query";
 import { Pressable, Text, View } from "react-native";
 
@@ -28,6 +28,7 @@ import { WorkspaceHeader } from "@/components/workspace-header";
 import { ConfirmDialog, Dialog } from "@/components/dialog";
 import { useClasses, useCurrentYear, useMyTeacherAssignments } from "@/lib/api";
 import { useSchoolStore } from "@/lib/school-store";
+import { useSchoolId } from "@/lib/use-school-id";
 import { getSupabaseClient } from "@/lib/supabase";
 
 type ClassDialog = { mode: "create" } | { mode: "rename"; id: string; name: string };
@@ -35,7 +36,7 @@ type ClassDialog = { mode: "create" } | { mode: "rename"; id: string; name: stri
 /** Classes (F06, AD-25 parity): principals create/rename/archive on mobile;
  *  teachers see exactly their assigned classes (F10). */
 export default function ClassesScreen() {
-  const { schoolId } = useLocalSearchParams<{ schoolId: string }>();
+  const schoolId = useSchoolId();
   const role = useSchoolStore((state) => state.active?.role);
   const isPrincipal = role === "principal";
   const classes = useClasses(schoolId);

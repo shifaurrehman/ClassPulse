@@ -1,4 +1,4 @@
-import { Link, useLocalSearchParams, useRouter } from "expo-router";
+import { Link, useRouter } from "expo-router";
 import { Pressable, Text, View } from "react-native";
 
 import {
@@ -18,9 +18,10 @@ import {
 import { WorkspaceHeader } from "@/components/workspace-header";
 import { useDaySummary, useMyTeacherAssignments } from "@/lib/api";
 import { useSchoolStore } from "@/lib/school-store";
+import { useSchoolId } from "@/lib/use-school-id";
 
 export default function DashboardScreen() {
-  const { schoolId } = useLocalSearchParams<{ schoolId: string }>();
+  const schoolId = useSchoolId();
   const active = useSchoolStore((state) => state.active);
   const today = schoolToday(active?.timezone ?? "UTC");
   // AD-18/AD-25: vice principals share the principal dashboard (day summary);

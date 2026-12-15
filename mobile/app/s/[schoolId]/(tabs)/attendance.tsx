@@ -41,6 +41,7 @@ import {
   useRoster,
 } from "@/lib/api";
 import { useSchoolStore } from "@/lib/school-store";
+import { useSchoolId } from "@/lib/use-school-id";
 import { getSupabaseClient } from "@/lib/supabase";
 
 const statusClasses: Record<AttendanceStatus, { background: string; text: string }> = {
@@ -285,10 +286,8 @@ function StudentHistory({
 }
 
 export default function AttendanceScreen() {
-  const { schoolId, classId: routeClassId } = useLocalSearchParams<{
-    schoolId: string;
-    classId?: string;
-  }>();
+  const schoolId = useSchoolId();
+  const { classId: routeClassId } = useLocalSearchParams<{ classId?: string }>();
   const requestedClassId = Array.isArray(routeClassId)
     ? routeClassId[0]
     : routeClassId;
