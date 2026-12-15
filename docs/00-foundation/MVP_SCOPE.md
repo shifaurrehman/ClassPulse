@@ -11,9 +11,9 @@
 
 Define exactly what the 48-hour MVP contains and, just as importantly, what it does not. Every feature below has a testable done-when. If a capability is not listed here as MVP ✅, it must not appear in implementation, and documents must not assume it. Deferred items are tracked with IDs (`Dnn`) so later documents can reference them without re-litigating.
 
-## In scope — the 16 MVP features
+## In scope — the MVP + post-MVP extension features
 
-Surfaces: **W** = web, **M** = mobile. Feature IDs `F01`–`F16` are referenced throughout the documentation.
+Surfaces: **W** = web, **M** = mobile. Feature IDs `F01`–`F20` are referenced throughout the documentation (`F17`–`F20` are the registered post-MVP scope extensions).
 
 | ID | Feature | Actors | Surface | Done when |
 |---|---|---|---|---|

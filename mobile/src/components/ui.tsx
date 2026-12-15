@@ -12,7 +12,7 @@ import { SafeAreaView } from "react-native-safe-area-context";
 
 export function Screen({ children }: PropsWithChildren) {
   return (
-    <SafeAreaView className="flex-1 bg-slate-50 dark:bg-[#090D16]">
+    <SafeAreaView className="flex-1 bg-slate-50 dark:bg-[#0C0A09]">
       <ScrollView
         className="flex-1"
         contentContainerClassName="mx-auto w-full max-w-xl gap-5 px-5 py-5"
