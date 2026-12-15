@@ -214,7 +214,7 @@ export default function TeachersScreen() {
   }, [members.data]);
 
   return (
-    <Screen>
+    <Screen edges={{ top: false }}>
       <Heading
         title="Teachers"
         description="Members, invitations and class assignments."

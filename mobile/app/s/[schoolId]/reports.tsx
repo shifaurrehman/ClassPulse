@@ -321,7 +321,7 @@ export default function ReportsScreen() {
 
   if (!canView) {
     return (
-      <Screen>
+      <Screen edges={{ top: false }}>
         <Heading title="Reports" description="Attendance trends and exports for this School." />
         <Card>
           <Text className="text-sm text-slate-600 dark:text-slate-400">
@@ -343,7 +343,7 @@ export default function ReportsScreen() {
     assignments.isLoading;
 
   return (
-    <Screen>
+    <Screen edges={{ top: false }}>
       <Heading
         title="Reports"
         description={`${active?.schoolName ?? "This School"} · ${range.from} to ${range.to}`}

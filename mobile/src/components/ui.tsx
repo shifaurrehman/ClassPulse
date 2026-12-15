@@ -14,15 +14,23 @@ import { useSafeAreaInsets } from "react-native-safe-area-context";
  *  the legacy SafeAreaView proved unreliable (content under the status bar;
  *  the window's default dark background bleeding through the unpainted
  *  system-bar strips). Insets are applied explicitly and the canvas color
- *  paints edge-to-edge behind them. */
-export function Screen({ children }: PropsWithChildren) {
+ *  paints edge-to-edge behind them.
+ *
+ *  `edges` disables padding for insets a CONTAINER already consumes — a
+ *  screen's parent chrome (school-layout banner at top, tab bar at bottom,
+ *  native stack headers at top) owns that edge; padding it again here doubles
+ *  the safe area into a dead black band. */
+export function Screen({
+  children,
+  edges = { top: true, bottom: true },
+}: PropsWithChildren<{ edges?: { top?: boolean; bottom?: boolean } }>) {
   const insets = useSafeAreaInsets();
   return (
     <View
       className="flex-1 bg-slate-50 dark:bg-[#0C0A09]"
       style={{
-        paddingTop: insets.top,
-        paddingBottom: insets.bottom,
+        paddingTop: edges.top ? insets.top : undefined,
+        paddingBottom: edges.bottom ? insets.bottom : undefined,
         paddingLeft: insets.left || undefined,
         paddingRight: insets.right || undefined,
       }}

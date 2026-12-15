@@ -34,7 +34,7 @@ export default function DashboardScreen() {
   const submitted = (summary.data ?? []).filter((row) => row.is_submitted);
 
   return (
-    <Screen>
+    <Screen edges={{ top: false, bottom: false }}>
       <WorkspaceHeader />
       <Heading
         title="Dashboard"

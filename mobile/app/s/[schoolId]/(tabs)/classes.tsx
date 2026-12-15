@@ -115,7 +115,7 @@ export default function ClassesScreen() {
   );
 
   return (
-    <Screen>
+    <Screen edges={{ top: false, bottom: false }}>
       <WorkspaceHeader />
       <Heading
         title={isPrincipal ? "Classes" : "My classes"}

@@ -496,7 +496,7 @@ export default function SettingsScreen() {
   const isPrincipal = role === "principal";
 
   return (
-    <Screen>
+    <Screen edges={{ top: false, bottom: false }}>
       <WorkspaceHeader />
       <Heading
         title="Settings"

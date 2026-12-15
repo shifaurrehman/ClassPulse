@@ -398,7 +398,7 @@ export default function AttendanceScreen() {
   );
 
   return (
-    <Screen>
+    <Screen edges={{ top: false, bottom: false }}>
       <WorkspaceHeader />
       <Heading
         title={isManagement ? "Attendance overview" : "Take attendance"}
