@@ -2,7 +2,7 @@
 
 import { Suspense, useEffect, useState } from "react";
 import { useRouter, useSearchParams } from "next/navigation";
-import { useForm } from "react-hook-form";
+import { useForm, useWatch } from "react-hook-form";
 import { standardSchemaResolver } from "@hookform/resolvers/standard-schema";
 import { ArrowLeftIcon, ArrowRightIcon, EyeIcon, EyeOffIcon, LockIcon, MailIcon, UserIcon } from "lucide-react";
 import { toast } from "sonner";
@@ -20,7 +20,7 @@ import {
 
 import { LoginShowcase } from "@/components/auth/login-showcase";
 import { PasswordStrengthMeter } from "@/components/auth/password-strength-meter";
-import { ThemeToggle } from "@/components/theme-toggle";
+import { SegmentedThemeToggle } from "@/components/auth/segmented-theme-toggle";
 import { Button } from "@/components/ui/button";
 import { Input } from "@/components/ui/input";
 import { Label } from "@/components/ui/label";
@@ -67,6 +67,8 @@ function LoginForm() {
     resolver: standardSchemaResolver(updatePasswordSchema),
     defaultValues: { password: "" },
   });
+  // Meter subscription (useWatch — render-safe per the React compiler lint).
+  const signUpPassword = useWatch({ control: signUp.control, name: "password" });
 
   // Redirect an already-authenticated user away from /login. Must run in an
   // effect — calling router.replace during render tries to update the Router
@@ -140,7 +142,7 @@ function LoginForm() {
             ClassPulse
           </div>
           <div className="ml-auto">
-            <ThemeToggle />
+            <SegmentedThemeToggle />
           </div>
         </div>
 
@@ -287,7 +289,7 @@ function LoginForm() {
                     )}
                   </button>
                 </div>
-                <PasswordStrengthMeter value={signUp.watch("password")} />
+                <PasswordStrengthMeter value={signUpPassword} />
                 {fieldError(signUp.formState.errors.password?.message)}
               </div>
               <Button
