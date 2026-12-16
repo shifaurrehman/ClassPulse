@@ -220,7 +220,7 @@ export function CreateSchoolDialog({
             <Button
               type="button"
               variant="outline"
-              className="h-10 rounded-xl border-ink-primary/15 px-4"
+              className="h-10 rounded-xl border-ink-primary/15 bg-subtle px-4 dark:border-ink-primary/15 dark:bg-ink-primary/5 dark:hover:bg-ink-primary/10"
               onClick={() => onOpenChange(false)}
             >
               Cancel
