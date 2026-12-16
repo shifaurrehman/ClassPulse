@@ -206,6 +206,10 @@
   }
   body {
     @apply bg-background text-foreground;
+    /* Page-wide theme fade (mock parity) — body only; surfaces snap. */
+    transition:
+      background-color 0.3s ease,
+      color 0.3s ease;
   }
   html {
     @apply font-sans;
