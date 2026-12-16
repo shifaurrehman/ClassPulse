@@ -4,7 +4,7 @@
 |---|---|
 | **Status** | ✅ Decided launch model (product owner, 2026-12-14); validate with pilot schools |
 | **Audience** | Product, sales, implementation |
-| **Basis** | Public competitor pricing pages reviewed 2026-12-14 |
+| **Basis** | Public competitor pricing pages reviewed 2026-12-14; DeskOS re-verified 2026-12-16 (pre-launch audit §3.2) |
 | **Scope** | Pakistan launch; commercial policy only, not billing implementation |
 
 ## The model in one line
@@ -55,7 +55,7 @@ Do not advertise fees, parent/student portals, exams, messaging, push notificati
 
 ## Why this position
 
-A flat PKR 10 per student is below every observed per-student rate in the market (entry bands sit at PKR 20+), and the package structure mirrors the capacity-band packaging Pakistani schools already know (PakSchooling sells 75/150/300/600/1,000 bands). One unit price keeps the quote arithmetic trivial for sales: **students × 10**, monthly; **× 10 months** if annual.
+As of 2026-12-16, price no longer differentiates us from the market floor: DeskOS's live page lists a standard rate of PKR 10 per active student — identical to ours (re-verified row below). The defensible wedge is **time-to-value and support intimacy** — a 15-minute setup, no training sessions, no IT department — the axis where a 56-module suite with separately quoted implementation is a weakness, and where a free tier's self-setup burden bites. The packaging keeps what Pakistani schools already know (capacity bands, like PakSchooling's 75/150/300/600/1,000), and one unit price keeps the quote arithmetic trivial for sales: **students × 10**, monthly; **× 10 months** if annual.
 
 ## Decisions still open (flag before publishing prices)
 
@@ -69,15 +69,15 @@ A flat PKR 10 per student is below every observed per-student rate in the market
 
 ## Competitor snapshot
 
-Prices below are copied from the publicly accessible pages on the review date. They are competitor claims, not independently verified offers; pages may change.
+Prices below are copied from the publicly accessible pages on the review date. They are competitor claims, not independently verified offers; pages may change. The DeskOS row was re-verified 2026-12-16 (pre-launch audit §3.2 — its live page now lists a standard rate of PKR 10); the other rows remain as of the original 2026-12-14 review.
 
 | Product | Publicly listed Pakistan pricing | Packaging / notable terms |
 |---|---|---|
-| [DeskOS](https://deskosapp.com/pricing) | Basic PKR 20, Standard PKR 30, Premium PKR 50 per active student/month | Monthly PKR billing; feature tiers, hosting and mobile apps included; implementation quoted separately. |
+| [DeskOS](https://deskosapp.com/pricing) | Standard **PKR 10** per active student/month; capacity bands 2,000 / 2,500 / 3,350 / 4,250 / 5,500 per month (700+ students → **PKR 8**) — as of 2026-12-16 | Monthly PKR billing; feature tiers, hosting and mobile apps included; implementation quoted separately. |
 | [PakSchooling](https://www.pakschooling.com/pricing) | PKR 1,500/month up to 75 students; PKR 3,000/150; PKR 6,000/300; PKR 9,000/600; PKR 15,000/1,000; Enterprise custom | Capacity-based tiers, 30-day trial with no card, bank transfer or cash; annual payment advertises four months free. |
 | [Edusuite](https://edusuite.pk/pricing-and-plans/) | Standard PKR 30, Pro PKR 50, Enterprise PKR 70, Ultimate PKR 100 per student/month | Feature tiers; the page also advertises yearly packages, up to 10% off, and separately quotes starter/pro annual totals for up to 300 students. Its monthly and annual descriptions are not fully consistent, so confirm directly before using annual rates as a benchmark. |
 
-Against this table, ClassPulse undercuts the nearest per-student rate (DeskOS Basic, 20) by half and prices the 75-student band at **half** of PakSchooling's (750 vs. 1,500).
+Reading the table (as of the dates noted above): at PKR 10 we sit at parity with DeskOS's standard rate, and the audit's price simulation (§3.2) shows we are the cheapest-or-tied paid option only up to ~700 students — beyond that, DeskOS's 700+ band (PKR 8) wins on price. That scale boundary is a fact to manage through the volume-taper rule in the review triggers below, not a marketing claim; nothing on the public pricing page references competitors.
 
 ## Implementation (v1 — AD-24)
 
@@ -91,3 +91,5 @@ Revisit the model after the first 5–10 paying schools, or sooner if:
 - Pilot schools consistently reject the price or accept at materially higher prices.
 - The OQ-P1…P4 decisions above need to be closed before publishing prices.
 - A new product capability supports a genuine, customer-valued tier (e.g. reports exports, portals).
+
+**Volume taper — pre-committed rule (2026-12-17, audit §4.1):** at the 5–10-paying-school review, if **≥2 paying schools exceed 250 students**, introduce a taper — **PKR 10 up to 250 students, PKR 8 beyond** — applied to custom plans and any future package sizing alike. Until then the flat PKR 10 stands: the audit's simulation shows DeskOS's 700+ band (PKR 8) undercuts a flat 10 only above ~700 students, and repricing before the first paying customer optimizes nothing.
