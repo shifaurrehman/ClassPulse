@@ -11,6 +11,16 @@ async function enterDemoValleySchool(page: import("@playwright/test").Page) {
   await page.waitForURL(/\/s\/[0-9a-f-]+\/dashboard/);
 }
 
+// The root route is the public landing for logged-out visitors (#42); a
+// signed-in session must still land in-app.
+test("signed-in root route redirects to the schools list", async ({ page }) => {
+  test.setTimeout(150_000); // first-compile of the / route in dev
+
+  await page.goto("/");
+  await page.waitForURL(/\/schools/);
+  await expect(page).toHaveURL(/\/schools/);
+});
+
 test("principal dashboard renders seeded KPIs and teacher summary", async ({ page }) => {
   await enterDemoValleySchool(page);
 
