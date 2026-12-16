@@ -13,13 +13,15 @@ runs:
 
     - name: Workaround postgrest v17.1 tag mismatch
       # CLI 3.6.0 pins public.ecr.aws/supabase/postgrest:v17.1, which no
-      # registry serves (upstream publishes v17.1-middleware). Retag locally
-      # when the pinned tag is unavailable.
+      # registry serves (upstream publishes v17.1-middleware — same image,
+      # digest-verified). Retag locally when the pinned tag is unavailable.
+      # Pull the fallback from ECR Public: Docker Hub (the old source) now
+      # rejects anonymous pulls on shared CI runners (PR #62 CI, 2026-12-16).
       shell: bash
       run: |
         docker pull public.ecr.aws/supabase/postgrest:v17.1 || {
-          docker pull supabase/postgrest:v17.1-middleware
-          docker tag supabase/postgrest:v17.1-middleware public.ecr.aws/supabase/postgrest:v17.1
+          docker pull public.ecr.aws/supabase/postgrest:v17.1-middleware
+          docker tag public.ecr.aws/supabase/postgrest:v17.1-middleware public.ecr.aws/supabase/postgrest:v17.1
         }
 
     - name: Start local stack
