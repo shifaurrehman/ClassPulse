@@ -1,217 +1,154 @@
 "use client";
 
+import { LogOutIcon, PlusIcon } from "lucide-react";
 import { useState } from "react";
-import { useRouter } from "next/navigation";
-import { useForm, useWatch } from "react-hook-form";
-import { standardSchemaResolver } from "@hookform/resolvers/standard-schema";
-import { useMutation, useQueryClient } from "@tanstack/react-query";
 import { toast } from "sonner";
 
-import {
-  parseClassPulseError,
-  qk,
-  roleLabel,
-  webRoutes,
-  type CreateSchoolInput,
-  createSchoolSchema,
-  type Role,
-  TIMEZONES,
-} from "@classpulse/shared";
-
+import { SegmentedThemeToggle } from "@/components/auth/segmented-theme-toggle";
+import { CreateSchoolDialog } from "@/components/schools/create-school-dialog";
+import { SchoolsEmptyState } from "@/components/schools/empty-state";
+import { SchoolCard } from "@/components/schools/school-card";
 import { Button } from "@/components/ui/button";
-import { ThemeToggle } from "@/components/theme-toggle";
-import {
-  Card,
-  CardContent,
-  CardDescription,
-  CardHeader,
-  CardTitle,
-} from "@/components/ui/card";
-import {
-  Dialog,
-  DialogContent,
-  DialogDescription,
-  DialogFooter,
-  DialogHeader,
-  DialogTitle,
-  DialogTrigger,
-} from "@/components/ui/dialog";
-import { Input } from "@/components/ui/input";
-import { Label } from "@/components/ui/label";
-import {
-  Select,
-  SelectContent,
-  SelectItem,
-  SelectTrigger,
-  SelectValue,
-} from "@/components/ui/select";
+import { Skeleton } from "@/components/ui/skeleton";
 import { useAuth } from "@/lib/auth-context";
-import { useClearSchoolCache, useMySchools } from "@/lib/api";
-import { getSupabaseBrowserClient } from "@/lib/supabase/client";
+import { useMySchools } from "@/lib/api";
 
-function SchoolCard({ membership }: { membership: { id: string; role: Role; school: { id: string; name: string; timezone: string } } }) {
-  const router = useRouter();
-  const clearCache = useClearSchoolCache();
-  return (
-    <Card
-      className="cursor-pointer transition-colors hover:border-primary/60"
-      onClick={() => {
-        // FR-SCHOOL-06: entering a workspace clears the previous caches
-        clearCache();
-        router.push(webRoutes.dashboard(membership.school.id));
-      }}
-    >
-      <CardHeader className="pb-2">
-        <CardTitle className="text-base">{membership.school.name}</CardTitle>
-        <CardDescription>
-          {roleLabel(membership.role)} · {membership.school.timezone}
-        </CardDescription>
-      </CardHeader>
-      <CardContent className="text-sm text-muted-foreground">Open workspace →</CardContent>
-    </Card>
-  );
-}
+/** Mock's demo schools — preview-only, clearly Sample-marked, never navigate. */
+const SAMPLE_SCHOOLS = [
+  {
+    schoolId: "sample-demo-valley",
+    name: "Demo Valley School",
+    timezone: "Asia/Karachi",
+    role: "principal" as const,
+    footerNote: "4 classes · 16 students",
+  },
+  {
+    schoolId: "sample-lahore-grammar",
+    name: "Lahore Grammar North",
+    timezone: "Asia/Karachi",
+    role: "teacher" as const,
+    footerNote: "2 assigned classes",
+  },
+];
 
-function CreateSchoolDialog() {
-  const router = useRouter();
-  const queryClient = useQueryClient();
-  const supabase = getSupabaseBrowserClient();
-  const [open, setOpen] = useState(false);
-
-  const form = useForm<CreateSchoolInput>({
-    resolver: standardSchemaResolver(createSchoolSchema),
-    defaultValues: {
-      name: "",
-      timezone: typeof Intl !== "undefined"
-        ? (Intl.DateTimeFormat().resolvedOptions().timeZone ?? "UTC") // OQ-02
-        : "UTC",
-    },
-  });
-  const timezone = useWatch({ control: form.control, name: "timezone" });
-
-  const create = useMutation({
-    mutationFn: async (values: CreateSchoolInput) => {
-      const { data, error } = await supabase.rpc("create_school", {
-        p_name: values.name,
-        p_timezone: values.timezone,
-      });
-      if (error) throw error;
-      return data;
-    },
-    onSuccess: (school) => {
-      queryClient.invalidateQueries({ queryKey: qk.schools });
-      toast.success(`${school.name} is ready.`);
-      setOpen(false);
-      form.reset();
-      router.push(webRoutes.dashboard(school.id));
-    },
-    onError: (err) => {
-      toast.error(parseClassPulseError(err).message);
-    },
-  });
-
-  return (
-    <Dialog open={open} onOpenChange={setOpen}>
-      <DialogTrigger asChild>
-        <Button>Create a School</Button>
-      </DialogTrigger>
-      <DialogContent>
-        <DialogHeader>
-          <DialogTitle>Create a School</DialogTitle>
-          <DialogDescription>
-            You become its Principal. An academic year for the current calendar year is created automatically.
-          </DialogDescription>
-        </DialogHeader>
-        <form
-          onSubmit={form.handleSubmit((values) => create.mutateAsync(values))}
-          className="space-y-3"
-          noValidate
-        >
-          <div className="space-y-1.5">
-            <Label htmlFor="school-name">School name</Label>
-            <Input id="school-name" placeholder="Green Valley School" {...form.register("name")} />
-            {form.formState.errors.name && (
-              <p className="text-xs text-destructive">{form.formState.errors.name.message}</p>
-            )}
-          </div>
-          <div className="space-y-1.5">
-            <Label>Timezone</Label>
-            <Select
-              value={timezone}
-              onValueChange={(v) => form.setValue("timezone", v)}
-            >
-              <SelectTrigger>
-                <SelectValue placeholder="Select timezone" />
-              </SelectTrigger>
-              <SelectContent className="max-h-64">
-                {TIMEZONES.map((tz) => (
-                  <SelectItem key={tz} value={tz}>
-                    {tz}
-                  </SelectItem>
-                ))}
-              </SelectContent>
-            </Select>
-            <p className="text-[11px] text-muted-foreground">
-              Attendance can only be submitted on the School&apos;s local date (AR-08).
-            </p>
-          </div>
-          <DialogFooter>
-            <Button type="submit" disabled={create.isPending}>
-              {create.isPending ? "Creating…" : "Create School"}
-            </Button>
-          </DialogFooter>
-        </form>
-      </DialogContent>
-    </Dialog>
-  );
+function memberSince(iso: string): string {
+  return `Member since ${new Date(`${iso}T00:00:00Z`).toLocaleDateString("en-US", {
+    month: "short",
+    year: "numeric",
+    timeZone: "UTC",
+  })}`;
 }
 
 export default function SchoolsPage() {
   const { session, loading, signOut } = useAuth();
   const { data: memberships, isLoading } = useMySchools();
+  const [createOpen, setCreateOpen] = useState(false);
+  const [preview, setPreview] = useState(false);
+
+  const email = session?.user?.email ?? "your email";
+  const hasSchools = (memberships ?? []).length > 0;
+  const showEmptyState = !loading && !isLoading && !hasSchools;
 
   return (
-    <div className="min-h-screen">
-      <header className="border-b">
-        <div className="mx-auto flex max-w-4xl items-center justify-between px-4 py-3">
-          <span className="font-semibold">ClassPulse</span>
-          <div className="flex items-center gap-3 text-sm text-muted-foreground">
-            <ThemeToggle />
-            <span>{session?.user?.email}</span>
-            <Button variant="ghost" size="sm" onClick={() => void signOut()}>
+    <div className="flex min-h-screen flex-col">
+      {/* Topbar */}
+      <header className="sticky top-0 z-20 border-b border-line bg-surface">
+        <div className="mx-auto flex h-16 w-full max-w-[1080px] items-center justify-between px-4 sm:px-8">
+          <span className="flex items-center gap-2.5 text-[16.5px] font-bold tracking-tight text-ink-primary">
+            <span className="grid size-7 place-items-center rounded-lg border border-brand/30 bg-brand-soft">
+              <span className="size-[7px] rounded-full bg-brand shadow-[0_0_10px_var(--brand-primary)]" />
+            </span>
+            ClassPulse
+          </span>
+          <div className="flex items-center gap-3">
+            <SegmentedThemeToggle />
+            <span className="hidden items-center gap-2.5 rounded-full border border-line bg-subtle py-1 pr-3 pl-1.25 text-[12.5px] text-ink-secondary sm:flex">
+              <span className="grid size-6 place-items-center rounded-full border border-brand/30 bg-brand-soft text-[11px] font-bold text-brand-text">
+                {email.slice(0, 1).toUpperCase()}
+              </span>
+              {email}
+            </span>
+            <Button
+              variant="outline"
+              size="sm"
+              className="h-8.5 gap-1.5 px-3 text-[12.5px]"
+              onClick={() => void signOut()}
+            >
+              <LogOutIcon aria-hidden="true" className="size-3.5" />
               Sign out
             </Button>
           </div>
         </div>
       </header>
 
-      <main className="mx-auto max-w-4xl space-y-6 px-4 py-8">
-        <div className="flex items-center justify-between">
+      {/* Main */}
+      <main className="mx-auto w-full max-w-[1080px] flex-1 px-4 pt-10 pb-16 sm:px-8">
+        <div className="mb-7 flex flex-wrap items-end justify-between gap-4">
           <div>
-            <h1 className="text-2xl font-semibold">My Schools</h1>
-            <p className="text-sm text-muted-foreground">
-              Your Schools and your role in each.
+            <h1 className="font-display text-[26px] font-bold tracking-tight text-ink-primary">
+              My Schools
+            </h1>
+            <p className="mt-1 text-sm text-ink-secondary">
+              Select an institution workspace to manage attendance, or create a new school
             </p>
           </div>
-          <CreateSchoolDialog />
+          <div className="flex items-center gap-2.5">
+            {showEmptyState && (
+              <Button variant="outline" onClick={() => setPreview((v) => !v)}>
+                {preview ? "Reset to empty state" : "Preview with sample school"}
+              </Button>
+            )}
+            <Button
+              className="gap-1.5 transition-transform hover:-translate-y-0.5 active:translate-y-0"
+              onClick={() => setCreateOpen(true)}
+            >
+              <PlusIcon aria-hidden="true" className="size-[15px]" />
+              Create a School
+            </Button>
+          </div>
         </div>
 
         {loading || isLoading ? (
-          <p className="text-sm text-muted-foreground">Loading…</p>
-        ) : (memberships ?? []).length === 0 ? (
-          <Card>
-            <CardContent className="py-10 text-center text-sm text-muted-foreground">
-              You don&apos;t belong to any School yet. Create one, or ask a Principal to invite you by email.
-            </CardContent>
-          </Card>
-        ) : (
-          <div className="grid gap-4 sm:grid-cols-2">
+          <div className="grid gap-4 md:grid-cols-2">
+            <Skeleton className="h-[148px] rounded-[14px]" />
+            <Skeleton className="h-[148px] rounded-[14px]" />
+          </div>
+        ) : hasSchools ? (
+          <div className="grid gap-4 md:grid-cols-2">
             {(memberships ?? []).map((m) => (
-              <SchoolCard key={m.id} membership={m} />
+              <SchoolCard
+                key={m.id}
+                schoolId={m.school.id}
+                name={m.school.name}
+                timezone={m.school.timezone}
+                role={m.role}
+                footerNote={memberSince(m.created_at)}
+              />
             ))}
           </div>
+        ) : preview ? (
+          <div className="grid gap-4 md:grid-cols-2">
+            {SAMPLE_SCHOOLS.map((s) => (
+              <SchoolCard
+                key={s.schoolId}
+                {...s}
+                sample
+                onSampleClick={() =>
+                  toast.info("Preview only — create a school to get started.")
+                }
+              />
+            ))}
+          </div>
+        ) : (
+          <SchoolsEmptyState
+            email={email}
+            onCreate={() => setCreateOpen(true)}
+            onPreview={() => setPreview(true)}
+          />
         )}
       </main>
+
+      <CreateSchoolDialog open={createOpen} onOpenChange={setCreateOpen} />
     </div>
   );
 }
