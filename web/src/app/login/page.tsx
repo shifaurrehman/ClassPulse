@@ -4,7 +4,7 @@ import { Suspense, useEffect, useState } from "react";
 import { useRouter, useSearchParams } from "next/navigation";
 import { useForm } from "react-hook-form";
 import { standardSchemaResolver } from "@hookform/resolvers/standard-schema";
-import { ArrowRightIcon, EyeIcon, EyeOffIcon, LockIcon, MailIcon } from "lucide-react";
+import { ArrowLeftIcon, ArrowRightIcon, EyeIcon, EyeOffIcon, LockIcon, MailIcon, UserIcon } from "lucide-react";
 import { toast } from "sonner";
 
 import {
@@ -19,6 +19,7 @@ import {
 } from "@classpulse/shared";
 
 import { LoginShowcase } from "@/components/auth/login-showcase";
+import { PasswordStrengthMeter } from "@/components/auth/password-strength-meter";
 import { ThemeToggle } from "@/components/theme-toggle";
 import { Button } from "@/components/ui/button";
 import { Input } from "@/components/ui/input";
@@ -30,7 +31,7 @@ type Mode = "signin" | "signup" | "reset" | "update";
 
 const MODE_COPY: Record<Mode, { title: string; subtitle: string }> = {
   signin: { title: "Welcome back", subtitle: "Sign in to your school workspace" },
-  signup: { title: "Create your account", subtitle: "Set up the account that will own your school" },
+  signup: { title: "Create your account", subtitle: "Start managing school attendance with ClassPulse" },
   reset: { title: "Reset your password", subtitle: "We'll email you a secure reset link" },
   update: { title: "Choose a new password", subtitle: "Secure your account with a fresh password" },
 };
@@ -129,7 +130,7 @@ function LoginForm() {
 
   return (
     <div className="grid min-h-screen bg-canvas lg:grid-cols-[1.1fr_0.9fr]">
-      <LoginShowcase />
+      <LoginShowcase variant={mode === "signup" ? "signup" : "signin"} />
 
       {/* Auth panel */}
       <section className="relative flex flex-col justify-between px-6 py-8 sm:px-12">
@@ -225,24 +226,68 @@ function LoginForm() {
             <form onSubmit={onSignUp} className="flex flex-col gap-4.5" noValidate>
               <div className="flex flex-col gap-1.5">
                 <Label htmlFor="su-name">Display name</Label>
-                <Input id="su-name" autoComplete="name" className="h-11 bg-canvas" {...signUp.register("display_name")} />
+                <div className="relative">
+                  <UserIcon
+                    aria-hidden="true"
+                    className="pointer-events-none absolute top-1/2 left-3 size-4 -translate-y-1/2 text-ink-muted"
+                  />
+                  <Input
+                    id="su-name"
+                    autoComplete="name"
+                    placeholder="e.g., Shifa Ur Rehman"
+                    className="h-11 bg-canvas pl-10"
+                    {...signUp.register("display_name")}
+                  />
+                </div>
                 {fieldError(signUp.formState.errors.display_name?.message)}
               </div>
               <div className="flex flex-col gap-1.5">
                 <Label htmlFor="su-email">Email</Label>
-                <Input id="su-email" type="email" autoComplete="email" className="h-11 bg-canvas" {...signUp.register("email")} />
+                <div className="relative">
+                  <MailIcon
+                    aria-hidden="true"
+                    className="pointer-events-none absolute top-1/2 left-3 size-4 -translate-y-1/2 text-ink-muted"
+                  />
+                  <Input
+                    id="su-email"
+                    type="email"
+                    autoComplete="email"
+                    placeholder="you@school.edu"
+                    className="h-11 bg-canvas pl-10"
+                    {...signUp.register("email")}
+                  />
+                </div>
                 {fieldError(signUp.formState.errors.email?.message)}
               </div>
               <div className="flex flex-col gap-1.5">
                 <Label htmlFor="su-password">Password</Label>
-                <Input
-                  id="su-password"
-                  type="password"
-                  autoComplete="new-password"
-                  className="h-11 bg-canvas"
-                  {...signUp.register("password")}
-                />
-                <p className="text-[11px] text-ink-muted">At least 8 characters.</p>
+                <div className="relative">
+                  <LockIcon
+                    aria-hidden="true"
+                    className="pointer-events-none absolute top-1/2 left-3 size-4 -translate-y-1/2 text-ink-muted"
+                  />
+                  <Input
+                    id="su-password"
+                    type={showPassword ? "text" : "password"}
+                    autoComplete="new-password"
+                    placeholder="Create a strong password"
+                    className="h-11 bg-canvas pr-10 pl-10"
+                    {...signUp.register("password")}
+                  />
+                  <button
+                    type="button"
+                    aria-label={showPassword ? "Hide password" : "Show password"}
+                    className="absolute top-1/2 right-2.5 grid -translate-y-1/2 place-items-center p-1 text-ink-muted hover:text-ink-primary"
+                    onClick={() => setShowPassword((v) => !v)}
+                  >
+                    {showPassword ? (
+                      <EyeOffIcon aria-hidden="true" className="size-4" />
+                    ) : (
+                      <EyeIcon aria-hidden="true" className="size-4" />
+                    )}
+                  </button>
+                </div>
+                <PasswordStrengthMeter value={signUp.watch("password")} />
                 {fieldError(signUp.formState.errors.password?.message)}
               </div>
               <Button
@@ -300,13 +345,16 @@ function LoginForm() {
           )}
 
           {mode !== "signin" ? (
-            <button
-              type="button"
-              className="mt-5 text-sm text-ink-secondary hover:underline"
-              onClick={() => setMode("signin")}
-            >
-              ← Back to sign in
-            </button>
+            <div className="mt-5 text-center">
+              <button
+                type="button"
+                className="inline-flex items-center gap-1.5 rounded-lg px-3 py-1.5 text-[13.5px] font-medium text-ink-secondary transition-colors hover:bg-subtle hover:text-ink-primary"
+                onClick={() => setMode("signin")}
+              >
+                <ArrowLeftIcon aria-hidden="true" className="size-[15px]" />
+                Back to sign in
+              </button>
+            </div>
           ) : (
             <div className="mt-7">
               <div className="my-5 flex items-center gap-3 text-xs text-ink-muted">
@@ -329,7 +377,9 @@ function LoginForm() {
         </div>
 
         <p className="text-center text-xs text-ink-muted">
-          Protected by encrypted session tokens &amp; school-scoped access controls
+          {mode === "signup"
+            ? "Your school data stays isolated with row-level tenant security"
+            : "Protected by encrypted session tokens & school-scoped access controls"}
         </p>
       </section>
     </div>
