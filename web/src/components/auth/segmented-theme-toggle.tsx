@@ -23,15 +23,16 @@ export function SegmentedThemeToggle() {
 
   return (
     <div
-      className="relative inline-flex rounded-full border border-line bg-elevated/60 p-[3px] backdrop-blur-md"
+      className="relative inline-flex rounded-full border border-line bg-subtle/70 p-[3px] backdrop-blur-md dark:bg-elevated/60"
       aria-label="Color theme"
     >
-      {/* Glass thumb — slides under the active side (30px per slot). */}
+      {/* Glass thumb — slides under the active side (30px per slot). Light
+       *  mode: white glass over the warm-gray capsule (mock's #f3f1ec). */}
       <span
         aria-hidden="true"
         className={cn(
           "absolute top-[3px] left-[3px] h-[26px] w-[30px] rounded-full",
-          "border border-white/50 bg-gradient-to-b from-white/85 to-white/55 shadow-card backdrop-blur-sm",
+          "border border-white/60 bg-gradient-to-b from-white/90 to-white/70 shadow-card backdrop-blur-sm",
           "dark:border-white/10 dark:from-white/15 dark:to-white/5",
           "transition-transform duration-300 [transition-timing-function:cubic-bezier(0.34,1.4,0.64,1)]",
           isDark && "translate-x-[30px]",
