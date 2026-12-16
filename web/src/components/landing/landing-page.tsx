@@ -10,9 +10,9 @@ import {
 
 import { cn } from "cn";
 
-import { SegmentedThemeToggle } from "@/components/auth/segmented-theme-toggle";
 import { CoreLoop } from "@/components/landing/core-loop";
 import { ProductPreviews } from "@/components/landing/product-previews";
+import { SiteFooter, SiteNav, SIGNUP_HREF } from "@/components/landing/site-chrome";
 import { Button } from "@/components/ui/button";
 
 /** Public landing (issue #42). Server-rendered on the Ivy Emerald & Warm
@@ -26,8 +26,6 @@ import { Button } from "@/components/ui/button";
  *  (see login-showcase); app surfaces keep shadow-card. */
 const HERO_SHADOW =
   "shadow-[0_20px_45px_rgba(28,25,23,0.08)] dark:shadow-[0_24px_60px_rgba(0,0,0,0.55)]";
-
-const SIGNUP_HREF = "/login?mode=signup" as const;
 
 const VALUE_PROPS = [
   {
@@ -58,7 +56,7 @@ const SUBMISSIONS = [
 export function LandingPage() {
   return (
     <div className="flex min-h-screen flex-col bg-canvas">
-      <LandingNav />
+      <SiteNav />
       <main className="flex-1">
         <Hero />
         <ValueTrio />
@@ -68,38 +66,6 @@ export function LandingPage() {
       </main>
       <SiteFooter />
     </div>
-  );
-}
-
-function LandingNav() {
-  return (
-    <header className="border-b border-line">
-      <div className="mx-auto flex max-w-6xl items-center justify-between gap-4 px-6 py-4 sm:px-8">
-        <Link
-          href="/"
-          aria-label="ClassPulse home"
-          className="flex items-center gap-2.5 text-[18px] font-bold tracking-tight text-ink-primary"
-        >
-          <span className="grid size-8 place-items-center rounded-[9px] border border-brand/30 bg-brand-soft">
-            <span className="size-[7px] rounded-full bg-brand shadow-[0_0_10px_var(--brand-primary)]" />
-          </span>
-          ClassPulse
-        </Link>
-
-        <div className="flex items-center gap-2.5 sm:gap-3.5">
-          <Link
-            href="/login"
-            className="hidden rounded-lg px-3 py-2 text-[13.5px] font-medium text-ink-secondary transition-colors hover:bg-subtle hover:text-ink-primary sm:block"
-          >
-            Sign in
-          </Link>
-          <SegmentedThemeToggle />
-          <Button asChild size="lg" className="h-9 px-4 text-[13px]">
-            <Link href={SIGNUP_HREF}>Get started</Link>
-          </Button>
-        </div>
-      </div>
-    </header>
   );
 }
 
@@ -304,66 +270,3 @@ function FinalCta() {
   );
 }
 
-function SiteFooter() {
-  return (
-    <footer className="border-t border-line">
-      <div className="mx-auto flex max-w-6xl flex-col gap-6 px-6 py-10 sm:px-8 md:flex-row md:items-start md:justify-between">
-        <div className="max-w-xs">
-          <div className="flex items-center gap-2.5 text-[15px] font-bold tracking-tight text-ink-primary">
-            <span className="grid size-7 place-items-center rounded-[8px] border border-brand/30 bg-brand-soft">
-              <span className="size-[6px] rounded-full bg-brand" />
-            </span>
-            ClassPulse
-          </div>
-          <p className="mt-3 text-[13px] leading-relaxed text-ink-muted">
-            School attendance, effortlessly taken. Built for schools and
-            tuition centres.
-          </p>
-        </div>
-
-        {/* In-page anchors + auth links only — /pricing (#43), /install (#44)
-            and the demo school (#51) drop into this list when their routes
-            exist (issue #42: no dead links). */}
-        <nav aria-label="Footer">
-          <ul className="flex flex-wrap gap-x-6 gap-y-2 text-[13px]">
-            <li>
-              <a
-                href="#product"
-                className="text-ink-secondary transition-colors hover:text-ink-primary"
-              >
-                The product
-              </a>
-            </li>
-            <li>
-              <a
-                href="#how-it-works"
-                className="text-ink-secondary transition-colors hover:text-ink-primary"
-              >
-                How it works
-              </a>
-            </li>
-            <li>
-              <Link
-                href="/login"
-                className="text-ink-secondary transition-colors hover:text-ink-primary"
-              >
-                Sign in
-              </Link>
-            </li>
-            <li>
-              <Link href={SIGNUP_HREF} className="font-semibold text-brand-text hover:underline">
-                Create account
-              </Link>
-            </li>
-          </ul>
-        </nav>
-      </div>
-
-      <div className="border-t border-line">
-        <div className="tabular mx-auto flex max-w-6xl px-6 py-5 text-xs text-ink-muted sm:px-8">
-          <span>© 2026 ClassPulse. All rights reserved.</span>
-        </div>
-      </div>
-    </footer>
-  );
-}
