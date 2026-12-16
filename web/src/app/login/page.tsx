@@ -165,7 +165,7 @@ function LoginForm() {
                     type="email"
                     autoComplete="email"
                     placeholder="you@school.edu"
-                    className="pl-10"
+                    className="h-11 bg-canvas pl-10"
                     {...signIn.register("email")}
                   />
                 </div>
@@ -192,7 +192,7 @@ function LoginForm() {
                     type={showPassword ? "text" : "password"}
                     autoComplete="current-password"
                     placeholder="Enter your password"
-                    className="pr-10 pl-10"
+                    className="h-11 bg-canvas pr-10 pl-10"
                     {...signIn.register("password")}
                   />
                   <button
@@ -212,7 +212,7 @@ function LoginForm() {
               </div>
               <Button
                 type="submit"
-                className="w-full gap-2"
+                className="w-full gap-2 transition-transform hover:-translate-y-0.5 active:translate-y-0"
                 disabled={signIn.formState.isSubmitting}
               >
                 Sign in to workspace
@@ -225,12 +225,12 @@ function LoginForm() {
             <form onSubmit={onSignUp} className="flex flex-col gap-4.5" noValidate>
               <div className="flex flex-col gap-1.5">
                 <Label htmlFor="su-name">Display name</Label>
-                <Input id="su-name" autoComplete="name" {...signUp.register("display_name")} />
+                <Input id="su-name" autoComplete="name" className="h-11 bg-canvas" {...signUp.register("display_name")} />
                 {fieldError(signUp.formState.errors.display_name?.message)}
               </div>
               <div className="flex flex-col gap-1.5">
                 <Label htmlFor="su-email">Email</Label>
-                <Input id="su-email" type="email" autoComplete="email" {...signUp.register("email")} />
+                <Input id="su-email" type="email" autoComplete="email" className="h-11 bg-canvas" {...signUp.register("email")} />
                 {fieldError(signUp.formState.errors.email?.message)}
               </div>
               <div className="flex flex-col gap-1.5">
@@ -239,6 +239,7 @@ function LoginForm() {
                   id="su-password"
                   type="password"
                   autoComplete="new-password"
+                  className="h-11 bg-canvas"
                   {...signUp.register("password")}
                 />
                 <p className="text-[11px] text-ink-muted">At least 8 characters.</p>
@@ -246,7 +247,7 @@ function LoginForm() {
               </div>
               <Button
                 type="submit"
-                className="w-full gap-2"
+                className="w-full gap-2 transition-transform hover:-translate-y-0.5 active:translate-y-0"
                 disabled={signUp.formState.isSubmitting}
               >
                 Create account
@@ -259,13 +260,13 @@ function LoginForm() {
             <form onSubmit={onReset} className="flex flex-col gap-4.5" noValidate>
               <div className="flex flex-col gap-1.5">
                 <Label htmlFor="rs-email">Email</Label>
-                <Input id="rs-email" type="email" autoComplete="email" {...reset.register("email")} />
+                <Input id="rs-email" type="email" autoComplete="email" className="h-11 bg-canvas" {...reset.register("email")} />
                 {fieldError(reset.formState.errors.email?.message)}
               </div>
               <Button
                 type="submit"
                 variant="outline"
-                className="w-full gap-2"
+                className="w-full gap-2 transition-transform hover:-translate-y-0.5 active:translate-y-0"
                 disabled={reset.formState.isSubmitting}
               >
                 Send reset link
@@ -282,13 +283,14 @@ function LoginForm() {
                   id="up-password"
                   type="password"
                   autoComplete="new-password"
+                  className="h-11 bg-canvas"
                   {...updatePassword.register("password")}
                 />
                 {fieldError(updatePassword.formState.errors.password?.message)}
               </div>
               <Button
                 type="submit"
-                className="w-full gap-2"
+                className="w-full gap-2 transition-transform hover:-translate-y-0.5 active:translate-y-0"
                 disabled={updatePassword.formState.isSubmitting}
               >
                 Update password
