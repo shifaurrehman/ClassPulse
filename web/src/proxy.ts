@@ -32,7 +32,7 @@ export async function proxy(request: NextRequest) {
 
   const { pathname } = request.nextUrl;
   // /install (#44) joins this set when its route ships.
-  const publicPaths = new Set(["/login", "/invite", "/", "/pricing"]);
+  const publicPaths = new Set(["/login", "/invite", "/", "/pricing", "/privacy", "/terms"]);
   const isPublic = publicPaths.has(pathname);
 
   if (!session && !isPublic) {

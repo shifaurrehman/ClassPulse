@@ -21,6 +21,7 @@ One account can belong to many Schools, with a different role in each. Principal
 | [GLOSSARY.md](00-foundation/GLOSSARY.md) | ✅ | Canonical terms and the naming registry |
 | [PRICING_STRATEGY.md](00-foundation/PRICING_STRATEGY.md) | ✅ | Launch pricing model (post-MVP GTM policy; billing still D01) |
 | [PRICING_STRATEGY.md](00-foundation/PRICING_STRATEGY.md) | ✅ | What launch pricing is recommended, and what did competitors publish? |
+| [DPA_TEMPLATE.md](00-foundation/DPA_TEMPLATE.md) | ✅ | One-page data processing agreement for schools that ask (issue #46) |
 
 ### 01 — Architecture
 
