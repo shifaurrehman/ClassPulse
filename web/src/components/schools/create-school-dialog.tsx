@@ -3,7 +3,6 @@
 import {
   AlertCircleIcon,
   CheckIcon,
-  ClockIcon,
   GlobeIcon,
   InfoIcon,
   Loader2Icon,
@@ -177,7 +176,7 @@ export function CreateSchoolDialog({
               id="school-name"
               placeholder="e.g., Green Valley School"
               maxLength={100}
-              className="h-11 rounded-xl bg-canvas"
+              className="h-11 rounded-xl border-ink-primary/15 bg-canvas"
               {...form.register("name")}
             />
             {form.formState.errors.name && (
@@ -202,7 +201,7 @@ export function CreateSchoolDialog({
                 className="pointer-events-none absolute inset-y-0 left-3.5 my-auto size-4 text-ink-muted"
               />
               <Select value={timezone} onValueChange={(v) => form.setValue("timezone", v)}>
-                <SelectTrigger className="h-11 rounded-xl bg-canvas pl-10">
+                <SelectTrigger className="h-11 w-full rounded-xl border-ink-primary/15 bg-canvas pl-10">
                   <SelectValue placeholder="Select timezone" />
                 </SelectTrigger>
                 <SelectContent className="max-h-64">
@@ -214,15 +213,6 @@ export function CreateSchoolDialog({
                 </SelectContent>
               </Select>
             </div>
-            <p className="flex items-start gap-2 pt-1 text-xs text-ink-secondary">
-              <ClockIcon aria-hidden="true" className="mt-0.5 size-3.5 shrink-0 text-ink-muted" />
-              <span>
-                Attendance can only be submitted on the school&apos;s local date
-                <span className="ml-1 inline-block rounded border border-line bg-subtle px-1.5 py-px font-mono text-[10.5px] text-ink-secondary">
-                  AR-08
-                </span>
-              </span>
-            </p>
           </div>
 
           {/* Actions — inline divider row, right-aligned */}
@@ -230,7 +220,7 @@ export function CreateSchoolDialog({
             <Button
               type="button"
               variant="outline"
-              className="h-10 rounded-xl px-4"
+              className="h-10 rounded-xl border-ink-primary/15 px-4"
               onClick={() => onOpenChange(false)}
             >
               Cancel
