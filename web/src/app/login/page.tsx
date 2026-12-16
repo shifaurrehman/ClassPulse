@@ -4,6 +4,7 @@ import { Suspense, useEffect, useState } from "react";
 import { useRouter, useSearchParams } from "next/navigation";
 import { useForm } from "react-hook-form";
 import { standardSchemaResolver } from "@hookform/resolvers/standard-schema";
+import { ArrowRightIcon, EyeIcon, EyeOffIcon, LockIcon, MailIcon } from "lucide-react";
 import { toast } from "sonner";
 
 import {
@@ -17,20 +18,22 @@ import {
   type UpdatePasswordInput,
 } from "@classpulse/shared";
 
+import { LoginShowcase } from "@/components/auth/login-showcase";
+import { ThemeToggle } from "@/components/theme-toggle";
 import { Button } from "@/components/ui/button";
-import {
-  Card,
-  CardContent,
-  CardDescription,
-  CardHeader,
-  CardTitle,
-} from "@/components/ui/card";
 import { Input } from "@/components/ui/input";
 import { Label } from "@/components/ui/label";
 import { useAuth } from "@/lib/auth-context";
 import { getSupabaseBrowserClient } from "@/lib/supabase/client";
 
 type Mode = "signin" | "signup" | "reset" | "update";
+
+const MODE_COPY: Record<Mode, { title: string; subtitle: string }> = {
+  signin: { title: "Welcome back", subtitle: "Sign in to your school workspace" },
+  signup: { title: "Create your account", subtitle: "Set up the account that will own your school" },
+  reset: { title: "Reset your password", subtitle: "We'll email you a secure reset link" },
+  update: { title: "Choose a new password", subtitle: "Secure your account with a fresh password" },
+};
 
 function LoginForm() {
   const router = useRouter();
@@ -41,6 +44,7 @@ function LoginForm() {
     if (params.get("update") === "1") return "update";
     return params.get("reset") === "1" ? "reset" : "signin";
   });
+  const [showPassword, setShowPassword] = useState(false);
   const supabase = getSupabaseBrowserClient();
 
   const signIn = useForm<SignInInput>({
@@ -76,7 +80,6 @@ function LoginForm() {
   const onSignIn = signIn.handleSubmit(async (values) => {
     const { error } = await supabase.auth.signInWithPassword(values);
     if (error) {
-      // FR-AUTH-05: generic, non-enumerating message
       toast.error("Invalid email or password.");
       return;
     }
@@ -94,9 +97,8 @@ function LoginForm() {
       toast.error("Couldn't create the account. Try a different email or password.");
       return;
     }
-    toast.success("Account created.");
-    router.replace(next);
-    router.refresh();
+    toast.success("Account created. You can sign in now.");
+    setMode("signin");
   });
 
   const onReset = reset.handleSubmit(async (values) => {
@@ -107,7 +109,7 @@ function LoginForm() {
       toast.error("Couldn't send the reset email. Please try again.");
       return;
     }
-    toast.success("If that email exists, a reset link is on its way.");
+    toast.success("Reset link sent. Check your email.");
     setMode("signin");
   });
 
@@ -122,89 +124,159 @@ function LoginForm() {
     router.refresh();
   });
 
+  const fieldError = (message: string | undefined) =>
+    message ? <p className="text-xs text-destructive">{message}</p> : null;
+
   return (
-    <div className="flex min-h-screen items-center justify-center p-4">
-      <Card className="w-full max-w-sm">
-        <CardHeader>
-          <CardTitle className="text-xl">ClassPulse</CardTitle>
-          <CardDescription>
-            {mode === "signin" && "Sign in to your Schools"}
-            {mode === "signup" && "Create your account"}
-            {mode === "reset" && "Reset your password"}
-            {mode === "update" && "Choose a new password"}
-          </CardDescription>
-        </CardHeader>
-        <CardContent className="space-y-4">
+    <div className="grid min-h-screen bg-canvas lg:grid-cols-[1.1fr_0.9fr]">
+      <LoginShowcase />
+
+      {/* Auth panel */}
+      <section className="relative flex flex-col justify-between px-6 py-8 sm:px-12">
+        <div className="flex items-center justify-between">
+          <div className="flex items-center gap-2 text-base font-bold tracking-tight text-ink-primary lg:invisible">
+            <span className="size-[7px] rounded-full bg-brand shadow-[0_0_10px_var(--brand-primary)]" />
+            ClassPulse
+          </div>
+          <div className="ml-auto">
+            <ThemeToggle />
+          </div>
+        </div>
+
+        <div className="mx-auto my-0 w-full max-w-[400px] py-10">
+          <div className="mb-6">
+            <h2 className="font-display text-[26px] font-bold tracking-tight text-ink-primary">
+              {MODE_COPY[mode].title}
+            </h2>
+            <p className="mt-1.5 text-sm text-ink-secondary">{MODE_COPY[mode].subtitle}</p>
+          </div>
+
           {mode === "signin" && (
-            <form onSubmit={onSignIn} className="space-y-3" noValidate>
-              <div className="space-y-1.5">
-                <Label htmlFor="si-email">Email</Label>
-                <Input id="si-email" type="email" autoComplete="email" {...signIn.register("email")} />
-                {signIn.formState.errors.email && (
-                  <p className="text-xs text-destructive">{signIn.formState.errors.email.message}</p>
-                )}
+            <form onSubmit={onSignIn} className="flex flex-col gap-4.5" noValidate>
+              <div className="flex flex-col gap-1.5">
+                <Label htmlFor="si-email">Email address</Label>
+                <div className="relative">
+                  <MailIcon
+                    aria-hidden="true"
+                    className="pointer-events-none absolute top-1/2 left-3 size-4 -translate-y-1/2 text-ink-muted"
+                  />
+                  <Input
+                    id="si-email"
+                    type="email"
+                    autoComplete="email"
+                    placeholder="you@school.edu"
+                    className="pl-10"
+                    {...signIn.register("email")}
+                  />
+                </div>
+                {fieldError(signIn.formState.errors.email?.message)}
               </div>
-              <div className="space-y-1.5">
-                <Label htmlFor="si-password">Password</Label>
-                <Input id="si-password" type="password" autoComplete="current-password" {...signIn.register("password")} />
-                {signIn.formState.errors.password && (
-                  <p className="text-xs text-destructive">{signIn.formState.errors.password.message}</p>
-                )}
+              <div className="flex flex-col gap-1.5">
+                <div className="flex items-center justify-between">
+                  <Label htmlFor="si-password">Password</Label>
+                  <button
+                    type="button"
+                    className="text-[12.5px] font-medium text-brand-text hover:underline"
+                    onClick={() => setMode("reset")}
+                  >
+                    Forgot password?
+                  </button>
+                </div>
+                <div className="relative">
+                  <LockIcon
+                    aria-hidden="true"
+                    className="pointer-events-none absolute top-1/2 left-3 size-4 -translate-y-1/2 text-ink-muted"
+                  />
+                  <Input
+                    id="si-password"
+                    type={showPassword ? "text" : "password"}
+                    autoComplete="current-password"
+                    placeholder="Enter your password"
+                    className="pr-10 pl-10"
+                    {...signIn.register("password")}
+                  />
+                  <button
+                    type="button"
+                    aria-label={showPassword ? "Hide password" : "Show password"}
+                    className="absolute top-1/2 right-2.5 grid -translate-y-1/2 place-items-center p-1 text-ink-muted hover:text-ink-primary"
+                    onClick={() => setShowPassword((v) => !v)}
+                  >
+                    {showPassword ? (
+                      <EyeOffIcon aria-hidden="true" className="size-4" />
+                    ) : (
+                      <EyeIcon aria-hidden="true" className="size-4" />
+                    )}
+                  </button>
+                </div>
+                {fieldError(signIn.formState.errors.password?.message)}
               </div>
-              <Button type="submit" className="w-full" disabled={signIn.formState.isSubmitting}>
-                Sign in
+              <Button
+                type="submit"
+                className="w-full gap-2"
+                disabled={signIn.formState.isSubmitting}
+              >
+                Sign in to workspace
+                <ArrowRightIcon aria-hidden="true" className="size-4" />
               </Button>
             </form>
           )}
 
           {mode === "signup" && (
-            <form onSubmit={onSignUp} className="space-y-3" noValidate>
-              <div className="space-y-1.5">
+            <form onSubmit={onSignUp} className="flex flex-col gap-4.5" noValidate>
+              <div className="flex flex-col gap-1.5">
                 <Label htmlFor="su-name">Display name</Label>
                 <Input id="su-name" autoComplete="name" {...signUp.register("display_name")} />
-                {signUp.formState.errors.display_name && (
-                  <p className="text-xs text-destructive">{signUp.formState.errors.display_name.message}</p>
-                )}
+                {fieldError(signUp.formState.errors.display_name?.message)}
               </div>
-              <div className="space-y-1.5">
+              <div className="flex flex-col gap-1.5">
                 <Label htmlFor="su-email">Email</Label>
                 <Input id="su-email" type="email" autoComplete="email" {...signUp.register("email")} />
-                {signUp.formState.errors.email && (
-                  <p className="text-xs text-destructive">{signUp.formState.errors.email.message}</p>
-                )}
+                {fieldError(signUp.formState.errors.email?.message)}
               </div>
-              <div className="space-y-1.5">
+              <div className="flex flex-col gap-1.5">
                 <Label htmlFor="su-password">Password</Label>
-                <Input id="su-password" type="password" autoComplete="new-password" {...signUp.register("password")} />
-                <p className="text-[11px] text-muted-foreground">At least 8 characters.</p>
-                {signUp.formState.errors.password && (
-                  <p className="text-xs text-destructive">{signUp.formState.errors.password.message}</p>
-                )}
+                <Input
+                  id="su-password"
+                  type="password"
+                  autoComplete="new-password"
+                  {...signUp.register("password")}
+                />
+                <p className="text-[11px] text-ink-muted">At least 8 characters.</p>
+                {fieldError(signUp.formState.errors.password?.message)}
               </div>
-              <Button type="submit" className="w-full" disabled={signUp.formState.isSubmitting}>
+              <Button
+                type="submit"
+                className="w-full gap-2"
+                disabled={signUp.formState.isSubmitting}
+              >
                 Create account
+                <ArrowRightIcon aria-hidden="true" className="size-4" />
               </Button>
             </form>
           )}
 
           {mode === "reset" && (
-            <form onSubmit={onReset} className="space-y-3" noValidate>
-              <div className="space-y-1.5">
+            <form onSubmit={onReset} className="flex flex-col gap-4.5" noValidate>
+              <div className="flex flex-col gap-1.5">
                 <Label htmlFor="rs-email">Email</Label>
                 <Input id="rs-email" type="email" autoComplete="email" {...reset.register("email")} />
-                {reset.formState.errors.email && (
-                  <p className="text-xs text-destructive">{reset.formState.errors.email.message}</p>
-                )}
+                {fieldError(reset.formState.errors.email?.message)}
               </div>
-              <Button type="submit" variant="outline" className="w-full" disabled={reset.formState.isSubmitting}>
+              <Button
+                type="submit"
+                variant="outline"
+                className="w-full gap-2"
+                disabled={reset.formState.isSubmitting}
+              >
                 Send reset link
+                <ArrowRightIcon aria-hidden="true" className="size-4" />
               </Button>
             </form>
           )}
 
           {mode === "update" && (
-            <form onSubmit={onUpdatePassword} className="space-y-3" noValidate>
-              <div className="space-y-1.5">
+            <form onSubmit={onUpdatePassword} className="flex flex-col gap-4.5" noValidate>
+              <div className="flex flex-col gap-1.5">
                 <Label htmlFor="up-password">New password</Label>
                 <Input
                   id="up-password"
@@ -212,45 +284,52 @@ function LoginForm() {
                   autoComplete="new-password"
                   {...updatePassword.register("password")}
                 />
-                {updatePassword.formState.errors.password && (
-                  <p className="text-xs text-destructive">
-                    {updatePassword.formState.errors.password.message}
-                  </p>
-                )}
+                {fieldError(updatePassword.formState.errors.password?.message)}
               </div>
               <Button
                 type="submit"
-                className="w-full"
+                className="w-full gap-2"
                 disabled={updatePassword.formState.isSubmitting}
               >
                 Update password
+                <ArrowRightIcon aria-hidden="true" className="size-4" />
               </Button>
             </form>
           )}
 
-          <div className="flex flex-col gap-1 text-sm">
-            {mode !== "signin" && (
-              <button type="button" className="text-muted-foreground hover:underline" onClick={() => setMode("signin")}>
-                ← Back to sign in
-              </button>
-            )}
-            {mode === "signin" && (
-              <>
-                <button type="button" className="hover:underline" onClick={() => setMode("signup")}>
-                  New here? Create an account
-                </button>
+          {mode !== "signin" ? (
+            <button
+              type="button"
+              className="mt-5 text-sm text-ink-secondary hover:underline"
+              onClick={() => setMode("signin")}
+            >
+              ← Back to sign in
+            </button>
+          ) : (
+            <div className="mt-7">
+              <div className="my-5 flex items-center gap-3 text-xs text-ink-muted">
+                <span className="h-px flex-1 bg-line" />
+                New to ClassPulse?
+                <span className="h-px flex-1 bg-line" />
+              </div>
+              <p className="text-center text-[13.5px] text-ink-secondary">
+                Setting up a new school?
                 <button
                   type="button"
-                  className="text-muted-foreground hover:underline"
-                  onClick={() => setMode("reset")}
+                  className="ml-1 font-semibold text-ink-primary hover:text-brand-text hover:underline"
+                  onClick={() => setMode("signup")}
                 >
-                  Forgot your password?
+                  Create an account
                 </button>
-              </>
-            )}
-          </div>
-        </CardContent>
-      </Card>
+              </p>
+            </div>
+          )}
+        </div>
+
+        <p className="text-center text-xs text-ink-muted">
+          Protected by encrypted session tokens &amp; school-scoped access controls
+        </p>
+      </section>
     </div>
   );
 }
