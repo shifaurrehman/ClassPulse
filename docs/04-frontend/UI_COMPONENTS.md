@@ -37,7 +37,8 @@ Never raw `bg-white` / `text-gray-900` / slate-only styles without a `dark:` cou
 | `settings/` (F19) | `about-` / `account-` / `appearance-` / `school-section` (first three tested) |
 | `attendance/` | `teacher-attendance-panel` (AD-19 submission UI) |
 | root | `theme-toggle` · `providers` |
-| `auth/` | `login-showcase` — split-screen /login marketing panel (static product preview; no live-data claims) |
+| `auth/` | `login-showcase` — split-screen /login marketing panel (static product preview; no live-data claims) · `segmented-theme-toggle` (glass sliding thumb) · `password-strength-meter` |
+| `schools/` | `school-card` (tested; Sample-marked preview variant) · `empty-state` (tested; hero + 3-step strip) · `create-school-dialog` |
 
 ## Mobile inventory (`mobile/src/components`)
 

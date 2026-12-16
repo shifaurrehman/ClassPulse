@@ -16,7 +16,7 @@ The as-built Next.js app: route tree, the school shell pattern, and what each sc
 | Route | Type | Visible to | What it does |
 |---|---|---|---|
 | `/login` | client | public | split-screen sign-in — marketing showcase panel (static product preview) beside the auth form; sign in / sign up / password reset / update (`?reset=1`, `?update=1`, `?next=`; RHF + shared schemas), icon-inset inputs with password toggle, theme toggle |
-| `/schools` | client | authed | My Schools cards (Memberships) + Create School dialog (name + timezone, AD-01) |
+| `/schools` | client | authed | topbar (brand · glass theme toggle · account chip · sign out) + My Schools: school cards (role pill, timezone, member-since footer) · empty state (hero + 3-step strip + **sample-school preview** — clearly Sample-marked, never navigates) + Create School modal (name + timezone, AD-01) |
 | `/invite` | client | public+token | accept invitation; prompts sign-in when logged out; `email_mismatch` handled explicitly |
 | `/s/[schoolId]` layout | **server** | members only | re-verifies Membership + resolves role per request; non-members → `/schools`; renders the shell |
 | `…/dashboard` | client | all | KPI tiles, trend chart, activity feed (principal) / my classes (teacher) |
