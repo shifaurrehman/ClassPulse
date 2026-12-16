@@ -1,6 +1,7 @@
 "use client";
 
 import { CheckIcon, CopyIcon, MonitorIcon } from "lucide-react";
+import Link from "next/link";
 import { useState } from "react";
 import { toast } from "sonner";
 
@@ -97,6 +98,24 @@ export function AboutSection({
           </dd>
         </div>
       </dl>
+
+      {/* Legal links (issue #45: policy linked from Settings) */}
+      <div className="border-t border-line px-5.5 py-3.5 text-[12px] text-ink-muted">
+        ClassPulse:{" "}
+        <Link
+          href="/privacy"
+          className="font-medium text-ink-secondary transition-colors hover:text-ink-primary hover:underline"
+        >
+          Privacy policy
+        </Link>
+        <span aria-hidden="true"> · </span>
+        <Link
+          href="/terms"
+          className="font-medium text-ink-secondary transition-colors hover:text-ink-primary hover:underline"
+        >
+          Terms of service
+        </Link>
+      </div>
     </Card>
   );
 }

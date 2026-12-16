@@ -95,6 +95,22 @@ export function SiteFooter() {
             </li>
             <li>
               <Link
+                href="/privacy"
+                className="text-ink-secondary transition-colors hover:text-ink-primary"
+              >
+                Privacy
+              </Link>
+            </li>
+            <li>
+              <Link
+                href="/terms"
+                className="text-ink-secondary transition-colors hover:text-ink-primary"
+              >
+                Terms
+              </Link>
+            </li>
+            <li>
+              <Link
                 href="/login"
                 className="text-ink-secondary transition-colors hover:text-ink-primary"
               >

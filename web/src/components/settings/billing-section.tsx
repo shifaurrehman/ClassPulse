@@ -1,6 +1,7 @@
 "use client";
 
 import { useState } from "react";
+import Link from "next/link";
 import { useMutation, useQueryClient } from "@tanstack/react-query";
 import { toast } from "sonner";
 
@@ -213,7 +214,15 @@ export function BillingSection({ schoolId, role }: { schoolId: string; role: Rol
                 <div className="flex items-center justify-between gap-3">
                   <p className="text-xs text-muted-foreground">
                     Selecting starts a new period today and issues a pending invoice (due in{" "}
-                    {s.grace_days} days). Switching replaces an unpaid period; paid periods are final.
+                    {s.grace_days} days). Switching replaces an unpaid period; paid periods are
+                    final. Subject to the{" "}
+                    <Link
+                      href="/terms"
+                      className="font-medium text-brand-text hover:underline"
+                    >
+                      Terms of service
+                    </Link>
+                    .
                   </p>
                   <Button
                     size="sm"
