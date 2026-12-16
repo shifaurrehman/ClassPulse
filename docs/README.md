@@ -77,6 +77,7 @@ One account can belong to many Schools, with a different role in each. Principal
 | Document | Status |
 |---|---|
 | [POST_MVP_ROADMAP.md](09-future/POST_MVP_ROADMAP.md) · [TECHNICAL_DEBT.md](09-future/TECHNICAL_DEBT.md) | ✅ (living documents) |
+| [PRE_LAUNCH_AUDIT.md](09-future/PRE_LAUNCH_AUDIT.md) | ✅ (2026-12-16 — point-in-time; competitor data as-of that date) |
 
 ### Audit
 
