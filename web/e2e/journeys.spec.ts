@@ -101,7 +101,7 @@ test.describe("teacher", () => {
     await page.goto("/login");
     await page.locator('input[type="email"]').fill("taylor@demo.test");
     await page.locator('input[type="password"]').fill("demo-password-1");
-    await page.getByRole("button", { name: "Sign in" }).click();
+    await page.getByRole("button", { name: /sign in/i }).click();
     await page.waitForSelector("text=My Schools");
     await page.getByText("Demo Valley School").first().click();
     await page.waitForURL(/\/dashboard/);

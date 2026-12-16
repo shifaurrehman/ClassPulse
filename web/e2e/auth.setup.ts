@@ -10,7 +10,7 @@ setup("authenticate as principal", async ({ page }) => {
   await page.goto("/login");
   await page.locator('input[type="email"]').fill("principal@demo.test");
   await page.locator('input[type="password"]').fill("demo-password-1");
-  await page.getByRole("button", { name: "Sign in" }).click();
+  await page.getByRole("button", { name: /sign in/i }).click();
   await page.waitForSelector("text=My Schools", { timeout: 30_000 });
 
   await mkdir(STATE_DIR, { recursive: true });
