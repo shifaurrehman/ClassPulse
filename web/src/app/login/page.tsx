@@ -41,8 +41,10 @@ function LoginForm() {
   const params = useSearchParams();
   const next = params.get("next") ?? "/schools";
   const { session, loading } = useAuth();
+  // ?mode=signup opens the signup flow directly (landing-page CTA, #42).
   const [mode, setMode] = useState<Mode>(() => {
     if (params.get("update") === "1") return "update";
+    if (params.get("mode") === "signup") return "signup";
     return params.get("reset") === "1" ? "reset" : "signin";
   });
   const [showPassword, setShowPassword] = useState(false);
