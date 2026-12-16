@@ -212,11 +212,11 @@
       color 0.3s ease;
   }
 
-/* Dialog entrance (mocks: school-creation.html) — fade + rise + settle. */
+/* Dialog entrance (mock: gemini-code "Improved Modal UI") — fade + rise + settle. */
 @keyframes modal-pop {
   from {
     opacity: 0;
-    transform: translateY(10px) scale(0.98);
+    transform: translateY(8px) scale(0.96);
   }
   to {
     opacity: 1;
