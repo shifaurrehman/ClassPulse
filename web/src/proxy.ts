@@ -31,7 +31,9 @@ export async function proxy(request: NextRequest) {
   } = await supabase.auth.getSession();
 
   const { pathname } = request.nextUrl;
-  const isPublic = pathname === "/login" || pathname === "/invite" || pathname === "/";
+  // /install (#44) joins this set when its route ships.
+  const publicPaths = new Set(["/login", "/invite", "/", "/pricing"]);
+  const isPublic = publicPaths.has(pathname);
 
   if (!session && !isPublic) {
     const url = request.nextUrl.clone();
