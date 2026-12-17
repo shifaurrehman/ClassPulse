@@ -100,3 +100,20 @@ export const selectPlanSchema = z.object({
   billing_cycle: z.enum(BILLING_CYCLES),
 });
 export type SelectPlanInput = z.infer<typeof selectPlanSchema>;
+
+/** Transfer narration reference for MANUAL collection (issue #53): derived
+ *  from the school + invoice so the operator can reconcile a bank transfer
+ *  against the pending invoice (scripts/billing/pending.sh prints the same
+ *  string). Short, uppercase, unambiguous for a bank app's reference field. */
+export function paymentReference(schoolId: string, invoiceId: string): string {
+  return `CP-${schoolId.slice(0, 8)}-${invoiceId.slice(0, 8)}`.toUpperCase();
+}
+
+/** Bank details for the "How to pay" block — sourced from platform env
+ *  (web NEXT_PUBLIC_*, mobile EXPO_PUBLIC_*), never hardcoded per school.
+ *  Undefined parts render the onboarding-contact fallback. */
+export interface PaymentDetails {
+  bank: string;
+  title: string;
+  account: string;
+}

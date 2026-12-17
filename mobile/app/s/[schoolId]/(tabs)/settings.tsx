@@ -10,6 +10,7 @@ import {
   newPasswordSchema,
   displayNameSchema,
   parseClassPulseError,
+  paymentReference,
   planPrice,
   PLAN_PRESETS,
   qk,
@@ -37,6 +38,7 @@ import { WorkspaceHeader } from "@/components/workspace-header";
 import { ConfirmDialog } from "@/components/dialog";
 import { PickerField } from "@/components/picker-field";
 import { useBillingStatus, useInvoices } from "@/lib/api";
+import { getPaymentDetails } from "@/lib/payment-config";
 import { useAuth } from "@/lib/auth-context";
 import { useSchoolStore } from "@/lib/school-store";
 import { useSchoolId } from "@/lib/use-school-id";
@@ -311,6 +313,7 @@ function BillingSection({ schoolId, isPrincipal }: { schoolId: string; isPrincip
   const invoices = useInvoices(schoolId);
   const supabase = getSupabaseClient();
   const queryClient = useQueryClient();
+  const paymentDetails = getPaymentDetails();
   const [seats, setSeats] = useState<number | null>(null);
   const [customSeats, setCustomSeats] = useState("");
   const [cycle, setCycle] = useState<BillingCycle>("monthly");
@@ -384,6 +387,42 @@ function BillingSection({ schoolId, isPrincipal }: { schoolId: string; isPrincip
           </Text>
         ) : null}
       </View>
+
+      {/* How to pay (issue #53) — manual collection made self-explanatory.
+          Bank details come from EXPO_PUBLIC_* env (never hardcoded per
+          school); the reference matches the operator's reconciliation
+          report (scripts/billing/pending.sh). */}
+      {invoice ? (
+        <View className="gap-1 rounded-lg bg-slate-50 p-3 dark:bg-slate-900">
+          <Text className="text-xs font-semibold text-slate-900 dark:text-slate-100">
+            How to pay
+          </Text>
+          {paymentDetails ? (
+            <>
+              <Text className="text-xs text-slate-600 dark:text-slate-400">
+                {paymentDetails.bank} · {paymentDetails.title}
+              </Text>
+              <Text className="text-xs font-semibold tabular-nums text-slate-900 dark:text-slate-100">
+                {paymentDetails.account}
+              </Text>
+            </>
+          ) : (
+            <Text className="text-xs text-slate-600 dark:text-slate-400">
+              Your ClassPulse contact will share bank details during onboarding.
+            </Text>
+          )}
+          <Text className="text-xs text-slate-500 dark:text-slate-400">
+            Transfer reference:{" "}
+            <Text className="font-semibold tabular-nums text-slate-900 dark:text-slate-100">
+              {paymentReference(schoolId, invoice.id)}
+            </Text>
+          </Text>
+          <Text className="text-xs leading-relaxed text-slate-500 dark:text-slate-400">
+            After paying, WhatsApp the transfer receipt to your ClassPulse contact — payments
+            are recorded within 24 hours and your school unblocks instantly.
+          </Text>
+        </View>
+      ) : null}
 
       {isPrincipal ? (
         <>

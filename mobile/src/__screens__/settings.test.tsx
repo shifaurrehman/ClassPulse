@@ -28,6 +28,11 @@ jest.mock("@/lib/auth-context", () => ({
   }),
 }));
 
+const mockPaymentDetails = jest.fn();
+jest.mock("@/lib/payment-config", () => ({
+  getPaymentDetails: () => mockPaymentDetails(),
+}));
+
 jest.mock("@/lib/supabase", () => ({
   getSupabaseClient: () => ({ rpc: jest.fn(), from: jest.fn(), auth: { updateUser: jest.fn() } }),
 }));
@@ -111,5 +116,62 @@ describe("SettingsScreen (F19 on mobile, AD-25)", () => {
     const screen = await renderScreen(<SettingsScreen />);
     expect(screen.queryByText("Save school changes")).toBeNull();
     expect(screen.queryByText("Confirm plan")).toBeNull();
+  });
+
+  it("shows how to pay on the pending invoice when bank details are configured (#53)", async () => {
+    useSchoolStore.getState().setActive({
+      schoolId: SCHOOL_ID,
+      schoolName: "Demo Valley School",
+      role: "principal",
+      timezone: "Asia/Karachi",
+    });
+    mockPaymentDetails.mockReturnValue({
+      bank: "Meezan Bank",
+      title: "ClassPulse Collections",
+      account: "PK00MEZN0000000000123456",
+    });
+    mockBillingStatus.mockReturnValue({
+      data: {
+        ...billing("past_due"),
+        days_remaining: 5,
+        current_invoice: {
+          id: "inv1", amount: 750, status: "pending", due_date: "2026-12-24",
+          period_start: "2026-12-15", period_end: "2027-01-14",
+        },
+      } as SchoolBillingStatus,
+      isLoading: false,
+    });
+    const screen = await renderScreen(<SettingsScreen />);
+    expect(screen.getByText("How to pay")).toBeTruthy();
+    expect(screen.getByText("Meezan Bank · ClassPulse Collections")).toBeTruthy();
+    expect(screen.getByText("PK00MEZN0000000000123456")).toBeTruthy();
+    // Reconciliation reference derived from school + invoice ids.
+    expect(screen.getByText("CP-EE1F0EBB-INV1")).toBeTruthy();
+    expect(screen.getByText(/WhatsApp the transfer receipt/i)).toBeTruthy();
+  });
+
+  it("falls back to the onboarding contact when bank details are unset (#53)", async () => {
+    useSchoolStore.getState().setActive({
+      schoolId: SCHOOL_ID,
+      schoolName: "Demo Valley School",
+      role: "principal",
+      timezone: "Asia/Karachi",
+    });
+    mockPaymentDetails.mockReturnValue(null);
+    mockBillingStatus.mockReturnValue({
+      data: {
+        ...billing("past_due"),
+        days_remaining: 5,
+        current_invoice: {
+          id: "inv1", amount: 750, status: "pending", due_date: "2026-12-24",
+          period_start: "2026-12-15", period_end: "2027-01-14",
+        },
+      } as SchoolBillingStatus,
+      isLoading: false,
+    });
+    const screen = await renderScreen(<SettingsScreen />);
+    expect(screen.getByText(/will share bank details during onboarding/i)).toBeTruthy();
+    // The reference still renders — reconciliation works even pre-config.
+    expect(screen.getByText("CP-EE1F0EBB-INV1")).toBeTruthy();
   });
 });
