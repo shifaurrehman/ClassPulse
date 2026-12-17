@@ -41,6 +41,7 @@ jobs:
 
       - name: Show recent builds (quota context before spending minutes)
         run: npx -y eas-cli build:list --platform ${{ inputs.platform }} --limit 5 --non-interactive
+        working-directory: mobile
         env:
           EXPO_TOKEN: ${{ secrets.EXPO_TOKEN }}
 
