@@ -16,7 +16,7 @@ Everything below is 🔜 **post-MVP** by definition. Sequencing is a recommendat
 | **Sending domain + verified sender** | AD-23 tail, billing reminders | Purchase a domain, verify in Resend, `supabase secrets set INVITATION_FROM_EMAIL=…` — invitations then reach arbitrary inboxes (today only the account owner's). Prerequisite for any email feature. |
 | **EAS store builds** | scaffolded, never run | `eas.json` profiles exist (`development` / `preview` / `production`); first run needs `eas login`, then internal testing tracks before store review. |
 | **Bulk CSV import** (students/classes) | D12 | Onboarding more than a handful of students by hand is the first wall a real school hits. Parse client-side, create via existing RPC/write paths; keep RLS as the enforcer. |
-| **Fees & invoices for schools** | D02 | Today billing is the SaaS's own subscription (AD-24). A school-side fees module (fee structures, student invoices, payments) is the natural commercial extension — manual collection first, mirroring AD-24's stance. |
+| **Fees & invoices for schools** | D02 | Today billing is the SaaS's own subscription (AD-24). A school-side fees module (fee structures, student invoices, payments) is the natural commercial extension — manual collection first, mirroring AD-24's stance. **Spec merged (F21, issue #56, AD-28): [05-features/FEES.md](../05-features/FEES.md)** — build in the 90-day window; design-partner school validates OQ-F1…F4 before the migration. |
 
 ## Mid term — deepen the daily workflow
 
