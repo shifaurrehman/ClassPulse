@@ -13,7 +13,7 @@ Define exactly what the 48-hour MVP contains and, just as importantly, what it d
 
 ## In scope — the MVP + post-MVP extension features
 
-Surfaces: **W** = web, **M** = mobile. Feature IDs `F01`–`F20` are referenced throughout the documentation (`F17`–`F20` are the registered post-MVP scope extensions).
+Surfaces: **W** = web, **M** = mobile. Feature IDs `F01`–`F20` are referenced throughout the documentation (`F17`–`F20` are the registered post-MVP scope extensions; **F21** is spec-only — issue #56, build in the 90-day window).
 
 | ID | Feature | Actors | Surface | Done when |
 |---|---|---|---|---|
@@ -37,6 +37,7 @@ Surfaces: **W** = web, **M** = mobile. Feature IDs `F01`–`F20` are referenced 
 | F18 | Reports (AD-20 follow-up, restructured AD-26) | Principal, Vice Principal | W, M | Read-model reports over client-side aggregations of RLS reads (no new RPCs/tables), organized as three tabs with drill-downs: **Classes** (all-classes comparison + individual class report with session log), **Students** (at-risk table with low-attendance flag < 90% + individual student report with day-by-day timeline), **Teachers** (all-teachers attendance + submission discipline + individual teacher report). Preset + custom date ranges; exports scoped to the visible tab/filters/drill-down — CSV and PDF generated client-side on web, mobile gets view + CSV share. PDF export stays web-only (AD-25). |
 | F19 | Settings (AD-21) | All members | W, M | Sectioned settings page: Account (display name via `profiles_update_self`, password change via Supabase auth), Appearance (light/dark/system), School profile (name + timezone via `schools_update_principal`, principals only, timezone behind a confirmation), and read-only school/role/year info. No new RPCs, tables, or write paths. The appearance toggle stays web-only — mobile follows the system theme (AD-25). |
 | F20 | Billing foundation (AD-24) | Principal (writes), All members (status) | W, M, DB | Linear PKR 10/student plans (packages 750/1,500/2,500 + custom), 1-month trial auto-created with the School, annual = 2 months free on everything, grace ladder (default 10 days) with countdown banners, `school_blocked` on attendance submissions only when unpaid past grace, operator-side payment recording (`scripts/billing/record-payment.sh`), manual bank/cash collection — no gateway. |
+| F21 | School-side fees — **spec only** (issue #56, AD-28; 🕘 build in the 90-day window) | Principal, Vice Principal (teachers denied at RLS) | W, M, DB | Fee heads + per-class×year assignments, idempotent per-period invoice issuing with snapshot pricing, append-only payment recording (**paid derived, never stored**), derived defaulter reporting — **reporting-only: no fee state ever blocks anything**, and the per-invoice PDF/CSV share artifact reaches parents via the school's own WhatsApp. Manual collection first (no gateway — dated P2); separate domain from the SaaS subscription. Spec: [05-features/FEES.md](../05-features/FEES.md); planned tables/RPCs registered in GLOSSARY. |
 
 Deliberate boundary decisions inside these features (all adopted defaults, see [ASSUMPTIONS_AND_CONSTRAINTS.md](ASSUMPTIONS_AND_CONSTRAINTS.md#4-adopted-defaults-register)): academic years are auto-created at School creation with no management UI (AD-03); invitations create Teacher Memberships only (AD-05); corrections have no time window (AD-08); Teachers submit attendance on web too (AD-02 superseded by AD-25 platform parity); a `/invite` route exists on both apps (AD-12).
 
@@ -66,7 +67,7 @@ Consciously out of the MVP. Each item lists what the MVP does instead, so the bo
 | ID | Capability | MVP behavior instead |
 |---|---|---|
 | D01 | Billing & subscriptions | **Partially lifted (AD-24/F20):** plans, trial, invoices and grace-then-block enforcement exist (manual bank/cash collection, no gateway). Still deferred: payment processing/gateway, proration, email dunning. |
-| D02 | Fees & invoices | Nothing. No tables, no UI. |
+| D02 | Fees & invoices | 🕘 Spec merged (F21, issue #56 — [05-features/FEES.md](../05-features/FEES.md)): fee structures, student invoices, append-only payments, defaulter reporting; manual collection first (AD-28). **Dated commitment: build lands in the 90-day window** (Phase A migration → web → mobile/reach → design-partner beta at ≥2 schools). |
 | D03 | Parent portal | Parents do not exist as accounts; Students have no login. |
 | D04 | Student portal | Same as D03. |
 | D05 | Exams & grading | Attendance is the only recorded academic activity. |

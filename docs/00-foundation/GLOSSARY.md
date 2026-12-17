@@ -65,6 +65,17 @@ Fix the meaning of every domain term and the exact spelling of every canonical n
 
 No additional tables may be introduced in the MVP without an ADR and an update to this registry.
 
+#### Planned tables — school-side fees (F21 spec, issue #56; not built)
+
+Names locked early per the registry discipline; the build (planned migration `00012_fees.sql`) promotes these to the as-built list above. Sketches in [05-features/FEES.md](../05-features/FEES.md).
+
+| Planned table | One-line purpose |
+|---|---|
+| `fee_heads` | Named fee head per School (tuition, admission, exam…) with period type `monthly \| term \| one_time` and a default amount; archivable. |
+| `fee_assignments` | Head × Class × academic year with an explicit amount — the per-class fee structure. |
+| `student_fee_invoices` | One invoice per actively-enrolled student per period key; `amount` is a snapshot; **paid is derived** from payments, never stored. |
+| `fee_payments` | Append-only manual collection records (cash/bank) with recorded-by attribution; corrections are offsetting entries. |
+
 ### Roles and enums
 
 | Value domain | Values (exhaustive) |
@@ -94,6 +105,14 @@ Signatures and error contracts are specified in `02-database/RPC_FUNCTIONS.md` (
 | `class_day_summary` | Per-class summary for a date (or range): submitted flag + status counts. | Member of the School |
 | `select_school_plan` | End the trial / switch plan: set seats + billing cycle, start a new period, issue the pending invoice (AD-24). | Principal of the School |
 | `school_billing_status` | Effective billing state (trialing / grace / active / past_due / blocked), days remaining, plan facts, current invoice; performs lazy period rollover (AD-24). | Member of the School |
+
+#### Planned RPC functions — school-side fees (F21 spec, issue #56; not built)
+
+| Planned RPC | Purpose | Authorized caller |
+|---|---|---|
+| `issue_fee_invoices` | Create pending invoices for a period key across the given classes; idempotent per (student, period). | Principal or Vice Principal of the School |
+| `record_fee_payment` | Append one immutable payment; refresh the invoice's paid total (paid is derived). | Principal or Vice Principal of the School |
+| `fee_invoices_read` | Fee read-model: invoices with paid sums and student/class context (defaulter reporting derives from this — nothing about default is stored). | Principal or Vice Principal of the School |
 
 ### Edge Functions (1)
 

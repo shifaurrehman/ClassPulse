@@ -52,6 +52,7 @@ One account can belong to many Schools, with a different role in each. Principal
 | Document | Status |
 |---|---|
 | [AUTHENTICATION.md](05-features/AUTHENTICATION.md) · [SCHOOL_CREATION_AND_SWITCHING.md](05-features/SCHOOL_CREATION_AND_SWITCHING.md) · [CLASS_MANAGEMENT.md](05-features/CLASS_MANAGEMENT.md) · [STUDENT_MANAGEMENT.md](05-features/STUDENT_MANAGEMENT.md) · [TEACHER_MANAGEMENT.md](05-features/TEACHER_MANAGEMENT.md) · [TEACHER_ASSIGNMENTS.md](05-features/TEACHER_ASSIGNMENTS.md) · [ATTENDANCE.md](05-features/ATTENDANCE.md) · [DASHBOARDS_AND_REPORTING.md](05-features/DASHBOARDS_AND_REPORTING.md) | ✅ (as-built) |
+| [FEES.md](05-features/FEES.md) | 🕘 Spec (F21, issue #56, AD-28) — school-side fees; build in the 90-day window |
 
 ### 06 — Security
 
