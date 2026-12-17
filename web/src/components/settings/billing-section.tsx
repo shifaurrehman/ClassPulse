@@ -2,12 +2,14 @@
 
 import { useState } from "react";
 import Link from "next/link";
+import { CheckIcon, CopyIcon } from "lucide-react";
 import { useMutation, useQueryClient } from "@tanstack/react-query";
 import { toast } from "sonner";
 
 import {
   formatPkr,
   parseClassPulseError,
+  paymentReference,
   planPrice,
   PLAN_PRESETS,
   qk,
@@ -38,6 +40,7 @@ import {
   TableRow,
 } from "@/components/ui/table";
 import { useBillingStatus, useInvoices } from "@/lib/api";
+import { getPaymentDetails } from "@/lib/payment-config";
 import { getSupabaseBrowserClient } from "@/lib/supabase/client";
 
 /** Design-system status pairs: emerald / amber / red. */
@@ -89,6 +92,8 @@ export function BillingSection({ schoolId, role }: { schoolId: string; role: Rol
 
   const [seats, setSeats] = useState<number | null>(null);
   const [cycle, setCycle] = useState<BillingCycle>("monthly");
+  const [copiedReference, setCopiedReference] = useState(false);
+  const paymentDetails = getPaymentDetails();
   const effectiveSeats = seats ?? status.data?.seats ?? PLAN_PRESETS[0].seats;
 
   const selectPlan = useMutation({
@@ -156,6 +161,61 @@ export function BillingSection({ schoolId, role }: { schoolId: string; role: Rol
                 <div className="mt-1 flex items-center justify-between text-xs text-muted-foreground">
                   <span>Due {s.current_invoice.due_date}</span>
                   <span>{INVOICE_BADGE[s.current_invoice.status].label}</span>
+                </div>
+
+                {/* How to pay (issue #53) — manual collection made
+                    self-explanatory: bank details from env (never hardcoded
+                    per school), a reconciliation reference derived from the
+                    invoice, and the proof-of-payment path. */}
+                <div className="mt-3 border-t border-line pt-3">
+                  <p className="text-[13px] font-semibold text-ink-primary">How to pay</p>
+                  {paymentDetails ? (
+                    <>
+                      <p className="mt-1 text-xs text-ink-secondary">
+                        {paymentDetails.bank} · {paymentDetails.title}
+                      </p>
+                      <p className="tabular text-xs font-semibold text-ink-primary">
+                        {paymentDetails.account}
+                      </p>
+                    </>
+                  ) : (
+                    <p className="mt-1 text-xs text-ink-secondary">
+                      Your ClassPulse contact will share bank details during onboarding.
+                    </p>
+                  )}
+                  <div className="mt-1.5 flex flex-wrap items-center gap-2">
+                    <span className="text-xs text-ink-muted">Transfer reference:</span>
+                    <code className="tabular rounded-md border border-line bg-surface px-2 py-0.5 text-xs font-semibold text-ink-primary">
+                      {paymentReference(schoolId, s.current_invoice.id)}
+                    </code>
+                    <Button
+                      variant="outline"
+                      size="sm"
+                      className="h-6 shrink-0 gap-1 rounded-md px-2 text-[11px] font-medium"
+                      onClick={async () => {
+                        try {
+                          await navigator.clipboard.writeText(
+                            paymentReference(schoolId, s.current_invoice!.id),
+                          );
+                          setCopiedReference(true);
+                          setTimeout(() => setCopiedReference(false), 2000);
+                        } catch {
+                          toast.error("Couldn't copy — select the reference manually.");
+                        }
+                      }}
+                    >
+                      {copiedReference ? (
+                        <CheckIcon aria-hidden="true" className="size-3 text-status-present-text" />
+                      ) : (
+                        <CopyIcon aria-hidden="true" className="size-3" />
+                      )}
+                      {copiedReference ? "Copied" : "Copy"}
+                    </Button>
+                  </div>
+                  <p className="mt-1.5 text-xs leading-relaxed text-ink-muted">
+                    After paying, WhatsApp the transfer receipt to your ClassPulse contact —
+                    payments are recorded within 24 hours and your school unblocks instantly.
+                  </p>
                 </div>
               </div>
             ) : null}

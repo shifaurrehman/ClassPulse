@@ -3,6 +3,7 @@ import { describe, expect, it } from "vitest";
 import {
   formatPkr,
   GRACE_DAYS,
+  paymentReference,
   planPrice,
   PLAN_PRESETS,
   selectPlanSchema,
@@ -47,5 +48,22 @@ describe("billing math (AD-24 / PRICING_STRATEGY)", () => {
     expect(selectPlanSchema.safeParse({ seats: 5001, billing_cycle: "annual" }).success).toBe(false);
     expect(selectPlanSchema.safeParse({ seats: 75, billing_cycle: "quarterly" }).success).toBe(false);
     expect(selectPlanSchema.safeParse({ seats: 75.5, billing_cycle: "monthly" }).success).toBe(false);
+  });
+});
+
+describe("paymentReference (issue #53 — manual collection reconciliation)", () => {
+  it("derives a short uppercase reference from school + invoice ids", () => {
+    expect(
+      paymentReference("ee1f0ebb-8cef-4c70-a5dc-95fd899fa802", "a1b2c3d4-1111-2222-3333-444455556666"),
+    ).toBe("CP-EE1F0EBB-A1B2C3D4");
+  });
+
+  it("is stable for the same inputs and differs across invoices", () => {
+    const school = "ee1f0ebb-8cef-4c70-a5dc-95fd899fa802";
+    const a = paymentReference(school, "aaaa1111-0000-0000-0000-000000000000");
+    const b = paymentReference(school, "bbbb2222-0000-0000-0000-000000000000");
+    expect(a).toBe("CP-EE1F0EBB-AAAA1111");
+    expect(b).toBe("CP-EE1F0EBB-BBBB2222");
+    expect(a).not.toBe(b);
   });
 });

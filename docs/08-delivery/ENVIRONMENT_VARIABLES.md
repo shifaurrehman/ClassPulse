@@ -15,8 +15,11 @@ One rule above all: **env files are never committed** (`web/.env*`, `mobile/.env
 |---|---|---|---|
 | `NEXT_PUBLIC_SUPABASE_URL` | Cloud project URL | `web/.env.local` (derived from `supabase status -o env` against the **local** stack) | Vercel project env |
 | `NEXT_PUBLIC_SUPABASE_ANON_KEY` | Publishable key | same | same |
+| `NEXT_PUBLIC_PAYMENT_BANK_NAME` | Collection bank for the invoice "How to pay" block (issue #53) | unset — the billing card shows the onboarding-contact fallback | set when the operator account opens (plain env, no secret) |
+| `NEXT_PUBLIC_PAYMENT_ACCOUNT_TITLE` | Account title for the same block | same | same |
+| `NEXT_PUBLIC_PAYMENT_ACCOUNT_NUMBER` | Account number/IBAN for the same block | same | same |
 
-`web/.env.example` documents the pair. These are publishable credentials — safe for the browser; RLS is the enforcement layer.
+`web/.env.example` documents the Supabase pair. These are publishable credentials — safe for the browser; RLS is the enforcement layer. Bank details are public information by nature; when unset, the pending-invoice card tells the school their ClassPulse contact will share details during onboarding.
 
 ## Mobile app (Expo — client-exposed by design)
 
@@ -24,8 +27,11 @@ One rule above all: **env files are never committed** (`web/.env*`, `mobile/.env
 |---|---|---|
 | `EXPO_PUBLIC_SUPABASE_URL` | Cloud project URL | `mobile/.env` (cloud) · `mobile/.env.local-stack` (local stack) |
 | `EXPO_PUBLIC_SUPABASE_ANON_KEY` | Publishable key | same two files |
+| `EXPO_PUBLIC_PAYMENT_BANK_NAME` | Collection bank for the invoice "How to pay" block (issue #53) | unset — fallback copy renders |
+| `EXPO_PUBLIC_PAYMENT_ACCOUNT_TITLE` | Account title for the same block | same |
+| `EXPO_PUBLIC_PAYMENT_ACCOUNT_NUMBER` | Account number/IBAN for the same block | same |
 
-`mobile/.env.example` documents the pair. Expo Go reads `.env`; switch to the local stack by swapping the file contents (both are gitignored).
+`mobile/.env.example` documents the Supabase pair. Expo Go reads `.env`; switch to the local stack by swapping the file contents (both are gitignored).
 
 ## Edge Function `send-school-invitation` (Deno, secrets in the Supabase vault)
 

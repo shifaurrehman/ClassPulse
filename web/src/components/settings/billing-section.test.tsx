@@ -17,6 +17,11 @@ vi.mock("@/lib/api", () => ({
   useInvoices: () => mockInvoices(),
 }));
 
+const mockPaymentDetails = vi.fn();
+vi.mock("@/lib/payment-config", () => ({
+  getPaymentDetails: () => mockPaymentDetails(),
+}));
+
 import { BillingSection } from "./billing-section";
 
 const SCHOOL_ID = "ee1f0ebb-8cef-4c70-a5dc-95fd899fa802";
@@ -92,5 +97,53 @@ describe("BillingSection (AD-24)", () => {
     expect(screen.getByText(/bank transfer/)).toBeInTheDocument();
     // appears in the plan preview AND the invoice row
     expect(screen.getAllByText("PKR 2,500").length).toBe(2);
+  });
+
+  it("shows how to pay on the pending invoice when bank details are configured (#53)", () => {
+    mockPaymentDetails.mockReturnValue({
+      bank: "Meezan Bank",
+      title: "ClassPulse Collections",
+      account: "PK00MEZN0000000000123456",
+    });
+    mockStatus.mockReturnValue({
+      data: {
+        ...base,
+        state: "past_due",
+        days_remaining: 5,
+        current_invoice: {
+          id: "inv1", amount: 2500, status: "pending", due_date: "2026-12-24",
+          period_start: "2026-12-14", period_end: "2027-01-13",
+        },
+      },
+    });
+    mockInvoices.mockReturnValue({ data: [], isLoading: false });
+    renderWithProviders(<BillingSection schoolId={SCHOOL_ID} role="principal" />);
+    expect(screen.getByText("How to pay")).toBeInTheDocument();
+    expect(screen.getByText("Meezan Bank · ClassPulse Collections")).toBeInTheDocument();
+    expect(screen.getByText("PK00MEZN0000000000123456")).toBeInTheDocument();
+    // Reconciliation reference derived from school + invoice ids.
+    expect(screen.getByText("CP-EE1F0EBB-INV1")).toBeInTheDocument();
+    expect(screen.getByText(/WhatsApp the transfer receipt/i)).toBeInTheDocument();
+  });
+
+  it("falls back to the onboarding contact when bank details are unset (#53)", () => {
+    mockPaymentDetails.mockReturnValue(null);
+    mockStatus.mockReturnValue({
+      data: {
+        ...base,
+        state: "past_due",
+        days_remaining: 5,
+        current_invoice: {
+          id: "inv1", amount: 2500, status: "pending", due_date: "2026-12-24",
+          period_start: "2026-12-14", period_end: "2027-01-13",
+        },
+      },
+    });
+    mockInvoices.mockReturnValue({ data: [], isLoading: false });
+    renderWithProviders(<BillingSection schoolId={SCHOOL_ID} role="principal" />);
+    expect(screen.getByText(/will share bank details during onboarding/i)).toBeInTheDocument();
+    // The reference still renders — reconciliation works even pre-config.
+    expect(screen.getByText("CP-EE1F0EBB-INV1")).toBeInTheDocument();
+    expect(screen.queryByText("Meezan Bank")).not.toBeInTheDocument();
   });
 });

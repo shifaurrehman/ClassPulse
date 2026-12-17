@@ -7,11 +7,15 @@ set -euo pipefail
 DB="${DB_URL:-postgresql://postgres:postgres@127.0.0.1:54322/postgres}"
 
 echo "== Pending invoices =="
+# The reference column is what the school sees on their invoice card
+# (issue #53): match incoming bank-transfer narrations against it before
+# running record-payment.sh.
 psql "$DB" -P pager=off -c "
 select
   i.due_date,
   greatest((i.due_date - current_date), 0) as days_to_block,
   s.name as school,
+  upper('CP-' || left(i.school_id::text, 8) || '-' || left(i.id::text, 8)) as reference,
   i.seats,
   i.billing_cycle,
   i.amount as pkr,
