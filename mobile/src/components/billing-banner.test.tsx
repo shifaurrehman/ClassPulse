@@ -81,4 +81,13 @@ describe("BillingBanner (AD-24 ladder on mobile — web copy parity)", () => {
       expect(banner.queryByText(/Trial|blocked|overdue/i)).toBeNull();
     }
   });
+
+  it("reserves its height while the billing status loads (#30 — no content jump)", async () => {
+    mockStatus.mockReturnValue({ data: undefined, isLoading: true });
+    const banner = await renderBanner();
+    // The strip renders with the banner's exact metrics; the invisible text
+    // mirrors the real line height so nothing below shifts when data lands.
+    expect(banner.getByText(".")).toBeTruthy();
+    expect(banner.queryByText(/Trial|blocked|overdue/i)).toBeNull();
+  });
 });
