@@ -20,7 +20,7 @@ Make the code predictable: every layer of risk gets a matching automated check. 
 
 ## Conventions
 
-- **E2E runs against the local Supabase stack only** — never production. `web/e2e/global-setup.ts` reseeds via `scripts/seed_demo.sh`, so journeys see deterministic data (principal/vice/taylor/morgan).
+- **E2E runs against the local Supabase stack only** — never production. `web/e2e/global-setup.ts` reseeds via `scripts/seed_demo.sh`, so journeys see deterministic data (principal/vice/taylor/morgan). The same seed feeds the public read-only demo: `scripts/export_demo_snapshot.sh` reads it (write-free) into the committed `web/src/demo/snapshot.json` (issue #51, AD-27) — re-run both when the seed shape changes.
 - **Next 16 allows one dev server per project**: the suite reuses the developer's `next dev` on :3000 (`reuseExistingServer` locally; CI starts its own). Journeys are read-only against the app — the seed mutates the DB, not the server.
 - **No MSW**: component tests (T2) mock at the module boundary; Supabase-coupled hooks are covered by E2E and the shell suites, not by mocked-HTTP unit tests.
 - **Test data through real flows** — the demo seed is the only fixture factory.

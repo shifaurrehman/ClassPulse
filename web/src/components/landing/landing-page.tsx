@@ -120,7 +120,7 @@ function Hero() {
               </Link>
             </Button>
             <Button asChild variant="outline" size="lg" className="h-11 px-5 text-sm">
-              <Link href="#product">See the product</Link>
+              <Link href="/demo">Try the demo school</Link>
             </Button>
           </div>
 

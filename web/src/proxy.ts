@@ -31,9 +31,11 @@ export async function proxy(request: NextRequest) {
   } = await supabase.auth.getSession();
 
   const { pathname } = request.nextUrl;
-  // The demo school (#51) joins this set when its route ships.
+  // Public marketing surfaces. /demo/* is prefix-matched (its subroutes are
+  // all public); the set covers exact top-level routes.
   const publicPaths = new Set(["/login", "/invite", "/", "/pricing", "/privacy", "/terms", "/install"]);
-  const isPublic = publicPaths.has(pathname);
+  const isDemoRoute = pathname === "/demo" || pathname.startsWith("/demo/");
+  const isPublic = publicPaths.has(pathname) || isDemoRoute;
 
   if (!session && !isPublic) {
     const url = request.nextUrl.clone();

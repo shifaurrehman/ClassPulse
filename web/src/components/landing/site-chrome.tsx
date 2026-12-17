@@ -65,8 +65,8 @@ export function SiteFooter() {
           </p>
         </div>
 
-        {/* The demo school (#51) drops into this list when its route exists
-            (issue #42: no dead links). */}
+        {/* Public-route links; more drop in as their routes ship (#42's
+            no-dead-links rule). */}
         <nav aria-label="Footer">
           <ul className="flex flex-wrap gap-x-6 gap-y-2 text-[13px]">
             <li>
@@ -115,6 +115,14 @@ export function SiteFooter() {
                 className="text-ink-secondary transition-colors hover:text-ink-primary"
               >
                 Terms
+              </Link>
+            </li>
+            <li>
+              <Link
+                href="/demo"
+                className="text-ink-secondary transition-colors hover:text-ink-primary"
+              >
+                Demo school
               </Link>
             </li>
             <li>

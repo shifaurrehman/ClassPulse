@@ -1,0 +1,1081 @@
+{
+    "school": {
+        "name": "Demo Valley School",
+        "timezone": "Asia/Karachi"
+    },
+    "classes": [
+        {
+            "id": "0a65c342-2b51-4661-a9de-8ae1ea528016",
+            "name": "Grade 5 - A",
+            "archived_at": null
+        },
+        {
+            "id": "bce7c2bc-b6e1-452b-8e92-aaac74afa3da",
+            "name": "Grade 6 - B",
+            "archived_at": null
+        },
+        {
+            "id": "942ebaf5-4643-4ea1-8a61-1f32abef8f1a",
+            "name": "Grade 7 - C",
+            "archived_at": null
+        },
+        {
+            "id": "1a233e56-2b4f-48c3-90ee-d8727988346e",
+            "name": "Grade 8 - D",
+            "archived_at": null
+        }
+    ],
+    "members": [
+        {
+            "id": "2b0cd691-dc23-4035-990f-ae61ad25a9fa",
+            "role": "principal",
+            "profile_id": "e27f5488-bfcf-4e04-9848-f891cd8ed193",
+            "display_name": "Priya Principal"
+        },
+        {
+            "id": "f3837d7d-16b8-4948-a835-b10b2c0ef4b2",
+            "role": "teacher",
+            "profile_id": "e15756a5-650b-44be-9fca-78a78431a116",
+            "display_name": "Taylor Teacher"
+        },
+        {
+            "id": "0808e122-4d66-4b70-b2ef-330b8f9bb87d",
+            "role": "teacher",
+            "profile_id": "e3e4e822-d904-48cb-9ab5-0e22b54b2628",
+            "display_name": "Morgan Teacher"
+        },
+        {
+            "id": "680237ad-7452-4949-a727-487159ed9ef2",
+            "role": "vice_principal",
+            "profile_id": "888f7a9f-6a05-4ece-b7a3-41f2f9dd30bd",
+            "display_name": "Vera Vice"
+        }
+    ],
+    "records": [
+        {
+            "status": "present",
+            "session_id": "57db15f7-74a1-4aad-a569-009e7825fca0",
+            "student_id": "309516df-fc1e-4770-8646-4e1ac5687121"
+        },
+        {
+            "status": "present",
+            "session_id": "57db15f7-74a1-4aad-a569-009e7825fca0",
+            "student_id": "8570c324-400f-4c3f-8a37-e6c6246367e6"
+        },
+        {
+            "status": "absent",
+            "session_id": "57db15f7-74a1-4aad-a569-009e7825fca0",
+            "student_id": "ca9ad60f-10ee-43df-96c2-ad3829bee084"
+        },
+        {
+            "status": "present",
+            "session_id": "57db15f7-74a1-4aad-a569-009e7825fca0",
+            "student_id": "da18d306-79ca-4936-b0a0-acf7ea14b961"
+        },
+        {
+            "status": "present",
+            "session_id": "57db15f7-74a1-4aad-a569-009e7825fca0",
+            "student_id": "e92062de-d256-4ea7-877a-68390d8a879c"
+        },
+        {
+            "status": "present",
+            "session_id": "97a0df86-dc60-4f5b-8889-b5b10bad6b9e",
+            "student_id": "417841de-39e8-44b7-ba8d-d3d6b33ef745"
+        },
+        {
+            "status": "present",
+            "session_id": "97a0df86-dc60-4f5b-8889-b5b10bad6b9e",
+            "student_id": "adbd66ea-fa33-4923-9b49-6907b6369b5f"
+        },
+        {
+            "status": "present",
+            "session_id": "97a0df86-dc60-4f5b-8889-b5b10bad6b9e",
+            "student_id": "c822112d-2ceb-4569-86b1-d8bbfb3cec4a"
+        },
+        {
+            "status": "absent",
+            "session_id": "4bff161b-e626-49ed-9be5-e077ea72c96e",
+            "student_id": "35720672-1b94-4e6a-9403-09f77be653e2"
+        },
+        {
+            "status": "present",
+            "session_id": "4bff161b-e626-49ed-9be5-e077ea72c96e",
+            "student_id": "4ee2757c-8775-4d9f-b972-3a1ad5057da2"
+        },
+        {
+            "status": "present",
+            "session_id": "4bff161b-e626-49ed-9be5-e077ea72c96e",
+            "student_id": "6f553021-384f-4790-808c-51fc1bb8973a"
+        },
+        {
+            "status": "present",
+            "session_id": "4bff161b-e626-49ed-9be5-e077ea72c96e",
+            "student_id": "7ed6ade8-84d1-498e-b9a0-f2536c48be24"
+        },
+        {
+            "status": "present",
+            "session_id": "4bff161b-e626-49ed-9be5-e077ea72c96e",
+            "student_id": "f134cbd1-358a-427b-a271-7df55632f56e"
+        },
+        {
+            "status": "present",
+            "session_id": "09cc0473-4cfb-4348-a503-481ac73440e4",
+            "student_id": "22a897f9-eb89-4e6d-a985-431538e3afad"
+        },
+        {
+            "status": "present",
+            "session_id": "09cc0473-4cfb-4348-a503-481ac73440e4",
+            "student_id": "79e8d76c-aca9-4f87-b9e2-bc51f11e427c"
+        },
+        {
+            "status": "present",
+            "session_id": "09cc0473-4cfb-4348-a503-481ac73440e4",
+            "student_id": "acbe2f7c-e933-4891-ba50-44ff842ecd8a"
+        },
+        {
+            "status": "late",
+            "session_id": "09cc0473-4cfb-4348-a503-481ac73440e4",
+            "student_id": "b0a537ac-6c2f-4a93-bb96-4451f6105bd7"
+        },
+        {
+            "status": "present",
+            "session_id": "09cc0473-4cfb-4348-a503-481ac73440e4",
+            "student_id": "f2cda731-cf93-47d9-a2a1-51a4ef01678e"
+        },
+        {
+            "status": "present",
+            "session_id": "c5451fd0-f161-4706-9577-fcc2672577ce",
+            "student_id": "309516df-fc1e-4770-8646-4e1ac5687121"
+        },
+        {
+            "status": "late",
+            "session_id": "c5451fd0-f161-4706-9577-fcc2672577ce",
+            "student_id": "8570c324-400f-4c3f-8a37-e6c6246367e6"
+        },
+        {
+            "status": "present",
+            "session_id": "c5451fd0-f161-4706-9577-fcc2672577ce",
+            "student_id": "ca9ad60f-10ee-43df-96c2-ad3829bee084"
+        },
+        {
+            "status": "present",
+            "session_id": "c5451fd0-f161-4706-9577-fcc2672577ce",
+            "student_id": "da18d306-79ca-4936-b0a0-acf7ea14b961"
+        },
+        {
+            "status": "absent",
+            "session_id": "c5451fd0-f161-4706-9577-fcc2672577ce",
+            "student_id": "e92062de-d256-4ea7-877a-68390d8a879c"
+        },
+        {
+            "status": "present",
+            "session_id": "8d8b75a6-0a2c-4767-9580-f03606d27b3f",
+            "student_id": "35720672-1b94-4e6a-9403-09f77be653e2"
+        },
+        {
+            "status": "present",
+            "session_id": "8d8b75a6-0a2c-4767-9580-f03606d27b3f",
+            "student_id": "4ee2757c-8775-4d9f-b972-3a1ad5057da2"
+        },
+        {
+            "status": "present",
+            "session_id": "8d8b75a6-0a2c-4767-9580-f03606d27b3f",
+            "student_id": "6f553021-384f-4790-808c-51fc1bb8973a"
+        },
+        {
+            "status": "absent",
+            "session_id": "8d8b75a6-0a2c-4767-9580-f03606d27b3f",
+            "student_id": "7ed6ade8-84d1-498e-b9a0-f2536c48be24"
+        },
+        {
+            "status": "present",
+            "session_id": "8d8b75a6-0a2c-4767-9580-f03606d27b3f",
+            "student_id": "f134cbd1-358a-427b-a271-7df55632f56e"
+        },
+        {
+            "status": "present",
+            "session_id": "1bb8fb1b-a7f0-479f-8d72-761fed7f2d24",
+            "student_id": "22a897f9-eb89-4e6d-a985-431538e3afad"
+        },
+        {
+            "status": "present",
+            "session_id": "1bb8fb1b-a7f0-479f-8d72-761fed7f2d24",
+            "student_id": "79e8d76c-aca9-4f87-b9e2-bc51f11e427c"
+        },
+        {
+            "status": "present",
+            "session_id": "1bb8fb1b-a7f0-479f-8d72-761fed7f2d24",
+            "student_id": "acbe2f7c-e933-4891-ba50-44ff842ecd8a"
+        },
+        {
+            "status": "present",
+            "session_id": "1bb8fb1b-a7f0-479f-8d72-761fed7f2d24",
+            "student_id": "b0a537ac-6c2f-4a93-bb96-4451f6105bd7"
+        },
+        {
+            "status": "present",
+            "session_id": "1bb8fb1b-a7f0-479f-8d72-761fed7f2d24",
+            "student_id": "f2cda731-cf93-47d9-a2a1-51a4ef01678e"
+        },
+        {
+            "status": "absent",
+            "session_id": "265468a9-f6a2-42d1-b2ef-2bc094e5c0bf",
+            "student_id": "309516df-fc1e-4770-8646-4e1ac5687121"
+        },
+        {
+            "status": "present",
+            "session_id": "265468a9-f6a2-42d1-b2ef-2bc094e5c0bf",
+            "student_id": "8570c324-400f-4c3f-8a37-e6c6246367e6"
+        },
+        {
+            "status": "present",
+            "session_id": "265468a9-f6a2-42d1-b2ef-2bc094e5c0bf",
+            "student_id": "ca9ad60f-10ee-43df-96c2-ad3829bee084"
+        },
+        {
+            "status": "late",
+            "session_id": "265468a9-f6a2-42d1-b2ef-2bc094e5c0bf",
+            "student_id": "da18d306-79ca-4936-b0a0-acf7ea14b961"
+        },
+        {
+            "status": "late",
+            "session_id": "265468a9-f6a2-42d1-b2ef-2bc094e5c0bf",
+            "student_id": "e92062de-d256-4ea7-877a-68390d8a879c"
+        },
+        {
+            "status": "present",
+            "session_id": "b4ac3799-1502-4ddf-ae15-3275d0299e69",
+            "student_id": "417841de-39e8-44b7-ba8d-d3d6b33ef745"
+        },
+        {
+            "status": "absent",
+            "session_id": "b4ac3799-1502-4ddf-ae15-3275d0299e69",
+            "student_id": "adbd66ea-fa33-4923-9b49-6907b6369b5f"
+        },
+        {
+            "status": "present",
+            "session_id": "b4ac3799-1502-4ddf-ae15-3275d0299e69",
+            "student_id": "c822112d-2ceb-4569-86b1-d8bbfb3cec4a"
+        },
+        {
+            "status": "present",
+            "session_id": "00788d84-d5ea-45ce-9524-1c627a9fae36",
+            "student_id": "35720672-1b94-4e6a-9403-09f77be653e2"
+        },
+        {
+            "status": "present",
+            "session_id": "00788d84-d5ea-45ce-9524-1c627a9fae36",
+            "student_id": "4ee2757c-8775-4d9f-b972-3a1ad5057da2"
+        },
+        {
+            "status": "present",
+            "session_id": "00788d84-d5ea-45ce-9524-1c627a9fae36",
+            "student_id": "6f553021-384f-4790-808c-51fc1bb8973a"
+        },
+        {
+            "status": "late",
+            "session_id": "00788d84-d5ea-45ce-9524-1c627a9fae36",
+            "student_id": "7ed6ade8-84d1-498e-b9a0-f2536c48be24"
+        },
+        {
+            "status": "present",
+            "session_id": "00788d84-d5ea-45ce-9524-1c627a9fae36",
+            "student_id": "f134cbd1-358a-427b-a271-7df55632f56e"
+        },
+        {
+            "status": "late",
+            "session_id": "6f664f38-9cac-4940-9653-03a5856091bf",
+            "student_id": "22a897f9-eb89-4e6d-a985-431538e3afad"
+        },
+        {
+            "status": "present",
+            "session_id": "6f664f38-9cac-4940-9653-03a5856091bf",
+            "student_id": "79e8d76c-aca9-4f87-b9e2-bc51f11e427c"
+        },
+        {
+            "status": "late",
+            "session_id": "c0feaf8f-806d-4e05-a5f2-bd80ccb44483",
+            "student_id": "35720672-1b94-4e6a-9403-09f77be653e2"
+        },
+        {
+            "status": "late",
+            "session_id": "c0feaf8f-806d-4e05-a5f2-bd80ccb44483",
+            "student_id": "4ee2757c-8775-4d9f-b972-3a1ad5057da2"
+        },
+        {
+            "status": "present",
+            "session_id": "c0feaf8f-806d-4e05-a5f2-bd80ccb44483",
+            "student_id": "6f553021-384f-4790-808c-51fc1bb8973a"
+        },
+        {
+            "status": "present",
+            "session_id": "c0feaf8f-806d-4e05-a5f2-bd80ccb44483",
+            "student_id": "7ed6ade8-84d1-498e-b9a0-f2536c48be24"
+        },
+        {
+            "status": "absent",
+            "session_id": "c0feaf8f-806d-4e05-a5f2-bd80ccb44483",
+            "student_id": "f134cbd1-358a-427b-a271-7df55632f56e"
+        },
+        {
+            "status": "present",
+            "session_id": "6f664f38-9cac-4940-9653-03a5856091bf",
+            "student_id": "acbe2f7c-e933-4891-ba50-44ff842ecd8a"
+        },
+        {
+            "status": "absent",
+            "session_id": "6f664f38-9cac-4940-9653-03a5856091bf",
+            "student_id": "b0a537ac-6c2f-4a93-bb96-4451f6105bd7"
+        },
+        {
+            "status": "present",
+            "session_id": "6f664f38-9cac-4940-9653-03a5856091bf",
+            "student_id": "f2cda731-cf93-47d9-a2a1-51a4ef01678e"
+        },
+        {
+            "status": "late",
+            "session_id": "c4fa9ccf-2fe3-46fc-b044-68cfea8d9713",
+            "student_id": "309516df-fc1e-4770-8646-4e1ac5687121"
+        },
+        {
+            "status": "present",
+            "session_id": "c4fa9ccf-2fe3-46fc-b044-68cfea8d9713",
+            "student_id": "8570c324-400f-4c3f-8a37-e6c6246367e6"
+        },
+        {
+            "status": "present",
+            "session_id": "c4fa9ccf-2fe3-46fc-b044-68cfea8d9713",
+            "student_id": "ca9ad60f-10ee-43df-96c2-ad3829bee084"
+        },
+        {
+            "status": "present",
+            "session_id": "c4fa9ccf-2fe3-46fc-b044-68cfea8d9713",
+            "student_id": "da18d306-79ca-4936-b0a0-acf7ea14b961"
+        },
+        {
+            "status": "present",
+            "session_id": "c4fa9ccf-2fe3-46fc-b044-68cfea8d9713",
+            "student_id": "e92062de-d256-4ea7-877a-68390d8a879c"
+        },
+        {
+            "status": "present",
+            "session_id": "6273d9b2-1fcf-40cc-80ec-5c4ead018f64",
+            "student_id": "417841de-39e8-44b7-ba8d-d3d6b33ef745"
+        },
+        {
+            "status": "present",
+            "session_id": "6273d9b2-1fcf-40cc-80ec-5c4ead018f64",
+            "student_id": "adbd66ea-fa33-4923-9b49-6907b6369b5f"
+        },
+        {
+            "status": "present",
+            "session_id": "6273d9b2-1fcf-40cc-80ec-5c4ead018f64",
+            "student_id": "c822112d-2ceb-4569-86b1-d8bbfb3cec4a"
+        },
+        {
+            "status": "late",
+            "session_id": "18251832-0500-4451-a8c0-9ae6c51cab15",
+            "student_id": "35720672-1b94-4e6a-9403-09f77be653e2"
+        },
+        {
+            "status": "late",
+            "session_id": "18251832-0500-4451-a8c0-9ae6c51cab15",
+            "student_id": "4ee2757c-8775-4d9f-b972-3a1ad5057da2"
+        },
+        {
+            "status": "absent",
+            "session_id": "18251832-0500-4451-a8c0-9ae6c51cab15",
+            "student_id": "6f553021-384f-4790-808c-51fc1bb8973a"
+        },
+        {
+            "status": "present",
+            "session_id": "18251832-0500-4451-a8c0-9ae6c51cab15",
+            "student_id": "7ed6ade8-84d1-498e-b9a0-f2536c48be24"
+        },
+        {
+            "status": "present",
+            "session_id": "18251832-0500-4451-a8c0-9ae6c51cab15",
+            "student_id": "f134cbd1-358a-427b-a271-7df55632f56e"
+        },
+        {
+            "status": "present",
+            "session_id": "565e8c46-1043-47ed-a32d-aa0f9ea73470",
+            "student_id": "22a897f9-eb89-4e6d-a985-431538e3afad"
+        },
+        {
+            "status": "late",
+            "session_id": "565e8c46-1043-47ed-a32d-aa0f9ea73470",
+            "student_id": "79e8d76c-aca9-4f87-b9e2-bc51f11e427c"
+        },
+        {
+            "status": "present",
+            "session_id": "565e8c46-1043-47ed-a32d-aa0f9ea73470",
+            "student_id": "acbe2f7c-e933-4891-ba50-44ff842ecd8a"
+        },
+        {
+            "status": "present",
+            "session_id": "565e8c46-1043-47ed-a32d-aa0f9ea73470",
+            "student_id": "b0a537ac-6c2f-4a93-bb96-4451f6105bd7"
+        },
+        {
+            "status": "present",
+            "session_id": "565e8c46-1043-47ed-a32d-aa0f9ea73470",
+            "student_id": "f2cda731-cf93-47d9-a2a1-51a4ef01678e"
+        },
+        {
+            "status": "present",
+            "session_id": "ab20694d-a4e9-4ecb-9355-1fbd838f8165",
+            "student_id": "309516df-fc1e-4770-8646-4e1ac5687121"
+        },
+        {
+            "status": "present",
+            "session_id": "ab20694d-a4e9-4ecb-9355-1fbd838f8165",
+            "student_id": "8570c324-400f-4c3f-8a37-e6c6246367e6"
+        },
+        {
+            "status": "present",
+            "session_id": "ab20694d-a4e9-4ecb-9355-1fbd838f8165",
+            "student_id": "ca9ad60f-10ee-43df-96c2-ad3829bee084"
+        },
+        {
+            "status": "present",
+            "session_id": "ab20694d-a4e9-4ecb-9355-1fbd838f8165",
+            "student_id": "da18d306-79ca-4936-b0a0-acf7ea14b961"
+        },
+        {
+            "status": "present",
+            "session_id": "ab20694d-a4e9-4ecb-9355-1fbd838f8165",
+            "student_id": "e92062de-d256-4ea7-877a-68390d8a879c"
+        },
+        {
+            "status": "present",
+            "session_id": "daf1ecaa-d020-4894-805e-2e0f57d94edf",
+            "student_id": "35720672-1b94-4e6a-9403-09f77be653e2"
+        },
+        {
+            "status": "present",
+            "session_id": "daf1ecaa-d020-4894-805e-2e0f57d94edf",
+            "student_id": "4ee2757c-8775-4d9f-b972-3a1ad5057da2"
+        },
+        {
+            "status": "late",
+            "session_id": "daf1ecaa-d020-4894-805e-2e0f57d94edf",
+            "student_id": "6f553021-384f-4790-808c-51fc1bb8973a"
+        },
+        {
+            "status": "present",
+            "session_id": "daf1ecaa-d020-4894-805e-2e0f57d94edf",
+            "student_id": "7ed6ade8-84d1-498e-b9a0-f2536c48be24"
+        },
+        {
+            "status": "absent",
+            "session_id": "daf1ecaa-d020-4894-805e-2e0f57d94edf",
+            "student_id": "f134cbd1-358a-427b-a271-7df55632f56e"
+        },
+        {
+            "status": "present",
+            "session_id": "f5e5fe34-746b-44f3-9911-72e249b9340b",
+            "student_id": "22a897f9-eb89-4e6d-a985-431538e3afad"
+        },
+        {
+            "status": "absent",
+            "session_id": "f5e5fe34-746b-44f3-9911-72e249b9340b",
+            "student_id": "79e8d76c-aca9-4f87-b9e2-bc51f11e427c"
+        },
+        {
+            "status": "late",
+            "session_id": "f5e5fe34-746b-44f3-9911-72e249b9340b",
+            "student_id": "acbe2f7c-e933-4891-ba50-44ff842ecd8a"
+        },
+        {
+            "status": "present",
+            "session_id": "f5e5fe34-746b-44f3-9911-72e249b9340b",
+            "student_id": "b0a537ac-6c2f-4a93-bb96-4451f6105bd7"
+        },
+        {
+            "status": "present",
+            "session_id": "f5e5fe34-746b-44f3-9911-72e249b9340b",
+            "student_id": "f2cda731-cf93-47d9-a2a1-51a4ef01678e"
+        },
+        {
+            "status": "present",
+            "session_id": "2c251ae3-1a5b-4e7e-9405-686cfce4e667",
+            "student_id": "309516df-fc1e-4770-8646-4e1ac5687121"
+        },
+        {
+            "status": "present",
+            "session_id": "2c251ae3-1a5b-4e7e-9405-686cfce4e667",
+            "student_id": "8570c324-400f-4c3f-8a37-e6c6246367e6"
+        },
+        {
+            "status": "present",
+            "session_id": "2c251ae3-1a5b-4e7e-9405-686cfce4e667",
+            "student_id": "ca9ad60f-10ee-43df-96c2-ad3829bee084"
+        },
+        {
+            "status": "present",
+            "session_id": "2c251ae3-1a5b-4e7e-9405-686cfce4e667",
+            "student_id": "da18d306-79ca-4936-b0a0-acf7ea14b961"
+        },
+        {
+            "status": "present",
+            "session_id": "2c251ae3-1a5b-4e7e-9405-686cfce4e667",
+            "student_id": "e92062de-d256-4ea7-877a-68390d8a879c"
+        },
+        {
+            "status": "present",
+            "session_id": "bbbdac14-95a0-495c-b153-bcf32b53967b",
+            "student_id": "417841de-39e8-44b7-ba8d-d3d6b33ef745"
+        },
+        {
+            "status": "present",
+            "session_id": "bbbdac14-95a0-495c-b153-bcf32b53967b",
+            "student_id": "adbd66ea-fa33-4923-9b49-6907b6369b5f"
+        },
+        {
+            "status": "absent",
+            "session_id": "bbbdac14-95a0-495c-b153-bcf32b53967b",
+            "student_id": "c822112d-2ceb-4569-86b1-d8bbfb3cec4a"
+        },
+        {
+            "status": "absent",
+            "session_id": "143271c0-8b87-490d-a024-37a193835972",
+            "student_id": "309516df-fc1e-4770-8646-4e1ac5687121"
+        },
+        {
+            "status": "present",
+            "session_id": "143271c0-8b87-490d-a024-37a193835972",
+            "student_id": "8570c324-400f-4c3f-8a37-e6c6246367e6"
+        },
+        {
+            "status": "present",
+            "session_id": "143271c0-8b87-490d-a024-37a193835972",
+            "student_id": "ca9ad60f-10ee-43df-96c2-ad3829bee084"
+        },
+        {
+            "status": "late",
+            "session_id": "143271c0-8b87-490d-a024-37a193835972",
+            "student_id": "da18d306-79ca-4936-b0a0-acf7ea14b961"
+        },
+        {
+            "status": "present",
+            "session_id": "143271c0-8b87-490d-a024-37a193835972",
+            "student_id": "e92062de-d256-4ea7-877a-68390d8a879c"
+        },
+        {
+            "status": "present",
+            "session_id": "9e279ca3-2d57-4ab8-b355-476e40b404a1",
+            "student_id": "35720672-1b94-4e6a-9403-09f77be653e2"
+        },
+        {
+            "status": "present",
+            "session_id": "9e279ca3-2d57-4ab8-b355-476e40b404a1",
+            "student_id": "4ee2757c-8775-4d9f-b972-3a1ad5057da2"
+        },
+        {
+            "status": "present",
+            "session_id": "9e279ca3-2d57-4ab8-b355-476e40b404a1",
+            "student_id": "6f553021-384f-4790-808c-51fc1bb8973a"
+        },
+        {
+            "status": "present",
+            "session_id": "9e279ca3-2d57-4ab8-b355-476e40b404a1",
+            "student_id": "7ed6ade8-84d1-498e-b9a0-f2536c48be24"
+        },
+        {
+            "status": "present",
+            "session_id": "9e279ca3-2d57-4ab8-b355-476e40b404a1",
+            "student_id": "f134cbd1-358a-427b-a271-7df55632f56e"
+        },
+        {
+            "status": "absent",
+            "session_id": "26af900a-0f11-4b65-80a8-0e2557e7ac97",
+            "student_id": "22a897f9-eb89-4e6d-a985-431538e3afad"
+        },
+        {
+            "status": "present",
+            "session_id": "26af900a-0f11-4b65-80a8-0e2557e7ac97",
+            "student_id": "79e8d76c-aca9-4f87-b9e2-bc51f11e427c"
+        },
+        {
+            "status": "present",
+            "session_id": "26af900a-0f11-4b65-80a8-0e2557e7ac97",
+            "student_id": "acbe2f7c-e933-4891-ba50-44ff842ecd8a"
+        },
+        {
+            "status": "present",
+            "session_id": "26af900a-0f11-4b65-80a8-0e2557e7ac97",
+            "student_id": "b0a537ac-6c2f-4a93-bb96-4451f6105bd7"
+        },
+        {
+            "status": "late",
+            "session_id": "26af900a-0f11-4b65-80a8-0e2557e7ac97",
+            "student_id": "f2cda731-cf93-47d9-a2a1-51a4ef01678e"
+        }
+    ],
+    "sessions": [
+        {
+            "id": "daf1ecaa-d020-4894-805e-2e0f57d94edf",
+            "class_id": "0a65c342-2b51-4661-a9de-8ae1ea528016",
+            "session_date": "2026-12-11",
+            "submitted_at": "2026-12-17T10:29:37.83799+00:00",
+            "submitted_by": "e15756a5-650b-44be-9fca-78a78431a116"
+        },
+        {
+            "id": "bbbdac14-95a0-495c-b153-bcf32b53967b",
+            "class_id": "1a233e56-2b4f-48c3-90ee-d8727988346e",
+            "session_date": "2026-12-11",
+            "submitted_at": "2026-12-17T10:29:37.83799+00:00",
+            "submitted_by": "e15756a5-650b-44be-9fca-78a78431a116"
+        },
+        {
+            "id": "2c251ae3-1a5b-4e7e-9405-686cfce4e667",
+            "class_id": "942ebaf5-4643-4ea1-8a61-1f32abef8f1a",
+            "session_date": "2026-12-11",
+            "submitted_at": "2026-12-17T10:29:37.83799+00:00",
+            "submitted_by": "e15756a5-650b-44be-9fca-78a78431a116"
+        },
+        {
+            "id": "f5e5fe34-746b-44f3-9911-72e249b9340b",
+            "class_id": "bce7c2bc-b6e1-452b-8e92-aaac74afa3da",
+            "session_date": "2026-12-11",
+            "submitted_at": "2026-12-17T10:29:37.83799+00:00",
+            "submitted_by": "e15756a5-650b-44be-9fca-78a78431a116"
+        },
+        {
+            "id": "18251832-0500-4451-a8c0-9ae6c51cab15",
+            "class_id": "0a65c342-2b51-4661-a9de-8ae1ea528016",
+            "session_date": "2026-12-12",
+            "submitted_at": "2026-12-17T10:29:37.83799+00:00",
+            "submitted_by": "e15756a5-650b-44be-9fca-78a78431a116"
+        },
+        {
+            "id": "ab20694d-a4e9-4ecb-9355-1fbd838f8165",
+            "class_id": "942ebaf5-4643-4ea1-8a61-1f32abef8f1a",
+            "session_date": "2026-12-12",
+            "submitted_at": "2026-12-17T10:29:37.83799+00:00",
+            "submitted_by": "e15756a5-650b-44be-9fca-78a78431a116"
+        },
+        {
+            "id": "565e8c46-1043-47ed-a32d-aa0f9ea73470",
+            "class_id": "bce7c2bc-b6e1-452b-8e92-aaac74afa3da",
+            "session_date": "2026-12-12",
+            "submitted_at": "2026-12-17T10:29:37.83799+00:00",
+            "submitted_by": "e15756a5-650b-44be-9fca-78a78431a116"
+        },
+        {
+            "id": "00788d84-d5ea-45ce-9524-1c627a9fae36",
+            "class_id": "0a65c342-2b51-4661-a9de-8ae1ea528016",
+            "session_date": "2026-12-13",
+            "submitted_at": "2026-12-17T10:29:37.83799+00:00",
+            "submitted_by": "e15756a5-650b-44be-9fca-78a78431a116"
+        },
+        {
+            "id": "6273d9b2-1fcf-40cc-80ec-5c4ead018f64",
+            "class_id": "1a233e56-2b4f-48c3-90ee-d8727988346e",
+            "session_date": "2026-12-13",
+            "submitted_at": "2026-12-17T10:29:37.83799+00:00",
+            "submitted_by": "e15756a5-650b-44be-9fca-78a78431a116"
+        },
+        {
+            "id": "c4fa9ccf-2fe3-46fc-b044-68cfea8d9713",
+            "class_id": "942ebaf5-4643-4ea1-8a61-1f32abef8f1a",
+            "session_date": "2026-12-13",
+            "submitted_at": "2026-12-17T10:29:37.83799+00:00",
+            "submitted_by": "e15756a5-650b-44be-9fca-78a78431a116"
+        },
+        {
+            "id": "6f664f38-9cac-4940-9653-03a5856091bf",
+            "class_id": "bce7c2bc-b6e1-452b-8e92-aaac74afa3da",
+            "session_date": "2026-12-13",
+            "submitted_at": "2026-12-17T10:29:37.83799+00:00",
+            "submitted_by": "e15756a5-650b-44be-9fca-78a78431a116"
+        },
+        {
+            "id": "8d8b75a6-0a2c-4767-9580-f03606d27b3f",
+            "class_id": "0a65c342-2b51-4661-a9de-8ae1ea528016",
+            "session_date": "2026-12-14",
+            "submitted_at": "2026-12-17T10:29:37.83799+00:00",
+            "submitted_by": "e15756a5-650b-44be-9fca-78a78431a116"
+        },
+        {
+            "id": "b4ac3799-1502-4ddf-ae15-3275d0299e69",
+            "class_id": "1a233e56-2b4f-48c3-90ee-d8727988346e",
+            "session_date": "2026-12-14",
+            "submitted_at": "2026-12-17T10:29:37.83799+00:00",
+            "submitted_by": "e15756a5-650b-44be-9fca-78a78431a116"
+        },
+        {
+            "id": "265468a9-f6a2-42d1-b2ef-2bc094e5c0bf",
+            "class_id": "942ebaf5-4643-4ea1-8a61-1f32abef8f1a",
+            "session_date": "2026-12-14",
+            "submitted_at": "2026-12-17T10:29:37.83799+00:00",
+            "submitted_by": "e15756a5-650b-44be-9fca-78a78431a116"
+        },
+        {
+            "id": "1bb8fb1b-a7f0-479f-8d72-761fed7f2d24",
+            "class_id": "bce7c2bc-b6e1-452b-8e92-aaac74afa3da",
+            "session_date": "2026-12-14",
+            "submitted_at": "2026-12-17T10:29:37.83799+00:00",
+            "submitted_by": "e15756a5-650b-44be-9fca-78a78431a116"
+        },
+        {
+            "id": "4bff161b-e626-49ed-9be5-e077ea72c96e",
+            "class_id": "0a65c342-2b51-4661-a9de-8ae1ea528016",
+            "session_date": "2026-12-15",
+            "submitted_at": "2026-12-17T10:29:37.83799+00:00",
+            "submitted_by": "e15756a5-650b-44be-9fca-78a78431a116"
+        },
+        {
+            "id": "c5451fd0-f161-4706-9577-fcc2672577ce",
+            "class_id": "942ebaf5-4643-4ea1-8a61-1f32abef8f1a",
+            "session_date": "2026-12-15",
+            "submitted_at": "2026-12-17T10:29:37.83799+00:00",
+            "submitted_by": "e15756a5-650b-44be-9fca-78a78431a116"
+        },
+        {
+            "id": "09cc0473-4cfb-4348-a503-481ac73440e4",
+            "class_id": "bce7c2bc-b6e1-452b-8e92-aaac74afa3da",
+            "session_date": "2026-12-15",
+            "submitted_at": "2026-12-17T10:29:37.83799+00:00",
+            "submitted_by": "e15756a5-650b-44be-9fca-78a78431a116"
+        },
+        {
+            "id": "9e279ca3-2d57-4ab8-b355-476e40b404a1",
+            "class_id": "0a65c342-2b51-4661-a9de-8ae1ea528016",
+            "session_date": "2026-12-16",
+            "submitted_at": "2026-12-17T10:29:37.83799+00:00",
+            "submitted_by": "e15756a5-650b-44be-9fca-78a78431a116"
+        },
+        {
+            "id": "97a0df86-dc60-4f5b-8889-b5b10bad6b9e",
+            "class_id": "1a233e56-2b4f-48c3-90ee-d8727988346e",
+            "session_date": "2026-12-16",
+            "submitted_at": "2026-12-17T10:29:37.83799+00:00",
+            "submitted_by": "e15756a5-650b-44be-9fca-78a78431a116"
+        },
+        {
+            "id": "57db15f7-74a1-4aad-a569-009e7825fca0",
+            "class_id": "942ebaf5-4643-4ea1-8a61-1f32abef8f1a",
+            "session_date": "2026-12-16",
+            "submitted_at": "2026-12-17T10:29:37.83799+00:00",
+            "submitted_by": "e15756a5-650b-44be-9fca-78a78431a116"
+        },
+        {
+            "id": "26af900a-0f11-4b65-80a8-0e2557e7ac97",
+            "class_id": "bce7c2bc-b6e1-452b-8e92-aaac74afa3da",
+            "session_date": "2026-12-16",
+            "submitted_at": "2026-12-17T10:29:37.83799+00:00",
+            "submitted_by": "e15756a5-650b-44be-9fca-78a78431a116"
+        },
+        {
+            "id": "c0feaf8f-806d-4e05-a5f2-bd80ccb44483",
+            "class_id": "0a65c342-2b51-4661-a9de-8ae1ea528016",
+            "session_date": "2026-12-17",
+            "submitted_at": "2026-12-17T10:29:36.954926+00:00",
+            "submitted_by": "e15756a5-650b-44be-9fca-78a78431a116"
+        },
+        {
+            "id": "143271c0-8b87-490d-a024-37a193835972",
+            "class_id": "942ebaf5-4643-4ea1-8a61-1f32abef8f1a",
+            "session_date": "2026-12-17",
+            "submitted_at": "2026-12-17T10:29:37.10165+00:00",
+            "submitted_by": "e3e4e822-d904-48cb-9ab5-0e22b54b2628"
+        }
+    ],
+    "students": [
+        {
+            "id": "f134cbd1-358a-427b-a271-7df55632f56e",
+            "full_name": "Aisha Khan",
+            "inactive_at": null
+        },
+        {
+            "id": "79e8d76c-aca9-4f87-b9e2-bc51f11e427c",
+            "full_name": "Ali Hamza",
+            "inactive_at": null
+        },
+        {
+            "id": "417841de-39e8-44b7-ba8d-d3d6b33ef745",
+            "full_name": "Areeba Shah",
+            "inactive_at": null
+        },
+        {
+            "id": "7ed6ade8-84d1-498e-b9a0-f2536c48be24",
+            "full_name": "Bilal Ahmed",
+            "inactive_at": null
+        },
+        {
+            "id": "da18d306-79ca-4936-b0a0-acf7ea14b961",
+            "full_name": "Danish Iqbal",
+            "inactive_at": null
+        },
+        {
+            "id": "acbe2f7c-e933-4891-ba50-44ff842ecd8a",
+            "full_name": "Fatima Noor",
+            "inactive_at": null
+        },
+        {
+            "id": "b0a537ac-6c2f-4a93-bb96-4451f6105bd7",
+            "full_name": "Hassan Raza",
+            "inactive_at": null
+        },
+        {
+            "id": "ca9ad60f-10ee-43df-96c2-ad3829bee084",
+            "full_name": "Hira Aslam",
+            "inactive_at": null
+        },
+        {
+            "id": "309516df-fc1e-4770-8646-4e1ac5687121",
+            "full_name": "Kamran Ali",
+            "inactive_at": null
+        },
+        {
+            "id": "22a897f9-eb89-4e6d-a985-431538e3afad",
+            "full_name": "Maryam Javed",
+            "inactive_at": null
+        },
+        {
+            "id": "8570c324-400f-4c3f-8a37-e6c6246367e6",
+            "full_name": "Noor Fatima",
+            "inactive_at": null
+        },
+        {
+            "id": "35720672-1b94-4e6a-9403-09f77be653e2",
+            "full_name": "Omar Farooq",
+            "inactive_at": null
+        },
+        {
+            "id": "c822112d-2ceb-4569-86b1-d8bbfb3cec4a",
+            "full_name": "Rehan Yousaf",
+            "inactive_at": null
+        },
+        {
+            "id": "6f553021-384f-4790-808c-51fc1bb8973a",
+            "full_name": "Sana Malik",
+            "inactive_at": null
+        },
+        {
+            "id": "e92062de-d256-4ea7-877a-68390d8a879c",
+            "full_name": "Sobia Anwar",
+            "inactive_at": null
+        },
+        {
+            "id": "adbd66ea-fa33-4923-9b49-6907b6369b5f",
+            "full_name": "Talha Nadeem",
+            "inactive_at": null
+        },
+        {
+            "id": "f2cda731-cf93-47d9-a2a1-51a4ef01678e",
+            "full_name": "Usman Tariq",
+            "inactive_at": null
+        },
+        {
+            "id": "4ee2757c-8775-4d9f-b972-3a1ad5057da2",
+            "full_name": "Zara Sheikh",
+            "inactive_at": null
+        }
+    ],
+    "year_label": "2026",
+    "enrollments": [
+        {
+            "status": "active",
+            "class_id": "0a65c342-2b51-4661-a9de-8ae1ea528016",
+            "student_id": "35720672-1b94-4e6a-9403-09f77be653e2"
+        },
+        {
+            "status": "active",
+            "class_id": "0a65c342-2b51-4661-a9de-8ae1ea528016",
+            "student_id": "4ee2757c-8775-4d9f-b972-3a1ad5057da2"
+        },
+        {
+            "status": "active",
+            "class_id": "0a65c342-2b51-4661-a9de-8ae1ea528016",
+            "student_id": "6f553021-384f-4790-808c-51fc1bb8973a"
+        },
+        {
+            "status": "active",
+            "class_id": "0a65c342-2b51-4661-a9de-8ae1ea528016",
+            "student_id": "7ed6ade8-84d1-498e-b9a0-f2536c48be24"
+        },
+        {
+            "status": "active",
+            "class_id": "0a65c342-2b51-4661-a9de-8ae1ea528016",
+            "student_id": "f134cbd1-358a-427b-a271-7df55632f56e"
+        },
+        {
+            "status": "active",
+            "class_id": "bce7c2bc-b6e1-452b-8e92-aaac74afa3da",
+            "student_id": "22a897f9-eb89-4e6d-a985-431538e3afad"
+        },
+        {
+            "status": "active",
+            "class_id": "bce7c2bc-b6e1-452b-8e92-aaac74afa3da",
+            "student_id": "79e8d76c-aca9-4f87-b9e2-bc51f11e427c"
+        },
+        {
+            "status": "active",
+            "class_id": "bce7c2bc-b6e1-452b-8e92-aaac74afa3da",
+            "student_id": "acbe2f7c-e933-4891-ba50-44ff842ecd8a"
+        },
+        {
+            "status": "active",
+            "class_id": "bce7c2bc-b6e1-452b-8e92-aaac74afa3da",
+            "student_id": "b0a537ac-6c2f-4a93-bb96-4451f6105bd7"
+        },
+        {
+            "status": "active",
+            "class_id": "bce7c2bc-b6e1-452b-8e92-aaac74afa3da",
+            "student_id": "f2cda731-cf93-47d9-a2a1-51a4ef01678e"
+        },
+        {
+            "status": "active",
+            "class_id": "942ebaf5-4643-4ea1-8a61-1f32abef8f1a",
+            "student_id": "309516df-fc1e-4770-8646-4e1ac5687121"
+        },
+        {
+            "status": "active",
+            "class_id": "942ebaf5-4643-4ea1-8a61-1f32abef8f1a",
+            "student_id": "8570c324-400f-4c3f-8a37-e6c6246367e6"
+        },
+        {
+            "status": "active",
+            "class_id": "942ebaf5-4643-4ea1-8a61-1f32abef8f1a",
+            "student_id": "ca9ad60f-10ee-43df-96c2-ad3829bee084"
+        },
+        {
+            "status": "active",
+            "class_id": "942ebaf5-4643-4ea1-8a61-1f32abef8f1a",
+            "student_id": "da18d306-79ca-4936-b0a0-acf7ea14b961"
+        },
+        {
+            "status": "active",
+            "class_id": "942ebaf5-4643-4ea1-8a61-1f32abef8f1a",
+            "student_id": "e92062de-d256-4ea7-877a-68390d8a879c"
+        },
+        {
+            "status": "active",
+            "class_id": "1a233e56-2b4f-48c3-90ee-d8727988346e",
+            "student_id": "417841de-39e8-44b7-ba8d-d3d6b33ef745"
+        },
+        {
+            "status": "active",
+            "class_id": "1a233e56-2b4f-48c3-90ee-d8727988346e",
+            "student_id": "adbd66ea-fa33-4923-9b49-6907b6369b5f"
+        },
+        {
+            "status": "active",
+            "class_id": "1a233e56-2b4f-48c3-90ee-d8727988346e",
+            "student_id": "c822112d-2ceb-4569-86b1-d8bbfb3cec4a"
+        }
+    ],
+    "exported_at": "2026-12-17T10:30:13Z",
+    "teacher_records": [
+        {
+            "status": "present",
+            "session_id": "09b040e7-5830-4414-8b86-e70b061eb9e4",
+            "membership_id": "f3837d7d-16b8-4948-a835-b10b2c0ef4b2"
+        },
+        {
+            "status": "absent",
+            "session_id": "09b040e7-5830-4414-8b86-e70b061eb9e4",
+            "membership_id": "0808e122-4d66-4b70-b2ef-330b8f9bb87d"
+        },
+        {
+            "status": "absent",
+            "session_id": "22d3706d-4c6e-45a1-b0b3-05df104bdb1b",
+            "membership_id": "f3837d7d-16b8-4948-a835-b10b2c0ef4b2"
+        },
+        {
+            "status": "late",
+            "session_id": "22d3706d-4c6e-45a1-b0b3-05df104bdb1b",
+            "membership_id": "0808e122-4d66-4b70-b2ef-330b8f9bb87d"
+        },
+        {
+            "status": "present",
+            "session_id": "9dedc1b6-0506-44d6-a428-ab0b8f7c29f3",
+            "membership_id": "f3837d7d-16b8-4948-a835-b10b2c0ef4b2"
+        },
+        {
+            "status": "present",
+            "session_id": "9dedc1b6-0506-44d6-a428-ab0b8f7c29f3",
+            "membership_id": "0808e122-4d66-4b70-b2ef-330b8f9bb87d"
+        },
+        {
+            "status": "late",
+            "session_id": "417213d9-1ca1-4121-a627-f81c93dc3942",
+            "membership_id": "f3837d7d-16b8-4948-a835-b10b2c0ef4b2"
+        },
+        {
+            "status": "present",
+            "session_id": "417213d9-1ca1-4121-a627-f81c93dc3942",
+            "membership_id": "0808e122-4d66-4b70-b2ef-330b8f9bb87d"
+        },
+        {
+            "status": "present",
+            "session_id": "c3bbfead-9b36-4939-bed8-c214ca179d4c",
+            "membership_id": "f3837d7d-16b8-4948-a835-b10b2c0ef4b2"
+        },
+        {
+            "status": "present",
+            "session_id": "c3bbfead-9b36-4939-bed8-c214ca179d4c",
+            "membership_id": "0808e122-4d66-4b70-b2ef-330b8f9bb87d"
+        },
+        {
+            "status": "present",
+            "session_id": "41e730e1-56db-4e51-bdec-d198b73f29b0",
+            "membership_id": "f3837d7d-16b8-4948-a835-b10b2c0ef4b2"
+        },
+        {
+            "status": "present",
+            "session_id": "41e730e1-56db-4e51-bdec-d198b73f29b0",
+            "membership_id": "0808e122-4d66-4b70-b2ef-330b8f9bb87d"
+        },
+        {
+            "status": "present",
+            "session_id": "5da9c557-a965-47e3-8aef-d40844041f45",
+            "membership_id": "f3837d7d-16b8-4948-a835-b10b2c0ef4b2"
+        },
+        {
+            "status": "late",
+            "session_id": "5da9c557-a965-47e3-8aef-d40844041f45",
+            "membership_id": "0808e122-4d66-4b70-b2ef-330b8f9bb87d"
+        }
+    ],
+    "teacher_sessions": [
+        {
+            "id": "5da9c557-a965-47e3-8aef-d40844041f45",
+            "session_date": "2026-12-11",
+            "submitted_by": "888f7a9f-6a05-4ece-b7a3-41f2f9dd30bd"
+        },
+        {
+            "id": "41e730e1-56db-4e51-bdec-d198b73f29b0",
+            "session_date": "2026-12-12",
+            "submitted_by": "888f7a9f-6a05-4ece-b7a3-41f2f9dd30bd"
+        },
+        {
+            "id": "c3bbfead-9b36-4939-bed8-c214ca179d4c",
+            "session_date": "2026-12-13",
+            "submitted_by": "888f7a9f-6a05-4ece-b7a3-41f2f9dd30bd"
+        },
+        {
+            "id": "417213d9-1ca1-4121-a627-f81c93dc3942",
+            "session_date": "2026-12-14",
+            "submitted_by": "888f7a9f-6a05-4ece-b7a3-41f2f9dd30bd"
+        },
+        {
+            "id": "9dedc1b6-0506-44d6-a428-ab0b8f7c29f3",
+            "session_date": "2026-12-15",
+            "submitted_by": "888f7a9f-6a05-4ece-b7a3-41f2f9dd30bd"
+        },
+        {
+            "id": "22d3706d-4c6e-45a1-b0b3-05df104bdb1b",
+            "session_date": "2026-12-16",
+            "submitted_by": "888f7a9f-6a05-4ece-b7a3-41f2f9dd30bd"
+        },
+        {
+            "id": "09b040e7-5830-4414-8b86-e70b061eb9e4",
+            "session_date": "2026-12-17",
+            "submitted_by": "888f7a9f-6a05-4ece-b7a3-41f2f9dd30bd"
+        }
+    ]
+}
