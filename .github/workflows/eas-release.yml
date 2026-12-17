@@ -39,7 +39,12 @@ jobs:
         with:
           node-version: 22
 
-      - name: Show recent builds (quota context before spending minutes)
+      - name: Install dependencies
+      # Monorepo workspaces: eas-cli evaluates the Expo config (app.json
+      # plugins) from mobile/, which requires the workspace node_modules.
+      run: npm ci
+
+    - name: Show recent builds (quota context before spending minutes)
         run: npx -y eas-cli build:list --platform ${{ inputs.platform }} --limit 5 --non-interactive
         working-directory: mobile
         env:
