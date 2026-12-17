@@ -65,8 +65,8 @@ export function SiteFooter() {
           </p>
         </div>
 
-        {/* /install (#44) and the demo school (#51) drop into this list when
-            their routes exist (issue #42: no dead links). */}
+        {/* The demo school (#51) drops into this list when its route exists
+            (issue #42: no dead links). */}
         <nav aria-label="Footer">
           <ul className="flex flex-wrap gap-x-6 gap-y-2 text-[13px]">
             <li>
@@ -91,6 +91,14 @@ export function SiteFooter() {
                 className="text-ink-secondary transition-colors hover:text-ink-primary"
               >
                 How it works
+              </Link>
+            </li>
+            <li>
+              <Link
+                href="/install"
+                className="text-ink-secondary transition-colors hover:text-ink-primary"
+              >
+                Install the app
               </Link>
             </li>
             <li>

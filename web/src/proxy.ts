@@ -31,8 +31,8 @@ export async function proxy(request: NextRequest) {
   } = await supabase.auth.getSession();
 
   const { pathname } = request.nextUrl;
-  // /install (#44) joins this set when its route ships.
-  const publicPaths = new Set(["/login", "/invite", "/", "/pricing", "/privacy", "/terms"]);
+  // The demo school (#51) joins this set when its route ships.
+  const publicPaths = new Set(["/login", "/invite", "/", "/pricing", "/privacy", "/terms", "/install"]);
   const isPublic = publicPaths.has(pathname);
 
   if (!session && !isPublic) {

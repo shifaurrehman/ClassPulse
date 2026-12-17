@@ -46,7 +46,7 @@ One rule above all: **env files are never committed** (`web/.env*`, `mobile/.env
 
 ## CI / deploy pipeline
 
-Repo secrets (Settings → Secrets and variables → Actions) — inventory and status in [DEPLOYMENT.md](DEPLOYMENT.md#required-repo-secrets): `VERCEL_TOKEN`, `SUPABASE_ACCESS_TOKEN`, `SUPABASE_DB_PASSWORD`, `CLOUD_ANON_KEY` (all set), plus `EXPO_TOKEN` for the manual EAS release workflow (Expo → Account → Access Tokens; ⚠️ **not set yet**).
+Repo secrets (Settings → Secrets and variables → Actions) — inventory and status in [DEPLOYMENT.md](DEPLOYMENT.md#required-repo-secrets): `VERCEL_TOKEN`, `SUPABASE_ACCESS_TOKEN`, `SUPABASE_DB_PASSWORD`, `CLOUD_ANON_KEY` (all set), plus `EXPO_TOKEN` for the manual EAS release workflow (Expo → Account → Access Tokens; set ✅ 2026-12-17 — first workflow build `32a8589c`, run log in [DEPLOYMENT.md](DEPLOYMENT.md#mobile-builds-eas--manual-release-pipeline)).
 
 Workflow-level constants in `.github/workflows/deploy-production.yml` (not secret): `SUPABASE_REF`, `VERCEL_ORG`, `VERCEL_PROJECT`, `PRODUCTION_URL`. The EAS workflow (`.github/workflows/eas-release.yml`) takes platform + profile as dispatch inputs and holds no constants.
 
