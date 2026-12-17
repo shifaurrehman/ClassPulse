@@ -57,9 +57,18 @@ export default function SchoolLayout() {
   }, [authLoading, membership, router, schools.error, schools.isLoading, session]);
 
   if (authLoading || schools.isLoading || !active || active.schoolId !== schoolId) {
+    // Readiness gate (#30): keep the SAME chrome geometry as the ready
+    // branch — insets-padded, canvas-colored — so the loading → content
+    // transition swaps only the centered view. An unpadded, differently
+    // painted spinner view made the whole workspace visibly jump on entry
+    // and on every school switch.
+    const canvas = colorScheme === "dark" ? "#0c0a09" : "#faf9f6";
     if (schools.error) {
       return (
-        <View className="flex-1 items-center justify-center bg-slate-50 px-6 dark:bg-[#0C0A09]">
+        <View
+          className="flex-1 items-center justify-center px-6"
+          style={{ paddingTop: insets.top, backgroundColor: canvas }}
+        >
           <Text className="text-center text-status-absent-text dark:text-status-absent-dark-text">
             {parseClassPulseError(schools.error).message}
           </Text>
@@ -67,7 +76,10 @@ export default function SchoolLayout() {
       );
     }
     return (
-      <View className="flex-1 items-center justify-center bg-slate-50 dark:bg-[#0C0A09]">
+      <View
+        className="flex-1 items-center justify-center"
+        style={{ paddingTop: insets.top, backgroundColor: canvas }}
+      >
         <ActivityIndicator color={colorScheme === "dark" ? "#10b981" : "#059669"} />
       </View>
     );

@@ -27,7 +27,7 @@ export function Screen({
   const insets = useSafeAreaInsets();
   return (
     <View
-      className="flex-1 bg-slate-50 dark:bg-[#0C0A09]"
+      className="flex-1 bg-canvas dark:bg-dark-canvas"
       style={{
         paddingTop: edges.top ? insets.top : undefined,
         paddingBottom: edges.bottom ? insets.bottom : undefined,
@@ -36,7 +36,7 @@ export function Screen({
       }}
     >
       <ScrollView
-        className="flex-1 bg-slate-50 dark:bg-[#0C0A09]"
+        className="flex-1 bg-canvas dark:bg-dark-canvas"
         contentContainerClassName="mx-auto w-full max-w-2xl gap-5 px-5 py-5"
         keyboardShouldPersistTaps="handled"
       >

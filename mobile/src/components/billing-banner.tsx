@@ -15,6 +15,22 @@ export function BillingBanner({ schoolId }: { schoolId: string }) {
   const status = useBillingStatus(schoolId);
   const router = useRouter();
   const s = status.data ?? undefined;
+
+  // Height reservation (#30): the billing RPC resolves AFTER the workspace
+  // content mounts, so a null-while-loading banner visibly pushed the whole
+  // dashboard down when it arrived. Reserve the strip's exact metrics while
+  // loading (invisible text mirrors the real line height) — trialing/grace/
+  // blocked states then swap in-place with no jump. An active school's strip
+  // disappears once when the query resolves — accepted over shifting every
+  // entry, and cached results make this first-entry-per-school only.
+  if (status.isLoading && !s) {
+    return (
+      <View className="border-b border-slate-200 bg-subtle px-4 py-2 dark:border-slate-800 dark:bg-slate-900">
+        <Text className="text-xs leading-4 opacity-0">.</Text>
+      </View>
+    );
+  }
+
   if (!s || s.state === "active" || s.state === "none" || s.state === "canceled") return null;
 
   const days = s.days_remaining ?? 0;
