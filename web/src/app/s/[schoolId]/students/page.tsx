@@ -63,6 +63,8 @@ import { useClasses, useCurrentYear, useEnrollments, useStudents } from "@/lib/a
 import { getSupabaseBrowserClient } from "@/lib/supabase/client";
 import { useSchoolStore } from "@/lib/school-store";
 
+import { ImportStudentsDialog } from "@/components/students/import-students-dialog";
+
 function StudentDialog({
   open,
   onOpenChange,
@@ -249,6 +251,7 @@ export default function StudentsPage() {
     className: string | null;
   } | null>(null);
   const [deactivate, setDeactivate] = useState<{ id: string; full_name: string } | null>(null);
+  const [importOpen, setImportOpen] = useState(false);
 
   // Filters: free-text name search + class (including "not enrolled").
   const [search, setSearch] = useState("");
@@ -327,7 +330,12 @@ export default function StudentsPage() {
           </p>
         </div>
         {isPrincipal && (
-          <Button onClick={() => setStudentDialog({ mode: "create" })}>Add student</Button>
+          <div className="flex gap-2">
+            <Button variant="outline" onClick={() => setImportOpen(true)}>
+              Import CSV
+            </Button>
+            <Button onClick={() => setStudentDialog({ mode: "create" })}>Add student</Button>
+          </div>
         )}
       </div>
 
@@ -475,6 +483,8 @@ export default function StudentsPage() {
           student={studentDialog.mode === "edit" ? { id: studentDialog.id, full_name: studentDialog.full_name } : undefined}
         />
       )}
+
+      <ImportStudentsDialog open={importOpen} onOpenChange={setImportOpen} schoolId={schoolId} />
 
       {enrollDialog && (
         <EnrollDialog
