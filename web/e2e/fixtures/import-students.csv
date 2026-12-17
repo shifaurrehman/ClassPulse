@@ -1,0 +1,5 @@
+class,name
+Grade 9 - X,Import Student One
+Grade 9 - X,Import Student Two
+Grade 6 - B,Hassan Raza
+Grade 9 - X,Overlong Student Name That Exceeds The One Hundred Twenty Character Maximum Limit For Student Names In The Schema And Is Therefore Flagged As An Invalid Row By The Import Preview And Skipped During Commit
