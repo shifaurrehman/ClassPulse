@@ -18,7 +18,7 @@ The complete client↔backend call surface: every auth operation, table read/wri
 | Sign up | `supabase.auth.signUp({ email, password, options: { data: { display_name } } })` | Email confirmation disabled (AD-11); trigger creates `profiles` row |
 | Sign in | `supabase.auth.signInWithPassword({ email, password })` | generic errors (FR-AUTH-05) |
 | Sign out | `supabase.auth.signOut()` | clears session; client also clears Zustand school context |
-| Reset password | `supabase.auth.resetPasswordForEmail(email, { redirectTo: '<app>/login?reset=1' })` | AD-10 |
+| Reset password | `supabase.auth.resetPasswordForEmail(email, { redirectTo: '<app>/login?update=1' })` | AD-10; the origin/scheme must be in the Auth redirect allow-list (`supabase/config.jsonc` locally — #80) |
 | Session | `supabase.auth.getSession()` / `onAuthStateChange` | restore on launch |
 
 ## 2. Table reads (PostgREST selects under RLS)
