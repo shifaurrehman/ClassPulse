@@ -30,6 +30,13 @@ The release train: **branch → PR → CI → user merges → dispatch deploy �
 
 ## One-time public-launch gates
 
+- [ ] **Production auth redirect allow-list** (#80): read the production
+      project's Auth URL configuration (dashboard → Authentication → URL
+      Configuration; read-only) and record `site_url` plus every
+      `additional_redirect_url` in [DEPLOYMENT.md](DEPLOYMENT.md) as launch
+      evidence. It must contain the deployed web origin (password-reset links
+      redirect to `<origin>/login?update=1`) and, once #79's native
+      invitation acceptance ships, the `classpulse://` scheme entries.
 - [ ] **Production database backups** (#72): confirm the Supabase project's
       backup entitlement (the plan tier's scheduled backups, and whether the
       point-in-time-recovery add-on is enabled) and record the decision in
