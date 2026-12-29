@@ -12,6 +12,7 @@ const mockYear = jest.fn();
 
 jest.mock("expo-router", () => ({
   useLocalSearchParams: () => ({ schoolId: "ee1f0ebb-8cef-4c70-a5dc-95fd899fa802" }),
+  useRouter: () => ({ push: jest.fn(), replace: jest.fn(), back: jest.fn() }),
 }));
 
 jest.mock("@/lib/api", () => ({

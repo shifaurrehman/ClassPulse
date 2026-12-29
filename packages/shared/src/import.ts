@@ -170,3 +170,134 @@ export function parseStudentsCsv(text: string): ImportParseResult {
 
   return { fatal: null, rows, okCount, errorCount };
 }
+
+// ---------------------------------------------------------------------------
+// Dry-run plan (issue #73): join parsed rows against the school's live
+// classes/students/enrollments so web and mobile preview identically. Pure —
+// the caller supplies the rows its existing queries already return.
+
+/** Minimal live-row shapes; both apps' hooks already select these fields. */
+export interface ImportLiveClass {
+  id: string;
+  name: string;
+  archived_at: string | null;
+}
+export interface ImportLiveStudent {
+  id: string;
+  full_name: string;
+  inactive_at: string | null;
+}
+export interface ImportLiveEnrollment {
+  student_id: string;
+  class_id: string;
+  status: string;
+}
+
+export interface ImportPlanRow {
+  row: number;
+  className: string;
+  studentName: string;
+  newClass: boolean;
+  newStudent: boolean;
+  status: "import" | "skip" | "error";
+  error?: string;
+}
+
+export interface ImportPlan {
+  rows: ImportPlanRow[];
+  /** Rows that will write (enrollments, and possibly new class/student rows). */
+  importCount: number;
+  skipCount: number;
+  errorCount: number;
+  /** Distinct class names the commit will create (deduped over rows). */
+  newClassNames: string[];
+  /** Distinct student names the commit will create (deduped over rows). */
+  newStudentNames: string[];
+}
+
+export function buildImportPlan(
+  parsed: ImportParseResult,
+  live: {
+    classes: ImportLiveClass[];
+    students: ImportLiveStudent[];
+    enrollments: ImportLiveEnrollment[];
+  },
+): ImportPlan {
+  const rows: ImportPlanRow[] = [];
+
+  const activeClassByName = new Map<string, { id: string; archived: boolean }>();
+  for (const c of live.classes) {
+    const existing = activeClassByName.get(c.name);
+    // Prefer an active class when the name is reused.
+    if (!existing || (existing.archived && c.archived_at === null)) {
+      activeClassByName.set(c.name, { id: c.id, archived: c.archived_at !== null });
+    }
+  }
+
+  const activeStudentByName = new Map<string, string>();
+  for (const s of live.students) {
+    if (s.inactive_at === null) activeStudentByName.set(s.full_name, s.id);
+  }
+
+  const activeEnrollmentByStudent = new Map<string, string>(); // student_id → class_id
+  for (const e of live.enrollments) {
+    if (e.status === "active") activeEnrollmentByStudent.set(e.student_id, e.class_id);
+  }
+
+  const classById = new Map<string, string>();
+  for (const c of live.classes) classById.set(c.id, c.name);
+
+  let importCount = 0;
+  let skipCount = 0;
+  let errorCount = 0;
+
+  for (const r of parsed.rows) {
+    if (!r.ok) {
+      rows.push({ row: r.row, className: "", studentName: "", newClass: false, newStudent: false, status: "error", error: r.error });
+      errorCount++;
+      continue;
+    }
+    const cls = activeClassByName.get(r.className);
+    if (cls?.archived) {
+      rows.push({ ...r, newClass: false, newStudent: false, status: "error", error: `Class "${r.className}" is archived — unarchive it first.` });
+      errorCount++;
+      continue;
+    }
+    const studentId = activeStudentByName.get(r.studentName);
+    if (studentId) {
+      const enrolledIn = activeEnrollmentByStudent.get(studentId);
+      // Skip only when the row names the class the student is actively
+      // enrolled in. (Guarding on cls also stops a student with no active
+      // enrollment matched against a NEW class from hitting
+      // undefined === undefined and being wrongly skipped.)
+      if (cls && enrolledIn === cls.id) {
+        rows.push({ ...r, newClass: false, newStudent: false, status: "skip" });
+        skipCount++;
+        continue;
+      }
+      if (enrolledIn) {
+        rows.push({ ...r, newClass: false, newStudent: false, status: "error", error: `Already active in ${classById.get(enrolledIn) ?? "another class"} — use Transfer on the Students page.` });
+        errorCount++;
+        continue;
+      }
+      // Known student, no active enrollment → enroll only. The class may
+      // still be new (the commit creates it in Phase 1).
+      rows.push({ ...r, newClass: !cls, newStudent: false, status: "import" });
+      importCount++;
+      continue;
+    }
+    // New student; the class may also be new.
+    rows.push({ ...r, newClass: !cls, newStudent: true, status: "import" });
+    importCount++;
+  }
+
+  const importRows = rows.filter((r) => r.status === "import");
+  return {
+    rows,
+    importCount,
+    skipCount,
+    errorCount,
+    newClassNames: [...new Set(importRows.filter((r) => r.newClass).map((r) => r.className))],
+    newStudentNames: [...new Set(importRows.filter((r) => r.newStudent).map((r) => r.studentName))],
+  };
+}

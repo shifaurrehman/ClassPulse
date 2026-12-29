@@ -112,6 +112,19 @@ export default function SchoolLayout() {
             },
           }}
         />
+        {/* #73: roster CSV import — principal-only stack screen. */}
+        <Stack.Screen
+          name="import-students"
+          options={{
+            headerShown: true,
+            title: "Import students",
+            headerBackTitle: "Students",
+            headerTintColor: colorScheme === "dark" ? "#34d399" : "#047857",
+            headerStyle: {
+              backgroundColor: colorScheme === "dark" ? "#1c1917" : "#ffffff",
+            },
+          }}
+        />
         <Stack.Screen
           name="teachers"
           options={{

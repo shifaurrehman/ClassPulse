@@ -6,10 +6,12 @@ import { useMutation, useQueryClient } from "@tanstack/react-query";
 import { toast } from "sonner";
 
 import {
+  buildImportPlan,
   parseClassPulseError,
   parseStudentsCsv,
   qk,
   STUDENTS_CSV_TEMPLATE,
+  type ImportPlanRow,
 } from "@classpulse/shared";
 
 import { Badge } from "@/components/ui/badge";
@@ -26,22 +28,13 @@ import { useClasses, useCurrentYear, useEnrollments, useStudents } from "@/lib/a
 import { getSupabaseBrowserClient } from "@/lib/supabase/client";
 
 /** Students → Import CSV (issue #54). Parse client-side (shared module),
- *  dry-run the preview against live data, then commit through the exact
- *  write paths the students/classes pages already use — PostgREST inserts
- *  under principal RLS; no new privileged path. Re-running is idempotent:
- *  previously created rows preview as skips. */
+ *  dry-run the preview against live data (buildImportPlan — shared with
+ *  mobile, issue #73), then commit through the exact write paths the
+ *  students/classes pages already use — PostgREST inserts under principal
+ *  RLS; no new privileged path. Re-running is idempotent: previously
+ *  created rows preview as skips. */
 
 type Step = "upload" | "preview" | "result";
-
-interface PlanRow {
-  row: number;
-  className: string;
-  studentName: string;
-  newClass: boolean;
-  newStudent: boolean;
-  status: "import" | "skip" | "error";
-  error?: string;
-}
 
 interface ImportSummary {
   classesCreated: number;
@@ -100,62 +93,23 @@ export function ImportStudentsDialog({
     return map;
   }, [students.data]);
 
-  const activeEnrollmentByStudent = useMemo(() => {
-    const map = new Map<string, string>(); // student_id → class_id
-    for (const e of enrollments.data ?? []) {
-      if (e.status === "active") map.set(e.student_id, e.class_id);
+  /** Dry-run plan: shared join of parsed rows against live data (#73). */
+  const plan = useMemo(() => {
+    if (!parsed || parsed.fatal) {
+      return { rows: [] as ImportPlanRow[], importCount: 0, skipCount: 0, errorCount: 0, newClassNames: [], newStudentNames: [] };
     }
-    return map;
-  }, [enrollments.data]);
+    return buildImportPlan(parsed, {
+      classes: classes.data ?? [],
+      students: students.data ?? [],
+      enrollments: enrollments.data ?? [],
+    });
+  }, [parsed, classes.data, students.data, enrollments.data]);
 
-  const classById = useMemo(() => {
-    const map = new Map<string, string>();
-    for (const c of classes.data ?? []) map.set(c.id, c.name);
-    return map;
-  }, [classes.data]);
-
-  /** Dry-run plan: join parsed rows against live classes/students/enrollments. */
-  const plan: PlanRow[] = useMemo(() => {
-    if (!parsed || parsed.fatal) return [];
-    const rows: PlanRow[] = [];
-
-    for (const r of parsed.rows) {
-      if (!r.ok) {
-        rows.push({ row: r.row, className: "", studentName: "", newClass: false, newStudent: false, status: "error", error: r.error });
-        continue;
-      }
-      const cls = activeClassByName.get(r.className);
-      if (cls?.archived) {
-        rows.push({ ...r, newClass: false, newStudent: false, status: "error", error: `Class "${r.className}" is archived — unarchive it first.` });
-        continue;
-      }
-      const studentId = activeStudentByName.get(r.studentName);
-      if (studentId) {
-        const enrolledIn = activeEnrollmentByStudent.get(studentId);
-        if (enrolledIn === cls?.id) {
-          rows.push({ ...r, newClass: false, newStudent: false, status: "skip" });
-          continue;
-        }
-        if (enrolledIn) {
-          rows.push({ ...r, newClass: false, newStudent: false, status: "error", error: `Already active in ${classById.get(enrolledIn) ?? "another class"} — use Transfer on the Students page.` });
-          continue;
-        }
-        // Known student, no active enrollment → enroll only.
-        rows.push({ ...r, newClass: false, newStudent: false, status: "import" });
-        continue;
-      }
-      // New student; the class may also be new. Both counts dedupe over the
-      // import rows (multiple students share one created class).
-      rows.push({ ...r, newClass: !cls, newStudent: true, status: "import" });
-    }
-    return rows;
-  }, [parsed, activeClassByName, activeStudentByName, activeEnrollmentByStudent, classById]);
-
-  const importRows = plan.filter((r) => r.status === "import");
-  const skipCount = plan.filter((r) => r.status === "skip").length;
-  const errorCount = plan.filter((r) => r.status === "error").length;
-  const newClassCount = new Set(importRows.filter((r) => r.newClass).map((r) => r.className)).size;
-  const newStudentCount = new Set(importRows.filter((r) => r.newStudent).map((r) => r.studentName)).size;
+  const importRows = plan.rows.filter((r) => r.status === "import");
+  const skipCount = plan.skipCount;
+  const errorCount = plan.errorCount;
+  const newClassCount = plan.newClassNames.length;
+  const newStudentCount = plan.newStudentNames.length;
 
   const commit = useMutation({
     mutationFn: async () => {
@@ -337,7 +291,7 @@ export function ImportStudentsDialog({
                   </tr>
                 </thead>
                 <tbody className="divide-y divide-line">
-                  {plan.map((r) => (
+                  {plan.rows.map((r) => (
                     <tr key={r.row} className={r.status === "error" ? "bg-status-absent-bg/40" : undefined}>
                       <td className="tabular px-3 py-2 text-ink-muted">{r.row}</td>
                       <td className="px-3 py-2 font-medium text-ink-primary">{r.className || "—"}</td>
