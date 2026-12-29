@@ -8,21 +8,51 @@ runs:
   using: "composite"
   steps:
     - name: Install Supabase CLI
+      # Pinned: the postgrest workaround below targets the image set of this
+      # exact CLI version. Bump deliberately and re-verify the workaround
+      # (3.6.0–3.8.0 all pin public.ecr.aws/supabase/postgrest:v17.1).
       shell: bash
-      run: npm i -g supabase
+      run: npm i -g supabase@3.8.0
 
-    - name: Workaround postgrest v17.1 tag mismatch
-      # CLI 3.6.0 pins public.ecr.aws/supabase/postgrest:v17.1, which no
+    - name: Fetch postgrest image (v17.1 tag workaround)
+      # The pinned CLI wants public.ecr.aws/supabase/postgrest:v17.1, which no
       # registry serves (upstream publishes v17.1-middleware — same image,
-      # digest-verified). Retag locally when the pinned tag is unavailable.
-      # Pull the fallback from ECR Public: Docker Hub (the old source) now
-      # rejects anonymous pulls on shared CI runners (PR #62 CI, 2026-12-16).
+      # digest-verified). Retag locally. ECR Public also enforces anonymous
+      # per-IP data limits on shared CI runners ("Data limit exceeded",
+      # PR #81 CI, 2026-12-29), so retry ECR and then fall back to Docker Hub
+      # (the reverse of PR #62, which preferred ECR when Hub rate-limited).
       shell: bash
       run: |
-        docker pull public.ecr.aws/supabase/postgrest:v17.1 || {
-          docker pull public.ecr.aws/supabase/postgrest:v17.1-middleware
-          docker tag public.ecr.aws/supabase/postgrest:v17.1-middleware public.ecr.aws/supabase/postgrest:v17.1
-        }
+        set -euo pipefail
+        want="public.ecr.aws/supabase/postgrest:v17.1"
+        sources=(
+          "$want"
+          "public.ecr.aws/supabase/postgrest:v17.1-middleware"
+          "public.ecr.aws/supabase/postgrest:v17.1-middleware"
+          "public.ecr.aws/supabase/postgrest:v17.1-middleware"
+          "supabase/postgrest:v17.1-middleware"
+        )
+
+        if docker image inspect "$want" > /dev/null 2>&1; then
+          echo "$want already present; nothing to do"
+          exit 0
+        fi
+
+        for source in "${sources[@]}"; do
+          echo "::group::docker pull $source"
+          if docker pull "$source"; then
+            echo "::endgroup::"
+            docker tag "$source" "$want"
+            echo "Tagged $want from $source"
+            exit 0
+          fi
+          echo "::endgroup::"
+          echo "pull of $source failed; waiting 20s before next source"
+          sleep 20
+        done
+
+        echo "::error::Could not fetch postgrest from ECR Public or Docker Hub (both rate-limited?). Re-run the job to land on a fresh runner IP."
+        exit 1
 
     - name: Start local stack
       shell: bash
