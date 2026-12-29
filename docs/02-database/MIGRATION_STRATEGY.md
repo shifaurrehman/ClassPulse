@@ -49,4 +49,4 @@ Order is dependency-driven — a referenced table (and its composite-FK `unique 
 local (supabase db reset)  →  preview/QA project (supabase db push)  →  production project (same push, tagged release)
 ```
 
-One Supabase project for dev+demo during the 2-day build is acceptable (PA-07 scale); the guide to splitting projects post-MVP is `08-delivery/DEPLOYMENT_GUIDE.md` (planned). Production backups: enable Supabase PITR before launch — see `08-delivery/RELEASE_CHECKLIST.md` (planned).
+One Supabase project for dev+demo during the 2-day build is acceptable (PA-07 scale); the guide to splitting projects post-MVP is `08-delivery/DEPLOYMENT_GUIDE.md` (planned). Production backups: confirm the plan's backup entitlement and the point-in-time-recovery decision before launch — see the one-time launch gates in `08-delivery/RELEASE_CHECKLIST.md`.
