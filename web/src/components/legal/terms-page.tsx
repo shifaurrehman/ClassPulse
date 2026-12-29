@@ -64,7 +64,7 @@ const SECTIONS: Section[] = [
   {
     heading: "The service & changes to it",
     paragraphs: [
-      "The service is provided as-is. We may improve or change features; material changes to pricing or to these terms are announced in the app before they take effect. We do not guarantee uninterrupted service and, to the extent permitted by law, we are not liable for indirect or consequential losses.",
+      "The service is provided as-is. We may improve or change features; material changes to pricing or to these terms are posted on this page and on our pricing page — with a revised effective date on this page — before they take effect. We do not guarantee uninterrupted service and, to the extent permitted by law, we are not liable for indirect or consequential losses.",
     ],
   },
   {
@@ -79,7 +79,7 @@ const SECTIONS: Section[] = [
 
 export function TermsPage() {
   return (
-    <LegalShell eyebrow="Legal" title="Terms of service" updated="17 December 2026">
+    <LegalShell eyebrow="Legal" title="Terms of service" updated="29 December 2026">
       {SECTIONS.map((section) => (
         <LegalSection key={section.heading} {...section} />
       ))}

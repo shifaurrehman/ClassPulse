@@ -26,6 +26,12 @@ test.describe("public legal pages", () => {
     await expect(page.getByText(/resend/i).first()).toBeVisible();
     // The student-data scope line is the honest differentiator.
     await expect(page.getByText(/nothing else/i).first()).toBeVisible();
+    // #72: password resets are attributed to Supabase Auth; Resend is named
+    // only for invitation delivery.
+    await expect(page.getByText(/password-reset emails/i).first()).toBeVisible();
+    await expect(page.getByText(/supabase auth/i).first()).toBeVisible();
+    // #72: the backup statement is checklist-gated, not an entitlement claim.
+    await expect(page.getByText(/public-launch checklist/i).first()).toBeVisible();
   });
 
   test("logged-out /terms discloses the billing block ladder", async ({ page }) => {
@@ -39,6 +45,12 @@ test.describe("public legal pages", () => {
       page.getByText(/only new attendance submissions are blocked/i),
     ).toBeVisible();
     await expect(page.getByText(/remain fully readable and usable/i)).toBeVisible();
+    // #72: the notice channel is the legal/pricing pages themselves — there
+    // is no in-app announcement mechanism to promise.
+    await expect(
+      page.getByText(/posted on this page and on our pricing page/i),
+    ).toBeVisible();
+    await expect(page.getByText(/announced in the app/i)).toHaveCount(0);
   });
 
   test("the footer cross-links the legal pages", async ({ page }) => {

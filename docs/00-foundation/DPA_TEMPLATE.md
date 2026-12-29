@@ -32,9 +32,9 @@ lawfulness of the data it enters and for the accuracy of that data.
 
 | Sub-processor | Purpose | Location |
 |---|---|---|
-| Supabase (Supabase, Inc.) | Database, authentication, file storage | ap-south-1 — Mumbai, India (cross-border from Pakistan) |
+| Supabase (Supabase, Inc.) | Database, authentication (including password-reset email), file storage | ap-south-1 — Mumbai, India (cross-border from Pakistan) |
 | Vercel (Vercel, Inc.) | Web application hosting | Global CDN |
-| Resend (Resend, Inc.) | Transactional email delivery (invitations, password resets) | US / EU |
+| Resend (Resend, Inc.) | Transactional email delivery (teacher invitations) | US / EU |
 
 The School's data is hosted in **ap-south-1 (Mumbai, India)**. The Processor
 will notify the School before adding or replacing a sub-processor.
@@ -50,7 +50,9 @@ will notify the School before adding or replacing a sub-processor.
   vault; no client application can issue administrative actions (S-4).
 - **Integrity tables** (attendance, memberships, billing) have no direct client
   write path — changes occur only through audited, transactional routines (S-5).
-- **Backups:** scheduled, provider-managed backups of the production database.
+- **Backups:** the production database runs on Supabase's managed platform;
+  its backup arrangement (plan entitlement and the point-in-time-recovery
+  decision) is confirmed and recorded on the public-launch checklist.
 
 ## 5. Data subject rights & deletion
 

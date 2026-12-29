@@ -28,6 +28,15 @@ The release train: **branch → PR → CI → user merges → dispatch deploy �
 4. [ ] Record the validated run in DEPLOYMENT.md's run log (run id, date, what shipped, suites' counts) as a small docs PR.
 5. [ ] If the release changed user-facing behavior: update [PILOT_CHECKLIST.md](PILOT_CHECKLIST.md) dogfood notes accordingly.
 
+## One-time public-launch gates
+
+- [ ] **Production database backups** (#72): confirm the Supabase project's
+      backup entitlement (the plan tier's scheduled backups, and whether the
+      point-in-time-recovery add-on is enabled) and record the decision in
+      [DEPLOYMENT.md](DEPLOYMENT.md). The privacy policy and DPA describe
+      backups as checklist-gated, so this must be actioned and documented
+      before the public-launch deploy.
+
 ## Mobile (EAS — independent of web deploys)
 
 - [ ] Dev dogfood: Expo Go against a dev server (`npx expo start` in `mobile/`, scan the QR) — no build needed.

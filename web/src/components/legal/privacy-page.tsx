@@ -24,13 +24,13 @@ const SECTIONS: Section[] = [
       "Students: each student's full name and class enrollment — nothing else. ClassPulse never asks for or stores guardian contacts, home addresses, dates of birth, photographs, or any other sensitive category.",
       "Attendance: one present / late / absent mark per student per class session, plus teacher attendance. Corrections keep an audit trail — who corrected, when, and an optional note.",
       "Billing records: your plan, seat count, billing cycle, invoice amounts, statuses, and due dates, plus the payment note recorded when an invoice is settled.",
-      "Transactional email: teacher invitations and password-reset emails, delivered by Resend.",
+      "Transactional email: teacher invitations, delivered through Resend; password-reset emails, delivered by our authentication provider (Supabase Auth).",
     ],
   },
   {
     heading: "Where your data lives",
     paragraphs: [
-      "ClassPulse's production database, authentication, and storage run on Supabase in the ap-south-1 region (Mumbai, India) — your data is therefore stored outside Pakistan, and you should treat it as a cross-border transfer. The web application is served by Vercel from its global network, and transactional email is delivered by Resend. No other third party receives your data.",
+      "ClassPulse's production database, authentication, and storage run on Supabase in the ap-south-1 region (Mumbai, India) — your data is therefore stored outside Pakistan, and you should treat it as a cross-border transfer. The web application is served by Vercel from its global network; teacher-invitation email is delivered by Resend, and password-reset email by Supabase Auth. No other third party receives your data.",
     ],
   },
   {
@@ -46,7 +46,7 @@ const SECTIONS: Section[] = [
       "All traffic between you and the service is encrypted in transit (TLS).",
       "Privileged keys live only in a server-side secrets vault — nothing running in your browser or on your teachers' phones can issue administrative actions.",
       "Integrity-critical records (attendance, memberships, billing) have no direct client write path at all; they change only through audited, transactional server routines.",
-      "The hosting platform maintains scheduled backups of the production database.",
+      "The production database runs on Supabase's managed platform; confirming and recording its backup arrangement is a required gate on our public-launch checklist, and you can additionally export your school's full attendance and roster data at any time (see below).",
     ],
   },
   {
@@ -59,7 +59,7 @@ const SECTIONS: Section[] = [
   {
     heading: "Sharing & sub-processors",
     paragraphs: [
-      "We do not sell your data and do not share it with advertisers or data brokers. It is processed only by our sub-processors: Supabase (database, authentication, storage — ap-south-1, Mumbai), Vercel (web application hosting), and Resend (email delivery). If a sub-processor changes, this page is updated first.",
+      "We do not sell your data and do not share it with advertisers or data brokers. It is processed only by our sub-processors: Supabase (database, authentication and password-reset email, storage — ap-south-1, Mumbai), Vercel (web application hosting), and Resend (invitation email delivery). If a sub-processor changes, this page is updated first.",
     ],
   },
   {
@@ -82,7 +82,7 @@ const SECTIONS: Section[] = [
 
 export function PrivacyPage() {
   return (
-    <LegalShell eyebrow="Privacy" title="Privacy policy" updated="17 December 2026">
+    <LegalShell eyebrow="Privacy" title="Privacy policy" updated="29 December 2026">
       {SECTIONS.map((section) => (
         <LegalSection key={section.heading} {...section} />
       ))}
