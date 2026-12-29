@@ -42,6 +42,9 @@ export const mobileRoutes = {
   teachers: (schoolId: string) => `${schoolBase(schoolId)}/teachers`,
   reports: (schoolId: string) => `${schoolBase(schoolId)}/reports`,
   settings: (schoolId: string) => `${schoolBase(schoolId)}/settings`,
+  // #73: mobile CSV import — a principal on the phone imports the roster
+  // without touching the web app (AD-25 platform-independence).
+  importStudents: (schoolId: string) => `${schoolBase(schoolId)}/import-students`,
   // AD-26 report drill-downs (stack screens; the range travels with the
   // deep link so the detail matches the hub's selected window).
   reportClass: (schoolId: string, classId: string, fromIso: string, toIso: string) =>

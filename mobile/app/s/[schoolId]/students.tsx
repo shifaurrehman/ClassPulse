@@ -1,11 +1,12 @@
 import { useEffect, useMemo, useState } from "react";
 import { Controller, useForm } from "react-hook-form";
 import { zodResolver } from "@hookform/resolvers/zod";
-import { useLocalSearchParams } from "expo-router";
+import { useLocalSearchParams, useRouter } from "expo-router";
 import { useMutation, useQueryClient } from "@tanstack/react-query";
 import { Text, TextInput, View } from "react-native";
 
 import {
+  mobileRoutes,
   parseClassPulseError,
   qk,
   studentFormSchema,
@@ -36,6 +37,7 @@ type StudentDialog = { mode: "create" } | { mode: "edit"; id: string; full_name:
  *  Writes ride the same paths as web (RLS remains the floor). */
 export default function StudentsScreen() {
   const { schoolId } = useLocalSearchParams<{ schoolId: string }>();
+  const router = useRouter();
   // AD-18/AD-25: the screen renders for VPs read-only — principal-only
   // write actions are hidden; RLS remains the floor.
   const isPrincipal = useSchoolStore((state) => state.active?.role) === "principal";
@@ -211,7 +213,15 @@ export default function StudentsScreen() {
       />
       {pageError ? <Notice>{pageError}</Notice> : null}
       {isPrincipal ? (
-        <PrimaryButton label="Add student" onPress={() => setStudentDialog({ mode: "create" })} />
+        <View className="gap-3">
+          <PrimaryButton label="Add student" onPress={() => setStudentDialog({ mode: "create" })} />
+          {/* #73: roster import — platform-independence parity with web. */}
+          <PrimaryButton
+            label="Import students from CSV"
+            variant="outline"
+            onPress={() => router.push(mobileRoutes.importStudents(schoolId))}
+          />
+        </View>
       ) : null}
 
       {students.isLoading || enrollments.isLoading ? <LoadingState /> : null}
