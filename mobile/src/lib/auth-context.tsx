@@ -8,9 +8,11 @@ import {
   useState,
 } from "react";
 import type { Session } from "@supabase/supabase-js";
+import { useQueryClient } from "@tanstack/react-query";
 import * as Linking from "expo-linking";
 
 import { getSupabaseClient } from "@/lib/supabase";
+import { useSchoolStore } from "@/lib/school-store";
 
 interface AuthContextValue {
   session: Session | null;
@@ -26,6 +28,7 @@ export function AuthProvider({ children }: { children: React.ReactNode }) {
   const [loading, setLoading] = useState(true);
   const [error, setError] = useState<string | null>(null);
   const supabase = getSupabaseClient();
+  const queryClient = useQueryClient();
   const processedRecoveryUrl = useRef<string | null>(null);
 
   useEffect(() => {
@@ -108,8 +111,14 @@ export function AuthProvider({ children }: { children: React.ReactNode }) {
   const signOut = useCallback(async () => {
     const { error: signOutError } = await supabase.auth.signOut();
     if (signOutError) throw signOutError;
+    // Account switch (F04/F05): drop the previous user's cached schools and
+    // selected school before another profile signs in on the same device —
+    // otherwise the stale list (queried under the old session) can render
+    // until the next user's fetch resolves. Mirrors web auth-context.
+    queryClient.clear();
+    useSchoolStore.getState().clear();
     setSession(null);
-  }, [supabase]);
+  }, [supabase, queryClient]);
 
   const value = useMemo(
     () => ({ session, loading, error, signOut }),

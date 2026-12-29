@@ -35,11 +35,17 @@ export function useMySchools() {
     queryKey: qk.schools,
     enabled: !!session,
     queryFn: async (): Promise<MembershipWithSchool[]> => {
+      // F04: exactly the caller's memberships. RLS permits reading
+      // co-memberships within a school (migration 00004), so the client
+      // must scope the list to the session's own profile — without this
+      // filter every co-member's row renders as a duplicate school card
+      // carrying their role instead of the caller's.
       const { data, error } = await supabase
         .from("school_memberships")
         .select(
           "id, school_id, profile_id, role, created_at, school:schools(id, name, timezone)",
         )
+        .eq("profile_id", session!.user.id)
         .order("created_at");
       if (error) throw error;
       return (data ?? []) as unknown as MembershipWithSchool[];

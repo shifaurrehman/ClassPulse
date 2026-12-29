@@ -21,6 +21,18 @@ test("signed-in root route redirects to the schools list", async ({ page }) => {
   await expect(page).toHaveURL(/\/schools/);
 });
 
+// #77 (F04/F05): RLS lets a member read co-memberships within a school, so
+// the schools list must scope to the caller's profile — exactly one entry
+// per school, carrying the caller's own role.
+test("principal sees exactly one entry per school with their own role", async ({ page }) => {
+  await page.goto("/schools");
+
+  const card = page.getByRole("button", { name: /demo valley school/i });
+  await expect(card).toHaveCount(1);
+  await expect(card).toContainText("Principal");
+  await expect(card).not.toContainText("Teacher");
+});
+
 test("principal dashboard renders seeded KPIs and teacher summary", async ({ page }) => {
   await enterDemoValleySchool(page);
 
@@ -116,6 +128,23 @@ test.describe("teacher", () => {
     await page.getByText("Demo Valley School").first().click();
     await page.waitForURL(/\/dashboard/);
   }
+
+  // #77 mirror of the principal check above: the co-taught school appears
+  // once, with the teacher's own role.
+  test("teacher sees exactly one entry per school with their own role", async ({ page }) => {
+    test.setTimeout(150_000); // first-compile of login routes in dev
+
+    await page.goto("/login");
+    await page.locator('input[type="email"]').fill("taylor@demo.test");
+    await page.locator('input[type="password"]').fill("demo-password-1");
+    await page.getByRole("button", { name: /sign in/i }).click();
+    await page.waitForSelector("text=My Schools");
+
+    const card = page.getByRole("button", { name: /demo valley school/i });
+    await expect(card).toHaveCount(1);
+    await expect(card).toContainText("Teacher");
+    await expect(card).not.toContainText("Principal");
+  });
 
   test("web shows the correct nav and gating for teachers", async ({ page }) => {
     test.setTimeout(150_000); // first-compile of login/settings routes in dev
