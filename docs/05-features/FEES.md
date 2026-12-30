@@ -2,7 +2,7 @@
 
 | | |
 |---|---|
-| **Status** | 🕘 Spec (F21, issue #56 — pre-build; decisions registered as AD-28; build lands in the 90-day window per the pre-launch audit §6) |
+| **Status** | 🚧 Phase A shipped (issue #96 — `00012_fees.sql`: four tables, RLS, three canonical RPCs, ip2/ip5 suites green); Phase B–D tracked as #97–#99 |
 | **Audience** | Developers, QA, the product owner, and the design-partner school |
 | **Depends on** | [GLOSSARY](../00-foundation/GLOSSARY.md) (planned registry entries), [STUDENT_MANAGEMENT.md](STUDENT_MANAGEMENT.md) (Students, Enrollment), [PRICING_STRATEGY.md](../00-foundation/PRICING_STRATEGY.md) (AD-24 — the manual-collection precedent this module mirrors) |
 | **Feeds** | Planned migration `00012_fees.sql`, web fee surfaces, mobile fee surfaces, defaulter reporting |
