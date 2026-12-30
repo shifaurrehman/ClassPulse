@@ -44,3 +44,18 @@ export function shortDate(isoDate: string): string {
     timeZone: "UTC",
   });
 }
+
+/** "Member since Dec 2026" for a membership timestamp (#78). Supabase
+ *  timestamptz is a FULL ISO timestamp — parse it as-is. Appending
+ *  T00:00:00Z to it (the date-only convention above) yields an invalid
+ *  timestamp and rendered "Member since Invalid Date". Date-only strings
+ *  still work; unparseable input degrades to a dash, never "Invalid Date". */
+export function formatMemberSince(iso: string): string {
+  const instant = new Date(iso);
+  if (Number.isNaN(instant.getTime())) return "Member since —";
+  return `Member since ${instant.toLocaleDateString("en-US", {
+    month: "short",
+    year: "numeric",
+    timeZone: "UTC",
+  })}`;
+}

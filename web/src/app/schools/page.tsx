@@ -4,6 +4,8 @@ import { LogOutIcon, PlusIcon } from "lucide-react";
 import { useState } from "react";
 import { toast } from "sonner";
 
+import { formatMemberSince } from "@classpulse/shared";
+
 import { SegmentedThemeToggle } from "@/components/auth/segmented-theme-toggle";
 import { CreateSchoolDialog } from "@/components/schools/create-school-dialog";
 import { SchoolsEmptyState } from "@/components/schools/empty-state";
@@ -30,14 +32,6 @@ const SAMPLE_SCHOOLS = [
     footerNote: "2 assigned classes",
   },
 ];
-
-function memberSince(iso: string): string {
-  return `Member since ${new Date(`${iso}T00:00:00Z`).toLocaleDateString("en-US", {
-    month: "short",
-    year: "numeric",
-    timeZone: "UTC",
-  })}`;
-}
 
 export default function SchoolsPage() {
   const { session, loading, signOut } = useAuth();
@@ -122,7 +116,7 @@ export default function SchoolsPage() {
                 name={m.school.name}
                 timezone={m.school.timezone}
                 role={m.role}
-                footerNote={memberSince(m.created_at)}
+                footerNote={formatMemberSince(m.created_at)}
               />
             ))}
           </div>

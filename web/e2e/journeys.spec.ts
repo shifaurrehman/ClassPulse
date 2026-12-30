@@ -31,6 +31,9 @@ test("principal sees exactly one entry per school with their own role", async ({
   await expect(card).toHaveCount(1);
   await expect(card).toContainText("Principal");
   await expect(card).not.toContainText("Teacher");
+  // #78: created_at is a live timestamptz — the footer must be a real
+  // month/year label, never "Invalid Date".
+  await expect(card.getByText(/Member since [A-Z][a-z]{2} \d{4}/)).toBeVisible();
 });
 
 test("principal dashboard renders seeded KPIs and teacher summary", async ({ page }) => {
