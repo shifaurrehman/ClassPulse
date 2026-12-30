@@ -213,7 +213,7 @@ export function BillingSection({ schoolId, role }: { schoolId: string; role: Rol
                     </Button>
                   </div>
                   <p className="mt-1.5 text-xs leading-relaxed text-ink-muted">
-                    After paying, WhatsApp the transfer receipt to your ClassPulse contact —
+                    After paying, WhatsApp the payment receipt to your ClassPulse contact —
                     payments are recorded within 24 hours and your school unblocks instantly.
                   </p>
                 </div>

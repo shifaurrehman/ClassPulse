@@ -123,7 +123,7 @@ describe("BillingSection (AD-24)", () => {
     expect(screen.getByText("PK00MEZN0000000000123456")).toBeInTheDocument();
     // Reconciliation reference derived from school + invoice ids.
     expect(screen.getByText("CP-EE1F0EBB-INV1")).toBeInTheDocument();
-    expect(screen.getByText(/WhatsApp the transfer receipt/i)).toBeInTheDocument();
+    expect(screen.getByText(/WhatsApp the payment receipt/i)).toBeInTheDocument();
   });
 
   it("falls back to the onboarding contact when bank details are unset (#53)", () => {

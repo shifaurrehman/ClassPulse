@@ -8,6 +8,7 @@ import {
   TimerIcon,
 } from "lucide-react";
 
+import { PRICE_PER_STUDENT, TRIAL_DAYS } from "@classpulse/shared";
 import { cn } from "cn";
 
 import { CoreLoop } from "@/components/landing/core-loop";
@@ -115,7 +116,7 @@ function Hero() {
               className="h-11 gap-2 px-5.5 text-sm transition-transform hover:-translate-y-0.5 active:translate-y-0"
             >
               <Link href={SIGNUP_HREF}>
-                Start free — 30 days
+                Start free — {TRIAL_DAYS} days
                 <ArrowRightIcon aria-hidden="true" className="size-4" />
               </Link>
             </Button>
@@ -126,10 +127,10 @@ function Hero() {
 
           <div className="tabular mt-6 flex flex-wrap gap-2 text-xs text-ink-secondary">
             <span className="rounded-full border border-line bg-surface px-3 py-1.5">
-              PKR 10 per student / month
+              PKR {PRICE_PER_STUDENT} per student / month
             </span>
             <span className="rounded-full border border-line bg-surface px-3 py-1.5">
-              30-day free trial
+              {TRIAL_DAYS}-day free trial
             </span>
             <span className="rounded-full border border-line bg-surface px-3 py-1.5">
               No card required

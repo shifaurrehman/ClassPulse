@@ -418,7 +418,7 @@ function BillingSection({ schoolId, isPrincipal }: { schoolId: string; isPrincip
             </Text>
           </Text>
           <Text className="text-xs leading-relaxed text-slate-500 dark:text-slate-400">
-            After paying, WhatsApp the transfer receipt to your ClassPulse contact — payments
+            After paying, WhatsApp the payment receipt to your ClassPulse contact — payments
             are recorded within 24 hours and your school unblocks instantly.
           </Text>
         </View>
