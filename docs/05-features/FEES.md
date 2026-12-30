@@ -63,6 +63,8 @@ Error contracts: `classpulse.fee_head_archived`, `classpulse.fee_invoice_not_fou
 
 ## Open questions — the design-partner conversation (close before the migration)
 
+**The conversation is scripted** in [FEES_DESIGN_PARTNER_KIT.md](../09-future/FEES_DESIGN_PARTNER_KIT.md) — including the canonical test-case template the partner's real fee structure fills, which becomes the Phase A seed and test fixture. The kit's sign-off block is the "partner signed up" record for issue #56.
+
 | # | Question | Provisional default (build proceeds with this if unanswered) |
 |---|---|---|
 | OQ-F1 | **Period mix** — monthly tuition, term fees, one-off fees: which does the partner actually bill, and does one school mix them? | All three period types ship; the partner's real structure becomes the canonical seed/test case. |
