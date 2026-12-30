@@ -205,6 +205,42 @@ VIS=$(run_as "$T_ID" "select count(*) from public.attendance_records r join publ
 [ "$VIS" = "2" ] && ok "member still reads own school's records" || bad "member read" "$VIS"
 
 echo
+echo "== fees: teacher denial + cross-tenant (F21 / AD-28) =="
+HEAD=$(run_as "$P1_ID" "insert into public.fee_heads (school_id, name, period, default_amount) values ('$SCHOOL','Tuition','monthly',1000) returning id;" | tr -d '[:space:]')
+[ -n "$HEAD" ] && ok "principal sets up fee head (client write path)" || bad "fee head" "$HEAD"
+run_as "$P1_ID" "insert into public.fee_assignments (school_id, fee_head_id, class_id, academic_year_id, amount) values ('$SCHOOL','$HEAD','$CLASS','$YEAR',1000);" >/dev/null
+ISS=$(run_as "$P1_ID" "select created from public.issue_fee_invoices('$SCHOOL','2027-01',current_date + 7, array['$CLASS']::uuid[]);" | tr -d '[:space:]')
+[ "$ISS" = "2" ] && ok "principal issues 2 invoices" || bad "issue" "$ISS"
+
+# teacher denial: ALL FOUR fee tables return zero rows; both write RPCs forbidden
+for T in fee_heads fee_assignments student_fee_invoices fee_payments; do
+  CNT=$(run_as "$T_ID" "select count(*) from public.$T where school_id='$SCHOOL';" | tr -d '[:space:]')
+  [ "$CNT" = "0" ] && ok "teacher denied on $T (0 rows)" || bad "teacher denial $T" "$CNT"
+done
+expect_error "teacher issue_fee_invoices forbidden" "$T_ID" \
+  "select public.issue_fee_invoices('$SCHOOL','2027-02',current_date + 7, array['$CLASS']::uuid[]);" "forbidden"
+expect_error "teacher fee_invoices_read forbidden" "$T_ID" \
+  "select public.fee_invoices_read('$SCHOOL');" "forbidden"
+DENYH=$(run_as "$T_ID" "insert into public.fee_heads (school_id, name, period) values ('$SCHOOL','Hack','monthly');" 2>&1)
+echo "$DENYH" | grep -q "row-level security" && ok "teacher fee-head insert blocked by RLS" || bad "teacher head insert" "$DENYH"
+
+# cross-tenant: the rival principal sees and touches nothing
+XH=$(run_as "$P2_ID" "select count(*) from public.fee_heads where school_id='$SCHOOL';" | tr -d '[:space:]')
+[ "$XH" = "0" ] && ok "rival principal sees zero fee heads" || bad "rival heads" "$XH"
+XI=$(run_as "$P2_ID" "select count(*) from public.student_fee_invoices where school_id='$SCHOOL';" | tr -d '[:space:]')
+[ "$XI" = "0" ] && ok "rival principal sees zero fee invoices" || bad "rival invoices" "$XI"
+expect_error "rival issue forbidden (school invisible)" "$P2_ID" \
+  "select public.issue_fee_invoices('$SCHOOL','2027-02',current_date + 7, array['$CLASS']::uuid[]);" "not_found"
+expect_error "rival read forbidden" "$P2_ID" \
+  "select public.fee_invoices_read('$SCHOOL');" "forbidden"
+RINV=$(psql "$DB" -Atc "select id from public.student_fee_invoices where school_id='$SCHOOL' limit 1;")
+expect_error "rival payment on foreign invoice rejected" "$P2_ID" \
+  "select public.record_fee_payment('$SCHOOL','$RINV',100,current_date,'cash',null);" "not_found"
+# composite FKs make cross-school assignment rows unexpressible
+XA=$(run_as "$P1_ID" "insert into public.fee_assignments (school_id, fee_head_id, class_id, academic_year_id, amount) values ('$SCHOOL','$HEAD','$RCLASS','$YEAR',500);" 2>&1)
+echo "$XA" | grep -q "violates foreign key" && ok "cross-tenant assignment unexpressible (composite FK)" || bad "cross assignment" "$XA"
+
+echo
 echo "================================"
 echo "PASS=$PASS FAIL=$FAIL"
 [ "$FAIL" -eq 0 ] && echo "ALL RED ATTEMPTS STAYED RED" || echo "FAILURES PRESENT — SECURITY GAP"

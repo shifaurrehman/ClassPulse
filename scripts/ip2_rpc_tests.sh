@@ -189,6 +189,101 @@ REACT=$(run_as "$P_ID" "select (public.assign_teacher_to_class('$CLASS','$TMEM')
 [ -n "$REACT" ] && [ "$REACT" = "$ASG" ] && ok "re-assign reactivates the same row" || bad "reactivation" "$REACT vs $ASG"
 
 echo
+echo "== school-side fees (F21 / AD-28) =="
+# structure: direct client writes under the office policies (the only
+# sanctioned client write path); invoices/payments via the three RPCs.
+HEAD=$(run_as "$P_ID" "insert into public.fee_heads (school_id, name, period, default_amount, created_by) values ('$SCHOOL','Monthly Tuition','monthly',2500,'$P_ID') returning id;" | tr -d '[:space:]')
+[ -n "$HEAD" ] && ok "fee head created (client insert under office policy)" || bad "fee head" "$HEAD"
+run_as "$P_ID" "insert into public.fee_assignments (school_id, fee_head_id, class_id, academic_year_id, amount) values ('$SCHOOL','$HEAD','$CLASS','$YEAR',2500);" >/dev/null
+ASGN_CNT=$(run_as "$P_ID" "select count(*) from public.fee_assignments where class_id='$CLASS';" | tr -d '[:space:]')
+[ "$ASGN_CNT" = "1" ] && ok "fee assignment created (head x class x year)" || bad "fee assignment" "$ASGN_CNT"
+DUP_HEAD=$(run_as "$P_ID" "select count(*) from public.fee_heads where school_id='$SCHOOL' and name='Monthly Tuition';" | tr -d '[:space:]')
+[ "$DUP_HEAD" = "1" ] && ok "duplicate head name rejected by unique constraint" || bad "head unique" "$DUP_HEAD"
+
+# teacher denial at RLS: fee data never crosses to teaching surfaces
+T_HEADS=$(run_as "$T_ID" "select count(*) from public.fee_heads where school_id='$SCHOOL';" | tr -d '[:space:]')
+[ "$T_HEADS" = "0" ] && ok "teacher sees zero fee heads (RLS denial)" || bad "teacher heads" "$T_HEADS"
+T_ASGN=$(run_as "$T_ID" "select count(*) from public.fee_assignments where school_id='$SCHOOL';" | tr -d '[:space:]')
+[ "$T_ASGN" = "0" ] && ok "teacher sees zero fee assignments" || bad "teacher assignments" "$T_ASGN"
+
+expect_error "teacher cannot issue (forbidden)" "$T_ID" \
+  "select public.issue_fee_invoices('$SCHOOL','2027-01',current_date + 10, array['$CLASS']::uuid[]);" "forbidden"
+expect_error "outsider read model (forbidden)" "$O_ID" \
+  "select public.fee_invoices_read('$SCHOOL');" "forbidden"
+expect_error "issue for class without assignments" "$P_ID" \
+  "select public.issue_fee_invoices('$SCHOOL','2027-01',current_date + 10, array['$CLASS3']::uuid[]);" "invalid_input"
+expect_error "issue with past due date" "$P_ID" \
+  "select public.issue_fee_invoices('$SCHOOL','2027-01',current_date - 1, array['$CLASS']::uuid[]);" "invalid_input"
+expect_error "issue with foreign class" "$P_ID" \
+  "select public.issue_fee_invoices('$SCHOOL','2027-01',current_date + 10, array[gen_random_uuid()]::uuid[]);" "not_found"
+
+ISSUE=$(run_as "$P_ID" "select created || '|' || skipped from public.issue_fee_invoices('$SCHOOL','2027-01',current_date + 10, array['$CLASS']::uuid[]);" | tr -d '[:space:]')
+[ "$ISSUE" = "2|0" ] && ok "issued 2 invoices (one per active student), 0 skipped" || bad "issue" "$ISSUE"
+REISSUE=$(run_as "$P_ID" "select created || '|' || skipped from public.issue_fee_invoices('$SCHOOL','2027-01',current_date + 10, array['$CLASS']::uuid[]);" | tr -d '[:space:]')
+[ "$REISSUE" = "0|2" ] && ok "re-issue idempotent: 0 created, 2 skipped" || bad "reissue" "$REISSUE"
+
+# invoices are RPC-read-only (no client select policy, by design) — the
+# harness fetches ids via psql; all assertions go through fee_invoices_read.
+INV1=$(psql "$DB" -Atc "select id from public.student_fee_invoices where student_id='$STU1' and period_key='2027-01';")
+INV2=$(psql "$DB" -Atc "select id from public.student_fee_invoices where student_id='$STU2' and period_key='2027-01';")
+[ -n "$INV1" ] && [ -n "$INV2" ] && ok "invoices exist for both students" || bad "invoice ids" "$INV1/$INV2"
+
+# snapshot immutability: change the structure AFTER issuing — invoice amount stays
+run_as "$P_ID" "update public.fee_assignments set amount = 9999 where class_id='$CLASS';" >/dev/null
+SNAP=$(run_as "$P_ID" "select amount::int from public.fee_invoices_read('$SCHOOL','2027-01') where student_id='$STU1';" | tr -d '[:space:]')
+[ "$SNAP" = "2500" ] && ok "invoice amount is a snapshot (structure edit did not mutate it)" || bad "snapshot" "$SNAP"
+
+READ=$(run_as "$P_ID" "select class_name || ':' || amount::int || ':' || paid_amount::int || ':' || coalesce(overdue_days,0) from public.fee_invoices_read('$SCHOOL','2027-01') where student_id='$STU1';")
+echo "$READ" | grep -q "Grade 5 - A:2500:0:0" && ok "read model: class context + amounts + not overdue" || bad "read model" "$READ"
+READCNT=$(run_as "$P_ID" "select count(*) from public.fee_invoices_read('$SCHOOL');" | tr -d '[:space:]')
+[ "$READCNT" = "2" ] && ok "read model: school-wide count 2 (no filter)" || bad "read count" "$READCNT"
+RFILTER=$(run_as "$P_ID" "select count(*) from public.fee_invoices_read('$SCHOOL', null, null, '$STU2');" | tr -d '[:space:]')
+[ "$RFILTER" = "1" ] && ok "read model: student filter narrows to 1" || bad "read filter" "$RFILTER"
+
+PAY1=$(run_as "$P_ID" "select paid_amount::int from public.record_fee_payment('$SCHOOL','$INV1',2500,current_date,'cash',null);" | tr -d '[:space:]')
+[ "$PAY1" = "2500" ] && ok "full payment recorded — paid derived (2500 of 2500)" || bad "pay1" "$PAY1"
+PAY2=$(run_as "$P_ID" "select paid_amount::int from public.record_fee_payment('$SCHOOL','$INV2',1000,current_date,'bank_transfer','partial — balance next week');" | tr -d '[:space:]')
+[ "$PAY2" = "1000" ] && ok "partial payment recorded (1000 of 2500)" || bad "pay2" "$PAY2"
+PAYROWS=$(psql "$DB" -Atc "select count(*) from public.fee_payments where invoice_id='$INV2' and recorded_by='$P_ID';")
+[ "$PAYROWS" = "1" ] && ok "payment row appended with attribution" || bad "payment rows" "$PAYROWS"
+
+expect_error "invalid method" "$P_ID" \
+  "select public.record_fee_payment('$SCHOOL','$INV2',500,current_date,'jazzcash',null);" "invalid_input"
+expect_error "future paid-on" "$P_ID" \
+  "select public.record_fee_payment('$SCHOOL','$INV2',500,current_date + 1,'cash',null);" "invalid_input"
+expect_error "non-positive amount" "$P_ID" \
+  "select public.record_fee_payment('$SCHOOL','$INV2',0,current_date,'cash',null);" "invalid_input"
+expect_error "teacher cannot record" "$T_ID" \
+  "select public.record_fee_payment('$SCHOOL','$INV2',500,current_date,'cash',null);" "forbidden"
+expect_error "unknown invoice" "$P_ID" \
+  "select public.record_fee_payment('$SCHOOL',gen_random_uuid(),500,current_date,'cash',null);" "fee_invoice_not_found"
+
+# defaulter derivation: rewind the due date (the invitation-expiry harness
+# precedent — only the clock moves), then the read model derives overdue days
+psql "$DB" -q -c "update public.student_fee_invoices set issued_on = current_date - 15, due_on = current_date - 5 where id='$INV2';"
+ODUE=$(run_as "$P_ID" "select coalesce(overdue_days,0) from public.fee_invoices_read('$SCHOOL','2027-01') where student_id='$STU2';" | tr -d '[:space:]')
+[ "$ODUE" = "5" ] && ok "defaulter derived: 5 overdue days (partial + past due — never stored)" || bad "overdue" "$ODUE"
+ODUE1=$(run_as "$P_ID" "select coalesce(overdue_days,0) from public.fee_invoices_read('$SCHOOL','2027-01') where student_id='$STU1';" | tr -d '[:space:]')
+[ "$ODUE1" = "0" ] && ok "fully-paid invoice shows 0 overdue days" || bad "overdue paid" "$ODUE1"
+
+# void: payment refused on a voided invoice (void itself stays operator-side
+# until a void RPC is registered — AD-28 kept three)
+psql "$DB" -q -c "update public.student_fee_invoices set status='void' where id='$INV1';"
+expect_error "payment on void invoice" "$P_ID" \
+  "select public.record_fee_payment('$SCHOOL','$INV1',100,current_date,'cash',null);" "fee_invoice_void"
+
+# append-only: no client write route on invoices/payments (hardening).
+# Permission denials are not classpulse codes — matched directly.
+DENY=$(run_as "$P_ID" "insert into public.student_fee_invoices (school_id, student_id, academic_year_id, period_key, issued_on, due_on, amount) values ('$SCHOOL','$STU1','$YEAR','hack',current_date,current_date,1);" 2>&1)
+echo "$DENY" | grep -q "permission denied" && ok "direct client insert into invoices denied (revoked)" || bad "invoice insert denial" "$DENY"
+DENYP=$(run_as "$P_ID" "insert into public.fee_payments (school_id, invoice_id, amount, paid_on, method) values ('$SCHOOL','$INV2',1,current_date,'cash');" 2>&1)
+echo "$DENYP" | grep -q "permission denied" && ok "direct client insert into payments denied (revoked)" || bad "payment insert denial" "$DENYP"
+T_INV=$(run_as "$T_ID" "select count(*) from public.student_fee_invoices where school_id='$SCHOOL';" | tr -d '[:space:]')
+[ "$T_INV" = "0" ] && ok "teacher sees zero fee invoices (RLS denial)" || bad "teacher invoices" "$T_INV"
+T_PAY=$(run_as "$T_ID" "select count(*) from public.fee_payments where school_id='$SCHOOL';" | tr -d '[:space:]')
+[ "$T_PAY" = "0" ] && ok "teacher sees zero fee payments (RLS denial)" || bad "teacher payments" "$T_PAY"
+
+echo
 echo "================================"
 echo "PASS=$PASS FAIL=$FAIL"
 [ "$FAIL" -eq 0 ] && echo "ALL GREEN" || echo "FAILURES PRESENT"
