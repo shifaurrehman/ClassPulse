@@ -21,6 +21,8 @@ The release train: **branch → PR → CI → user merges → dispatch deploy �
 ## Release to production (web + backend)
 
 1. [ ] `gh workflow run deploy-production.yml --ref main` (dispatch after merge; the workflow takes a `skip_migrations` input for frontend-only changes — still safe to run without it, `db push` is a no-op when nothing is pending).
+   - **Drift guardrail (#70):** production once fell 10 merges behind while deploys waited — if a merge lands and no deploy follows the same working day, treat the deploy as overdue and dispatch it; never let `main` and production diverge by more than a day's merges.
+   - **Pause check:** free-tier Supabase auto-pauses after ~7 idle days and the run fails at *Link Supabase project* ("project is paused") — restore from the dashboard, then re-dispatch. This stops being acceptable once pilot schools depend on the project (see the launch gates).
 2. [ ] Watch the run to green — both jobs:
    - **deploy** — link/push migrations → deploy edge function → Vercel web;
    - **verify** — live smoke (HTTP 200), ip5 security **39/39**, ip6 integration **19/19** against production.
