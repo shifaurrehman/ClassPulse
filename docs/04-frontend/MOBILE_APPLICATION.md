@@ -19,7 +19,7 @@ The as-built Expo app. Mobile exists primarily so **Teachers can take attendance
 | `index.tsx` | `/` | session-aware redirect (`/schools` or `/login`) |
 | `login.tsx` | `/login` | sign in / sign up / reset (shared schemas) |
 | `schools.tsx` | `/schools` | My Schools + create (timezone defaults to device — OQ-02) |
-| `invite.tsx` | `/invite` | accept invitation (`?token=`) |
+| `invite.tsx` | `/invite` | accept invitation (`?token=`); registered as an Android App Link / iOS Universal Link on the production domain (#79) — the emailed HTTPS link opens the app directly, with the web route as the not-installed fallback |
 | `s/[schoolId]/_layout.tsx` | stack shell | verifies Membership client-side, resolves role, renders the **billing banner (AD-24)** + the `(tabs)` group + the AD-25 management stack routes (students, teachers, reports) |
 | `s/[schoolId]/(tabs)/_layout.tsx` | tabs | Dashboard · Classes · Attendance · Settings — role-aware content (F16) |
 | `s/[schoolId]/(tabs)/dashboard.tsx` | tab | role-aware overview — principal/VP: day summary (F13) + **Management card** (Students/Teachers/Reports); teacher: my classes |

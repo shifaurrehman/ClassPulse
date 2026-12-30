@@ -35,7 +35,13 @@ export async function proxy(request: NextRequest) {
   // all public); the set covers exact top-level routes.
   const publicPaths = new Set(["/login", "/invite", "/", "/pricing", "/privacy", "/terms", "/install"]);
   const isDemoRoute = pathname === "/demo" || pathname.startsWith("/demo/");
-  const isPublic = publicPaths.has(pathname) || isDemoRoute;
+  // App Links verification files (#79): Google/Apple verifiers fetch these
+  // unauthenticated and REQUIRE a direct 200 (no redirect) — a login bounce
+  // here silently breaks deep-link verification.
+  const isAppLinksFile =
+    pathname === "/.well-known/assetlinks.json" ||
+    pathname === "/.well-known/apple-app-site-association";
+  const isPublic = publicPaths.has(pathname) || isDemoRoute || isAppLinksFile;
 
   if (!session && !isPublic) {
     const url = request.nextUrl.clone();

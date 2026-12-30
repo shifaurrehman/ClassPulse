@@ -18,6 +18,8 @@ One rule above all: **env files are never committed** (`web/.env*`, `mobile/.env
 | `NEXT_PUBLIC_PAYMENT_BANK_NAME` | Collection bank for the invoice "How to pay" block (issue #53) | unset — the billing card shows the onboarding-contact fallback | set when the operator account opens (plain env, no secret) |
 | `NEXT_PUBLIC_PAYMENT_ACCOUNT_TITLE` | Account title for the same block | same | same |
 | `NEXT_PUBLIC_PAYMENT_ACCOUNT_NUMBER` | Account number/IBAN for the same block | same | same |
+| `NEXT_PUBLIC_APP_LINKS_ANDROID_FINGERPRINTS` | SHA-256 certificate fingerprint(s) for `/.well-known/assetlinks.json` — comma-delimited, from `eas credentials -p android` (issue #79) | unset — endpoint 404s; Android App Links stay unverified (browser fallback) | public identifier, no secret |
+| `NEXT_PUBLIC_APP_LINKS_APPLE_TEAM_ID` | Apple Developer team ID for `/.well-known/apple-app-site-association` (issue #79) | unset — endpoint 404s; Universal Links stay unverified | public identifier, no secret |
 
 `web/.env.example` documents the Supabase pair. These are publishable credentials — safe for the browser; RLS is the enforcement layer. Bank details are public information by nature; when unset, the pending-invoice card tells the school their ClassPulse contact will share details during onboarding.
 

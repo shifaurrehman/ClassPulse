@@ -30,6 +30,16 @@ The release train: **branch → PR → CI → user merges → dispatch deploy �
 
 ## One-time public-launch gates
 
+- [ ] **App Links / Universal Links verification** (#79): after the web deploy
+      is live and a signed EAS build exists — fetch the Android SHA-256
+      fingerprint (`eas credentials -p android`) and the Apple team ID, set
+      `NEXT_PUBLIC_APP_LINKS_ANDROID_FINGERPRINTS` /
+      `NEXT_PUBLIC_APP_LINKS_APPLE_TEAM_ID` in Vercel, verify both
+      `/.well-known` endpoints return 200 with the statement JSON (Google's
+      Asset Links tester + Apple's AASA validator), install the build, and
+      confirm an emailed invitation link opens the app at /invite with the
+      browser fallback when uninstalled. Record the verification in
+      [DEPLOYMENT.md](DEPLOYMENT.md).
 - [ ] **Production auth redirect allow-list** (#80): read the production
       project's Auth URL configuration (dashboard → Authentication → URL
       Configuration; read-only) and record `site_url` plus every

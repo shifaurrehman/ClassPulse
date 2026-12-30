@@ -9,10 +9,21 @@
     "userInterfaceStyle": "automatic",
     "ios": {
       "bundleIdentifier": "com.shifaurrehman.classpulse",
-      "supportsTablet": true
+      "supportsTablet": true,
+      "associatedDomains": ["applinks:classpulse-web.vercel.app"]
     },
     "android": {
       "package": "com.shifaurrehman.classpulse",
+      "intentFilters": [
+        {
+          "action": "VIEW",
+          "autoVerify": true,
+          "data": [
+            { "scheme": "https", "host": "classpulse-web.vercel.app", "pathPrefix": "/invite" }
+          ],
+          "category": ["BROWSABLE", "DEFAULT"]
+        }
+      ],
       "adaptiveIcon": {
         "backgroundColor": "#ECFDF5",
         "foregroundImage": "./assets/android-icon-foreground.png",
