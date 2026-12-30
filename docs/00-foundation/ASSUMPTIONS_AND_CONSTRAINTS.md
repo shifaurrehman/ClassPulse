@@ -43,7 +43,7 @@ Assumed, not enforced. If reality diverges, the design still holds but performan
 | PA-02 | Single campus per School (D09). |
 | PA-03 | Teachers have a personal smartphone with connectivity when taking attendance. |
 | PA-04 | One attendance session per class per day (not per period). |
-| PA-05 | English-only UI (MVP). |
+| PA-05 | English-only UI (MVP). Effort/cost for dropping this guardrail is now scoped — [URDU_LOCALIZATION_ASSESSMENT.md](../09-future/URDU_LOCALIZATION_ASSESSMENT.md); go/no-go pending pilot-cohort answers (issue #57). |
 | PA-06 | Invitee emails are trusted to reach the right person; invitation acceptance is the security boundary, not email secrecy. |
 | PA-07 | Small schools can tolerate Supabase built-in email sending limits (a few invitation emails per day). |
 
