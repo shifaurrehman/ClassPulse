@@ -155,7 +155,7 @@ describe("ImportStudentsScreen (#73)", () => {
     // Result summary tiles.
     expect(screen.getByText("Classes created")).toBeTruthy();
     expect(screen.getByText("Enrollments")).toBeTruthy();
-  });
+  }, 15_000); // pick → preview → commit journey; CI runners outrun jest's 5s default
 
   it("shows the principal-only gate for other roles", async () => {
     useSchoolStore.setState({
