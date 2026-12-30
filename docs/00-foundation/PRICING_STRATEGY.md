@@ -4,7 +4,7 @@
 |---|---|
 | **Status** | ✅ Decided launch model (product owner, 2026-12-14); validate with pilot schools |
 | **Audience** | Product, sales, implementation |
-| **Basis** | Public competitor pricing pages reviewed 2026-12-14; DeskOS re-verified 2026-12-16 (pre-launch audit §3.2) |
+| **Basis** | Public competitor pricing pages reviewed 2026-12-14; DeskOS re-verified 2026-12-16 and 2026-12-30 (product re-audit §5); PakSchooling + KiddieCove re-verified 2026-12-30 |
 | **Scope** | Pakistan launch; commercial policy only, not billing implementation |
 
 ## The model in one line
@@ -55,7 +55,7 @@ Do not advertise fees, parent/student portals, exams, messaging, push notificati
 
 ## Why this position
 
-As of 2026-12-16, price no longer differentiates us from the market floor: DeskOS's live page lists a standard rate of PKR 10 per active student — identical to ours (re-verified row below). The defensible wedge is **time-to-value and support intimacy** — a 15-minute setup, no training sessions, no IT department — the axis where a 56-module suite with separately quoted implementation is a weakness, and where a free tier's self-setup burden bites. The packaging keeps what Pakistani schools already know (capacity bands, like PakSchooling's 75/150/300/600/1,000), and one unit price keeps the quote arithmetic trivial for sales: **students × 10**, monthly; **× 10 months** if annual.
+As of 2026-12-30, **price is again a differentiator in our favor**: DeskOS's live page lists Basic 20 / Standard 30 / Premium 50 per active student with no volume bands and implementation quoted separately — PKR 10 is now the cheapest paid per-student rate in the market at every school size (re-verified row below; [PRODUCT_REAUDIT_2026-12-30.md](../09-future/PRODUCT_REAUDIT_2026-12-30.md) §5). The wedge it stacks on is unchanged: **time-to-value and support intimacy** — a 15-minute setup, no training sessions, no IT department — the axis where a 56-module suite with separately quoted implementation is a weakness, and where a free tier's self-setup burden bites. The packaging keeps what Pakistani schools already know (capacity bands, like PakSchooling's 75/150/300/600/1,000), and one unit price keeps the quote arithmetic trivial for sales: **students × 10**, monthly; **× 10 months** if annual.
 
 ## Decisions still open (flag before publishing prices)
 
@@ -69,15 +69,15 @@ As of 2026-12-16, price no longer differentiates us from the market floor: DeskO
 
 ## Competitor snapshot
 
-Prices below are copied from the publicly accessible pages on the review date. They are competitor claims, not independently verified offers; pages may change. The DeskOS row was re-verified 2026-12-16 (pre-launch audit §3.2 — its live page now lists a standard rate of PKR 10); the other rows remain as of the original 2026-12-14 review.
+Prices below are copied from the publicly accessible pages on the review date. They are competitor claims, not independently verified offers; pages may change. All three primary rows re-verified 2026-12-30 (product re-audit §5 — DeskOS repriced to Basic 20 / Standard 30 / Premium 50 with no volume bands); the remaining rows are as of the original 2026-12-14 review.
 
 | Product | Publicly listed Pakistan pricing | Packaging / notable terms |
 |---|---|---|
-| [DeskOS](https://deskosapp.com/pricing) | Standard **PKR 10** per active student/month; capacity bands 2,000 / 2,500 / 3,350 / 4,250 / 5,500 per month (700+ students → **PKR 8**) — as of 2026-12-16 | Monthly PKR billing; feature tiers, hosting and mobile apps included; implementation quoted separately. |
+| [DeskOS](https://deskosapp.com/pricing) | **Basic 20 / Standard 30 / Premium 50** per active student/month, no volume bands — as of 2026-12-30 (repriced from Standard 10 with 700+ → 8, per the 2026-12-16 baseline) | Monthly PKR billing; implementation and AI-suite credits quoted separately; fee challans, barcode attendance, exams/result cards, parent+student apps. |
 | [PakSchooling](https://www.pakschooling.com/pricing) | PKR 1,500/month up to 75 students; PKR 3,000/150; PKR 6,000/300; PKR 9,000/600; PKR 15,000/1,000; Enterprise custom | Capacity-based tiers, 30-day trial with no card, bank transfer or cash; annual payment advertises four months free. |
 | [Edusuite](https://edusuite.pk/pricing-and-plans/) | Standard PKR 30, Pro PKR 50, Enterprise PKR 70, Ultimate PKR 100 per student/month | Feature tiers; the page also advertises yearly packages, up to 10% off, and separately quotes starter/pro annual totals for up to 300 students. Its monthly and annual descriptions are not fully consistent, so confirm directly before using annual rates as a benchmark. |
 
-Reading the table (as of the dates noted above): at PKR 10 we sit at parity with DeskOS's standard rate, and the audit's price simulation (§3.2) shows we are the cheapest-or-tied paid option only up to ~700 students — beyond that, DeskOS's 700+ band (PKR 8) wins on price. That scale boundary is a fact to manage through the volume-taper rule in the review triggers below, not a marketing claim; nothing on the public pricing page references competitors.
+Reading the table (as of 2026-12-30): at PKR 10 we are the **cheapest paid per-student option at every school size** — DeskOS's repricing (Basic 20 / Standard 30 / Premium 50, no volume bands) removed the old 700+ boundary entirely, and no other competitor's floor comes close (PakSchooling Micro 1,500 at 75 students ≈ 20/student; KiddieCove Growth 4,999 at 300 ≈ 17/student). The volume-taper rule below stays pre-committed as review-time headroom, not a defensive need.
 
 ## Implementation (v1 — AD-24)
 
