@@ -26,6 +26,8 @@ export const webRoutes = {
     `${schoolBase(schoolId)}/attendance?session=${sessionId}`,
   reports: (schoolId: string) => `${schoolBase(schoolId)}/reports`,
   settings: (schoolId: string) => `${schoolBase(schoolId)}/settings`,
+  // F21 (#97): school-side fees — principal/VP only.
+  fees: (schoolId: string) => `${schoolBase(schoolId)}/fees`,
 };
 
 export const mobileRoutes = {

@@ -24,6 +24,10 @@ export const qk = {
     enrollments: ["school", schoolId, "enrollments"] as const,
     year: ["school", schoolId, "academic-year"] as const,
     billing: ["school", schoolId, "billing"] as const,
+    feeHeads: ["school", schoolId, "fee-heads"] as const,
+    feeAssignments: ["school", schoolId, "fee-assignments"] as const,
+    feeInvoices: (periodKey?: string, classId?: string) =>
+      ["school", schoolId, "fee-invoices", periodKey ?? "*", classId ?? "*"] as const,
     invoices: ["school", schoolId, "invoices"] as const,
     attendance: ["school", schoolId, "attendance"] as const,
     summary: (isoDate: string) =>
