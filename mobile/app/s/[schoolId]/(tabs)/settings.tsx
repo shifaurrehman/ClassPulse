@@ -15,6 +15,8 @@ import {
   PLAN_PRESETS,
   qk,
   roleLabel,
+  SUPPORT_EMAIL,
+  SUPPORT_RESPONSE_TARGET,
   TIMEZONES,
   type BillingCycle,
   type BillingState,
@@ -27,6 +29,7 @@ import {
 import {
   Card,
   Heading,
+  InlineAction,
   LoadingState,
   Notice,
   PrimaryButton,
@@ -39,6 +42,7 @@ import { ConfirmDialog } from "@/components/dialog";
 import { PickerField } from "@/components/picker-field";
 import { useBillingStatus, useInvoices } from "@/lib/api";
 import { getPaymentDetails } from "@/lib/payment-config";
+import { getSupportWhatsApp, openSupportUrl, whatsappLink } from "@/lib/support-config";
 import { useAuth } from "@/lib/auth-context";
 import { useSchoolStore } from "@/lib/school-store";
 import { useSchoolId } from "@/lib/use-school-id";
@@ -525,6 +529,47 @@ function BillingSection({ schoolId, isPrincipal }: { schoolId: string; isPrincip
   );
 }
 
+/** Support (#49): the channel a principal can be told about — WhatsApp
+ *  deep-link + feedback email + the response expectation (web parity).
+ *  While the operator number is unset the card stays honest: email only,
+ *  no published response target. */
+function SupportSection() {
+  const whatsapp = getSupportWhatsApp();
+  return (
+    <Card>
+      <SectionTitle>Support</SectionTitle>
+      <Text className="text-sm text-slate-600 dark:text-slate-400">
+        {whatsapp
+          ? `WhatsApp replies ${SUPPORT_RESPONSE_TARGET}.`
+          : "Questions, receipts, and feedback."}
+      </Text>
+      {whatsapp ? (
+        <PrimaryButton
+          label="WhatsApp us"
+          onPress={() =>
+            void openSupportUrl(
+              whatsappLink(whatsapp, "Hello ClassPulse — I need help with"),
+            )
+          }
+        />
+      ) : (
+        <Text className="text-xs leading-5 text-slate-500 dark:text-slate-400">
+          WhatsApp support is being set up — until it&rsquo;s live, email us and we&rsquo;ll
+          reply as soon as we can.
+        </Text>
+      )}
+      <InlineAction
+        label={`Email ${SUPPORT_EMAIL}`}
+        onPress={() =>
+          void openSupportUrl(
+            `mailto:${SUPPORT_EMAIL}?subject=${encodeURIComponent("ClassPulse support")}`,
+          )
+        }
+      />
+    </Card>
+  );
+}
+
 /** Settings (F19, AD-25 parity): Account + School profile + Billing for
  *  every role (school writes + plan selection principal-only — AD-21/AD-24
  *  semantics as on web; appearance follows the system theme — AD-25 cut). */
@@ -544,6 +589,7 @@ export default function SettingsScreen() {
       <AccountSection />
       <SchoolSection schoolId={schoolId} role={role} />
       <BillingSection schoolId={schoolId} isPrincipal={isPrincipal} />
+      <SupportSection />
     </Screen>
   );
 }

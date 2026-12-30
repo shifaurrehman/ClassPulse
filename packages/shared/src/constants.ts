@@ -102,3 +102,12 @@ export const TIMEZONES: string[] = [
   "America/Santiago",
   "Pacific/Auckland",
 ];
+
+/** Support contact (#49) — one source for the legal pages, Settings, and
+ *  the landing footer; changing it here changes it everywhere. */
+export const SUPPORT_EMAIL = "shifaurrehman2006@gmail.com";
+
+/** Published support response target (#49). Shown ONLY alongside a
+ *  configured WhatsApp channel — never as a standalone promise (the #72
+ *  rule: no claim the deployed system doesn't back). */
+export const SUPPORT_RESPONSE_TARGET = "the same day before 8pm (PKT)";

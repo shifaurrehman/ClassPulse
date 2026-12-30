@@ -30,6 +30,11 @@ The release train: **branch → PR → CI → user merges → dispatch deploy �
 
 ## One-time public-launch gates
 
+- [ ] **Support channel live** (#49): set up the WhatsApp Business number,
+      then set `NEXT_PUBLIC_SUPPORT_WHATSAPP` (Vercel) and
+      `EXPO_PUBLIC_SUPPORT_WHATSAPP` (EAS) — the in-app Support cards and the
+      landing footer automatically switch from the email-only fallback to the
+      wa.me link and the published response target.
 - [ ] **App Links / Universal Links verification** (#79): after the web deploy
       is live and a signed EAS build exists — fetch the Android SHA-256
       fingerprint (`eas credentials -p android`) and the Apple team ID, set

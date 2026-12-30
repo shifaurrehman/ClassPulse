@@ -1,4 +1,4 @@
-import { GRACE_DAYS } from "@classpulse/shared";
+import { GRACE_DAYS, SUPPORT_EMAIL } from "@classpulse/shared";
 
 import { LegalSection, LegalShell, type LegalSection as Section } from "@/components/legal/legal-shell";
 
@@ -6,8 +6,6 @@ import { LegalSection, LegalShell, type LegalSection as Section } from "@/compon
  *  schema (migrations 00002–00011), docs/06-security/SECURITY_MODEL.md, and
  *  docs/08-delivery/DEPLOYMENT.md — no aspirational statements. Numbers
  *  derive from @classpulse/shared billing constants. */
-
-const CONTACT_EMAIL = "shifaurrehman2006@gmail.com" as const;
 
 const SECTIONS: Section[] = [
   {
@@ -53,7 +51,7 @@ const SECTIONS: Section[] = [
     heading: "Retention, export & deletion",
     paragraphs: [
       `We keep a school's data for as long as its workspace is active (including the ${GRACE_DAYS}-day grace period after a trial or period ends), and billing records for as long as accounting requires. Principals can export attendance and roster data to CSV or PDF at any time from the Reports screen — no request needed.`,
-      `To delete a school's data, or your own account, contact us at ${CONTACT_EMAIL}. We action deletion requests promptly and confirm by email.`,
+      `To delete a school's data, or your own account, contact us at ${SUPPORT_EMAIL}. We action deletion requests promptly and confirm by email.`,
     ],
   },
   {
@@ -76,7 +74,7 @@ const SECTIONS: Section[] = [
   },
   {
     heading: "Contact",
-    paragraphs: [`Questions or requests about this policy, including deletion requests: ${CONTACT_EMAIL}.`],
+    paragraphs: [`Questions or requests about this policy, including deletion requests: ${SUPPORT_EMAIL}.`],
   },
 ];
 
