@@ -1,6 +1,8 @@
 import type { Metadata } from "next";
 import { redirect } from "next/navigation";
 
+import { PRICE_PER_STUDENT, TRIAL_DAYS } from "@classpulse/shared";
+
 import { LandingPage } from "@/components/landing/landing-page";
 import { getSupabaseServerClient } from "@/lib/supabase/server";
 
@@ -11,8 +13,7 @@ export const dynamic = "force-dynamic";
 
 export const metadata: Metadata = {
   title: "ClassPulse — attendance your teachers will actually submit",
-  description:
-    "School attendance for schools and tuition centres: 15-minute setup, roll call in seconds on any phone, dashboards and audit-ready reports. PKR 10 per student / month, 30-day free trial.",
+  description: `School attendance for schools and tuition centres: 15-minute setup, roll call in seconds on any phone, dashboards and audit-ready reports. PKR ${PRICE_PER_STUDENT} per student / month, ${TRIAL_DAYS}-day free trial.`,
   openGraph: {
     title: "ClassPulse — attendance your teachers will actually submit",
     description:

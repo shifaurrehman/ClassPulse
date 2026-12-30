@@ -147,7 +147,7 @@ describe("SettingsScreen (F19 on mobile, AD-25)", () => {
     expect(screen.getByText("PK00MEZN0000000000123456")).toBeTruthy();
     // Reconciliation reference derived from school + invoice ids.
     expect(screen.getByText("CP-EE1F0EBB-INV1")).toBeTruthy();
-    expect(screen.getByText(/WhatsApp the transfer receipt/i)).toBeTruthy();
+    expect(screen.getByText(/WhatsApp the payment receipt/i)).toBeTruthy();
   });
 
   it("falls back to the onboarding contact when bank details are unset (#53)", async () => {

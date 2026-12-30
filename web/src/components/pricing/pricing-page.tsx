@@ -395,7 +395,7 @@ function FinePrint() {
     <p className="tabular mx-auto mb-12 max-w-3xl px-6 text-center text-xs leading-relaxed text-ink-muted sm:px-8">
       Prices in {CURRENCY} · applicable taxes, if any, are additional ·
       principals, vice principals, and teachers are included at no extra charge
-      · one campus per school · invoices are paid by bank transfer.
+      · one campus per school · invoices are paid by bank transfer or cash.
     </p>
   );
 }
