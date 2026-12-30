@@ -1,5 +1,7 @@
 import Link from "next/link";
 
+import { SUPPORT_EMAIL } from "@classpulse/shared";
+
 import { SegmentedThemeToggle } from "@/components/auth/segmented-theme-toggle";
 import { Button } from "@/components/ui/button";
 
@@ -49,6 +51,9 @@ export function SiteNav() {
 }
 
 export function SiteFooter() {
+  // Server-side read of the same public env the Settings section uses (#49).
+  const raw = process.env.NEXT_PUBLIC_SUPPORT_WHATSAPP?.trim();
+  const supportWhatsApp = raw && /^\d{8,15}$/.test(raw) ? raw : null;
   return (
     <footer className="border-t border-line">
       <div className="mx-auto flex max-w-6xl flex-col gap-6 px-6 py-10 sm:px-8 md:flex-row md:items-start md:justify-between">
@@ -132,6 +137,22 @@ export function SiteFooter() {
               >
                 Sign in
               </Link>
+            </li>
+            {/* #49: the support channel — WhatsApp when configured, email
+                always. Public identifier env, same as Settings. */}
+            <li>
+              <a
+                href={
+                  supportWhatsApp
+                    ? `https://wa.me/${supportWhatsApp}`
+                    : `mailto:${SUPPORT_EMAIL}?subject=${encodeURIComponent("ClassPulse support")}`
+                }
+                target={supportWhatsApp ? "_blank" : undefined}
+                rel={supportWhatsApp ? "noopener noreferrer" : undefined}
+                className="text-ink-secondary transition-colors hover:text-ink-primary"
+              >
+                Contact
+              </a>
             </li>
             <li>
               <Link href={SIGNUP_HREF} className="font-semibold text-brand-text hover:underline">

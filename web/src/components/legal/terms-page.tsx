@@ -4,6 +4,7 @@ import {
   ANNUAL_MONTHS_BILLED,
   GRACE_DAYS,
   PRICE_PER_STUDENT,
+  SUPPORT_EMAIL,
   TRIAL_DAYS,
 } from "@classpulse/shared";
 
@@ -14,8 +15,6 @@ import { LegalSection, LegalShell, type LegalSection as Section } from "@/compon
  *  the mandatory disclosure — it mirrors 00011_billing.sql and the constants
  *  in @classpulse/shared exactly. Commercial terms match
  *  docs/00-foundation/PRICING_STRATEGY.md (AD-24: no proration). */
-
-const CONTACT_EMAIL = "shifaurrehman2006@gmail.com" as const;
 
 const SECTIONS: Section[] = [
   {
@@ -73,7 +72,7 @@ const SECTIONS: Section[] = [
   },
   {
     heading: "Contact",
-    paragraphs: [`Questions about these terms: ${CONTACT_EMAIL}.`],
+    paragraphs: [`Questions about these terms: ${SUPPORT_EMAIL}.`],
   },
 ];
 

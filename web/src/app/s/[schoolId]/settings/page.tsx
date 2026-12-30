@@ -8,6 +8,7 @@ import { AccountSection } from "@/components/settings/account-section";
 import { AppearanceSection } from "@/components/settings/appearance-section";
 import { BillingSection } from "@/components/settings/billing-section";
 import { SchoolSection } from "@/components/settings/school-section";
+import { SupportSection } from "@/components/settings/support-section";
 import { useAuth } from "@/lib/auth-context";
 import { useSchoolStore } from "@/lib/school-store";
 
@@ -56,6 +57,9 @@ export default function SettingsPage() {
             schoolName={active?.schoolName ?? "—"}
             timezone={active?.timezone ?? "—"}
           />
+          {/* #49: the support channel — email always, WhatsApp + response
+              target once the operator number is configured. */}
+          <SupportSection />
         </div>
       </div>
 

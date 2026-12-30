@@ -20,6 +20,7 @@ One rule above all: **env files are never committed** (`web/.env*`, `mobile/.env
 | `NEXT_PUBLIC_PAYMENT_ACCOUNT_NUMBER` | Account number/IBAN for the same block | same | same |
 | `NEXT_PUBLIC_APP_LINKS_ANDROID_FINGERPRINTS` | SHA-256 certificate fingerprint(s) for `/.well-known/assetlinks.json` — comma-delimited, from `eas credentials -p android` (issue #79) | unset — endpoint 404s; Android App Links stay unverified (browser fallback) | public identifier, no secret |
 | `NEXT_PUBLIC_APP_LINKS_APPLE_TEAM_ID` | Apple Developer team ID for `/.well-known/apple-app-site-association` (issue #79) | unset — endpoint 404s; Universal Links stay unverified | public identifier, no secret |
+| `NEXT_PUBLIC_SUPPORT_WHATSAPP` | WhatsApp support number, digits only (E.164 without `+`) — powers the Settings Support card and the landing footer contact (issue #49) | unset — honest email-only fallback; the response target is NOT published | set when the WhatsApp Business number is live (plain env, no secret) |
 
 `web/.env.example` documents the Supabase pair. These are publishable credentials — safe for the browser; RLS is the enforcement layer. Bank details are public information by nature; when unset, the pending-invoice card tells the school their ClassPulse contact will share details during onboarding.
 
@@ -32,6 +33,7 @@ One rule above all: **env files are never committed** (`web/.env*`, `mobile/.env
 | `EXPO_PUBLIC_PAYMENT_BANK_NAME` | Collection bank for the invoice "How to pay" block (issue #53) | unset — fallback copy renders |
 | `EXPO_PUBLIC_PAYMENT_ACCOUNT_TITLE` | Account title for the same block | same |
 | `EXPO_PUBLIC_PAYMENT_ACCOUNT_NUMBER` | Account number/IBAN for the same block | same |
+| `EXPO_PUBLIC_SUPPORT_WHATSAPP` | WhatsApp support number, digits only — the Settings Support card's wa.me action (issue #49; web parity) | unset — email-only fallback card |
 
 `mobile/.env.example` documents the Supabase pair. Expo Go reads `.env`; switch to the local stack by swapping the file contents (both are gitignored).
 

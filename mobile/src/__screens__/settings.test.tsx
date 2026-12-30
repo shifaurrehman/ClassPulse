@@ -174,4 +174,28 @@ describe("SettingsScreen (F19 on mobile, AD-25)", () => {
     // The reference still renders — reconciliation works even pre-config.
     expect(screen.getByText("CP-EE1F0EBB-INV1")).toBeTruthy();
   });
+  it("shows the Support card email-only while the WhatsApp number is unset (#49)", async () => {
+    delete process.env.EXPO_PUBLIC_SUPPORT_WHATSAPP;
+    const screen = await renderScreen(<SettingsScreen />);
+
+    expect(screen.getByText("Support")).toBeTruthy();
+    expect(screen.getByText(/being set up/i)).toBeTruthy();
+    expect(screen.getByText(/Email shifaurrehman2006@gmail.com/i)).toBeTruthy();
+    // The #72 rule: no published response target without the channel.
+    expect(screen.queryByText(/WhatsApp replies/i)).toBeNull();
+  });
+
+  it("shows the wa.me action and response target when the number is configured (#49)", async () => {
+    process.env.EXPO_PUBLIC_SUPPORT_WHATSAPP = "923001234567";
+    try {
+      const screen = await renderScreen(<SettingsScreen />);
+
+      expect(screen.getByText(/WhatsApp replies the same day before 8pm/i)).toBeTruthy();
+      expect(screen.getByText("WhatsApp us")).toBeTruthy();
+      expect(screen.getByText(/Email shifaurrehman2006@gmail.com/i)).toBeTruthy();
+      expect(screen.queryByText(/being set up/i)).toBeNull();
+    } finally {
+      delete process.env.EXPO_PUBLIC_SUPPORT_WHATSAPP;
+    }
+  });
 });
