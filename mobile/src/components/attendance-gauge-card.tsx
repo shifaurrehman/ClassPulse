@@ -110,7 +110,7 @@ export function AttendanceGaugeCard({
               accessibilityLabel="Show teachers attendance"
             />
           </View>
-          <Text className="text-center text-xs text-slate-500 dark:text-slate-400">{subline}</Text>
+          <Text className="text-center text-xs text-ink-muted dark:text-dark-ink-muted">{subline}</Text>
         </>
       )}
     </Card>

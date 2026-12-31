@@ -146,32 +146,32 @@ export default function ReportClassScreen() {
       {row ? (
         <View className="flex-row flex-wrap gap-3">
           <Card className="flex-1">
-            <Text className="text-sm text-slate-600 dark:text-slate-400">Attendance</Text>
-            <Text className="tabular-nums text-2xl font-bold text-slate-950 dark:text-slate-50">
+            <Text className="text-sm text-ink-secondary dark:text-dark-ink-secondary">Attendance</Text>
+            <Text className="tabular-nums text-2xl font-bold text-ink-primary dark:text-dark-ink-primary">
               {pct(row.rate)}
             </Text>
-            <Text className="tabular-nums text-xs text-slate-500 dark:text-slate-400">
+            <Text className="tabular-nums text-xs text-ink-muted dark:text-dark-ink-muted">
               {row.present} P · {row.late} L · {row.absent} A
             </Text>
           </Card>
           <Card className="flex-1">
-            <Text className="text-sm text-slate-600 dark:text-slate-400">Roster · Sessions</Text>
-            <Text className="tabular-nums text-2xl font-bold text-slate-950 dark:text-slate-50">
+            <Text className="text-sm text-ink-secondary dark:text-dark-ink-secondary">Roster · Sessions</Text>
+            <Text className="tabular-nums text-2xl font-bold text-ink-primary dark:text-dark-ink-primary">
               {row.rosterSize} · {row.sessionsHeld}
             </Text>
-            <Text className="text-xs text-slate-500 dark:text-slate-400">Active · submitted</Text>
+            <Text className="text-xs text-ink-muted dark:text-dark-ink-muted">Active · submitted</Text>
           </Card>
           <Card className="flex-1">
-            <Text className="text-sm text-slate-600 dark:text-slate-400">Flagged</Text>
+            <Text className="text-sm text-ink-secondary dark:text-dark-ink-secondary">Flagged</Text>
             <Text className="tabular-nums text-2xl font-bold text-status-pending-text dark:text-status-pending-dark-text">
               {row.flaggedStudents}
             </Text>
-            <Text className="text-xs text-slate-500 dark:text-slate-400">Below 90% in class</Text>
+            <Text className="text-xs text-ink-muted dark:text-dark-ink-muted">Below 90% in class</Text>
           </Card>
         </View>
       ) : !loading ? (
         <Card>
-          <Text className="text-sm text-slate-600 dark:text-slate-400">
+          <Text className="text-sm text-ink-secondary dark:text-dark-ink-secondary">
             No sessions recorded for this class in this range.
           </Text>
         </Card>
@@ -180,19 +180,19 @@ export default function ReportClassScreen() {
       {classStudents.length > 0 ? (
         <Card>
           <SectionTitle>Students</SectionTitle>
-          <Text className="text-xs text-slate-500 dark:text-slate-400">
+          <Text className="text-xs text-ink-muted dark:text-dark-ink-muted">
             Most at-risk first. Late counts toward present rate.
           </Text>
           {classStudents.map((student) => (
             <View
               key={student.studentId}
-              className="flex-row items-center justify-between gap-3 border-t border-slate-100 py-2.5 dark:border-slate-800"
+              className="flex-row items-center justify-between gap-3 border-t border-hairline py-2.5 dark:border-dark-border"
             >
               <View className="flex-1">
-                <Text className="font-medium text-slate-900 dark:text-slate-100">
+                <Text className="font-medium text-ink-primary dark:text-dark-ink-primary">
                   {student.studentName}
                 </Text>
-                <Text className="tabular-nums text-xs text-slate-500 dark:text-slate-400">
+                <Text className="tabular-nums text-xs text-ink-muted dark:text-dark-ink-muted">
                   {student.present} P · {student.late} L · {student.absent} A
                 </Text>
               </View>
@@ -213,19 +213,19 @@ export default function ReportClassScreen() {
       {sessionLog.length > 0 ? (
         <Card>
           <SectionTitle>Session log</SectionTitle>
-          <Text className="text-xs text-slate-500 dark:text-slate-400">
+          <Text className="text-xs text-ink-muted dark:text-dark-ink-muted">
             Newest first. On time = submitted the same school day.
           </Text>
           {sessionLog.map((session) => (
             <View
               key={session.sessionId}
-              className="flex-row items-center justify-between gap-3 border-t border-slate-100 py-2.5 dark:border-slate-800"
+              className="flex-row items-center justify-between gap-3 border-t border-hairline py-2.5 dark:border-dark-border"
             >
               <View className="flex-1">
-                <Text className="tabular-nums text-sm text-slate-900 dark:text-slate-100">
+                <Text className="tabular-nums text-sm text-ink-primary dark:text-dark-ink-primary">
                   {session.date}
                 </Text>
-                <Text className="tabular-nums text-xs text-slate-500 dark:text-slate-400">
+                <Text className="tabular-nums text-xs text-ink-muted dark:text-dark-ink-muted">
                   {session.present} P · {session.late} L · {session.absent} A
                 </Text>
               </View>
@@ -251,7 +251,7 @@ export default function ReportClassScreen() {
           disabled={sharingCsv || loading}
         />
       ) : null}
-      <Text className="text-center text-xs text-slate-500 dark:text-slate-400">
+      <Text className="text-center text-xs text-ink-muted dark:text-dark-ink-muted">
         Shares this class&apos;s report via the share sheet. PDF export stays on the web (AD-25).
       </Text>
     </Screen>

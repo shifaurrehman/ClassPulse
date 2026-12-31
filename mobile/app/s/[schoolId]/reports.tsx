@@ -293,7 +293,7 @@ export default function ReportsScreen() {
       <Screen edges={{ top: false }}>
         <Heading title="Reports" description="Attendance trends and exports for this School." />
         <Card>
-          <Text className="text-sm text-slate-600 dark:text-slate-400">
+          <Text className="text-sm text-ink-secondary dark:text-dark-ink-secondary">
             Reports are for principals and vice principals. Submit and view attendance from the
             Attendance tab instead.
           </Text>
@@ -379,20 +379,20 @@ export default function ReportsScreen() {
       {/* KPI row, scoped to the category */}
       <View className="flex-row gap-3">
         <Card className="flex-1">
-          <Text className="text-sm text-slate-600 dark:text-slate-400">Attendance</Text>
-          <Text className="tabular-nums text-2xl font-bold text-slate-950 dark:text-slate-50">
+          <Text className="text-sm text-ink-secondary dark:text-dark-ink-secondary">Attendance</Text>
+          <Text className="tabular-nums text-2xl font-bold text-ink-primary dark:text-dark-ink-primary">
             {pct(rangeRate)}
           </Text>
-          <Text className="text-xs text-slate-500 dark:text-slate-400">
+          <Text className="text-xs text-ink-muted dark:text-dark-ink-muted">
             {totals.present} P · {totals.late} L · {totals.absent} A
           </Text>
         </Card>
         <Card className="flex-1">
-          <Text className="text-sm text-slate-600 dark:text-slate-400">Records</Text>
-          <Text className="tabular-nums text-2xl font-bold text-slate-950 dark:text-slate-50">
+          <Text className="text-sm text-ink-secondary dark:text-dark-ink-secondary">Records</Text>
+          <Text className="tabular-nums text-2xl font-bold text-ink-primary dark:text-dark-ink-primary">
             {records}
           </Text>
-          <Text className="text-xs text-slate-500 dark:text-slate-400">
+          <Text className="text-xs text-ink-muted dark:text-dark-ink-muted">
             {category === "classes"
               ? `${activeClasses.length} classes`
               : category === "students"
@@ -401,11 +401,11 @@ export default function ReportsScreen() {
           </Text>
         </Card>
         <Card className="flex-1">
-          <Text className="text-sm text-slate-600 dark:text-slate-400">Flagged</Text>
+          <Text className="text-sm text-ink-secondary dark:text-dark-ink-secondary">Flagged</Text>
           <Text className="tabular-nums text-2xl font-bold text-status-pending-text dark:text-status-pending-dark-text">
             {flagged}
           </Text>
-          <Text className="text-xs text-slate-500 dark:text-slate-400">Below 90%</Text>
+          <Text className="text-xs text-ink-muted dark:text-dark-ink-muted">Below 90%</Text>
         </Card>
       </View>
 
@@ -418,20 +418,20 @@ export default function ReportsScreen() {
               ? "Student report"
               : "Teacher report"}
         </SectionTitle>
-        <Text className="text-xs text-slate-500 dark:text-slate-400">
+        <Text className="text-xs text-ink-muted dark:text-dark-ink-muted">
           Tap a row for the full report.
         </Text>
 
         {!loading && category === "classes" && byClass.length === 0 ? (
-          <Text className="text-sm text-slate-600 dark:text-slate-400">No active classes yet.</Text>
+          <Text className="text-sm text-ink-secondary dark:text-dark-ink-secondary">No active classes yet.</Text>
         ) : null}
         {!loading && category === "students" && byStudent.length === 0 ? (
-          <Text className="text-sm text-slate-600 dark:text-slate-400">
+          <Text className="text-sm text-ink-secondary dark:text-dark-ink-secondary">
             No attendance records in this period.
           </Text>
         ) : null}
         {!loading && category === "teachers" && teacherRowsMerged.length === 0 ? (
-          <Text className="text-sm text-slate-600 dark:text-slate-400">
+          <Text className="text-sm text-ink-secondary dark:text-dark-ink-secondary">
             No teacher attendance or assignments recorded in this range.
           </Text>
         ) : null}
@@ -445,11 +445,11 @@ export default function ReportsScreen() {
               onPress={() =>
                 router.push(mobileRoutes.reportClass(schoolId, row.classId, range.from, range.to))
               }
-              className="flex-row items-center justify-between gap-3 border-t border-slate-100 py-2.5 dark:border-slate-800"
+              className="flex-row items-center justify-between gap-3 border-t border-hairline py-2.5 dark:border-dark-border"
             >
               <View className="flex-1">
-                <Text className="font-medium text-slate-900 dark:text-slate-100">{row.className}</Text>
-                <Text className="tabular-nums text-xs text-slate-500 dark:text-slate-400">
+                <Text className="font-medium text-ink-primary dark:text-dark-ink-primary">{row.className}</Text>
+                <Text className="tabular-nums text-xs text-ink-muted dark:text-dark-ink-muted">
                   {row.rosterSize} students · {row.sessionsHeld} sessions
                   {row.flaggedStudents > 0 ? ` · ${row.flaggedStudents} flagged` : ""}
                 </Text>
@@ -469,13 +469,13 @@ export default function ReportsScreen() {
                   mobileRoutes.reportStudent(schoolId, row.studentId, range.from, range.to),
                 )
               }
-              className="flex-row items-center justify-between gap-3 border-t border-slate-100 py-2.5 dark:border-slate-800"
+              className="flex-row items-center justify-between gap-3 border-t border-hairline py-2.5 dark:border-dark-border"
             >
               <View className="flex-1">
-                <Text className="font-medium text-slate-900 dark:text-slate-100">{row.studentName}</Text>
-                <Text className="text-xs text-slate-500 dark:text-slate-400">{row.className}</Text>
+                <Text className="font-medium text-ink-primary dark:text-dark-ink-primary">{row.studentName}</Text>
+                <Text className="text-xs text-ink-muted dark:text-dark-ink-muted">{row.className}</Text>
               </View>
-              <Text className="tabular-nums text-xs text-slate-600 dark:text-slate-400">
+              <Text className="tabular-nums text-xs text-ink-secondary dark:text-dark-ink-secondary">
                 {row.present} P · {row.late} L · {row.absent} A
               </Text>
               <RateChip rate={row.rate} flagged={row.lowAttendance} />
@@ -491,11 +491,11 @@ export default function ReportsScreen() {
               onPress={() =>
                 router.push(mobileRoutes.reportTeacher(schoolId, row.id, range.from, range.to))
               }
-              className="flex-row items-center justify-between gap-3 border-t border-slate-100 py-2.5 dark:border-slate-800"
+              className="flex-row items-center justify-between gap-3 border-t border-hairline py-2.5 dark:border-dark-border"
             >
               <View className="flex-1">
-                <Text className="font-medium text-slate-900 dark:text-slate-100">{row.name}</Text>
-                <Text className="tabular-nums text-xs text-slate-500 dark:text-slate-400">
+                <Text className="font-medium text-ink-primary dark:text-dark-ink-primary">{row.name}</Text>
+                <Text className="tabular-nums text-xs text-ink-muted dark:text-dark-ink-muted">
                   {row.submissions}/{row.expected} submitted
                   {row.onTimeRate !== null ? ` · ${pct(row.onTimeRate)} on time` : ""}
                 </Text>
@@ -514,7 +514,7 @@ export default function ReportsScreen() {
         loading={sharingCsv}
         disabled={sharingCsv || loading}
       />
-      <Text className="text-center text-xs text-slate-500 dark:text-slate-400">
+      <Text className="text-center text-xs text-ink-muted dark:text-dark-ink-muted">
         Exports the visible {category === "classes" ? "class comparison" : `${category} report`}{" "}
         through the share sheet. PDF export stays on the web (AD-25).
       </Text>

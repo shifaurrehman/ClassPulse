@@ -19,10 +19,10 @@ export function WorkspaceHeader() {
   };
 
   return (
-    <View className="flex-row items-center justify-between border-b border-slate-200 pb-3 dark:border-slate-800">
+    <View className="flex-row items-center justify-between border-b border-hairline pb-3 dark:border-dark-border">
       <View className="flex-1 pr-3">
-        <Text className="font-semibold text-slate-950 dark:text-slate-50">{active?.schoolName}</Text>
-        <Text className="text-xs capitalize text-slate-500 dark:text-slate-400">
+        <Text className="font-semibold text-ink-primary dark:text-dark-ink-primary">{active?.schoolName}</Text>
+        <Text className="text-xs capitalize text-ink-muted dark:text-dark-ink-muted">
           {roleLabel(active?.role ?? "teacher")} · {active?.timezone}
         </Text>
       </View>

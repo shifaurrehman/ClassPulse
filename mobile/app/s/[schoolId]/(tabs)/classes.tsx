@@ -141,7 +141,7 @@ export default function ClassesScreen() {
           ) : null}
           {activeClasses.map((classItem) => (
             <Card key={classItem.id}>
-              <Text className="text-lg font-semibold text-slate-950 dark:text-slate-50">
+              <Text className="text-lg font-semibold text-ink-primary dark:text-dark-ink-primary">
                 {classItem.name}
               </Text>
               <View className="flex-row gap-4">
@@ -160,7 +160,7 @@ export default function ClassesScreen() {
           ))}
           {!classes.isLoading && !classes.error && activeClasses.length === 0 ? (
             <Card>
-              <Text className="text-sm text-slate-600 dark:text-slate-400">
+              <Text className="text-sm text-ink-secondary dark:text-dark-ink-secondary">
                 No classes yet. Create the first class to start enrolling students.
               </Text>
             </Card>
@@ -168,14 +168,14 @@ export default function ClassesScreen() {
           {archivedClasses.length > 0 ? (
             <Card>
               <SectionTitle>Archived</SectionTitle>
-              <Text className="text-sm text-slate-500 dark:text-slate-400">
+              <Text className="text-sm text-ink-muted dark:text-dark-ink-muted">
                 Read-only; history remains queryable (FR-CLASS-03).
               </Text>
               <View className="flex-row flex-wrap gap-2">
                 {archivedClasses.map((classItem) => (
                   <Text
                     key={classItem.id}
-                    className="rounded-lg border border-slate-200 px-2.5 py-1 text-xs font-medium text-slate-700 dark:border-slate-700 dark:text-slate-300"
+                    className="rounded-lg border border-hairline px-2.5 py-1 text-xs font-medium text-ink-secondary dark:border-dark-border dark:text-dark-ink-secondary"
                   >
                     {classItem.name}
                   </Text>
@@ -199,14 +199,14 @@ export default function ClassesScreen() {
               <Pressable className="rounded-2xl active:opacity-80">
                 <Card>
                   <View className="flex-row items-center justify-between">
-                    <Text className="text-lg font-semibold text-slate-950 dark:text-slate-50">
+                    <Text className="text-lg font-semibold text-ink-primary dark:text-dark-ink-primary">
                       {assignment.class?.name ?? "Class"}
                     </Text>
                     <Text className="text-sm font-semibold text-brand-700 dark:text-brand-400">
                       Attendance →
                     </Text>
                   </View>
-                  <Text className="text-sm text-slate-500 dark:text-slate-400">
+                  <Text className="text-sm text-ink-muted dark:text-dark-ink-muted">
                     View roster, take today&apos;s attendance.
                   </Text>
                 </Card>
@@ -215,7 +215,7 @@ export default function ClassesScreen() {
           ))}
           {!assignments.isLoading && !assignments.error && !assignments.data?.length ? (
             <Card>
-              <Text className="text-sm text-slate-600 dark:text-slate-400">
+              <Text className="text-sm text-ink-secondary dark:text-dark-ink-secondary">
                 No classes are assigned to you yet.
               </Text>
             </Card>

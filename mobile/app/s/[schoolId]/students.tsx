@@ -245,20 +245,20 @@ export default function StudentsScreen() {
         />
       ) : null}
       <View className="gap-1.5">
-        <Text className="text-sm font-medium text-slate-800 dark:text-slate-200">
+        <Text className="text-sm font-medium text-ink-primary dark:text-dark-ink-primary">
           Search by name
         </Text>
         <TextInput
           accessibilityLabel="Search students by name"
           autoCapitalize="none"
           autoCorrect={false}
-          className="min-h-12 rounded-xl border border-slate-300 bg-white px-3 text-base text-slate-950 dark:border-slate-700 dark:bg-slate-800 dark:text-slate-50"
+          className="min-h-12 rounded-xl border border-hairline bg-surface px-3 text-base text-ink-primary dark:border-dark-border dark:bg-dark-elevated dark:text-dark-ink-primary"
           placeholder="Search…"
           placeholderTextColor="#94a3b8"
           value={search}
           onChangeText={setSearch}
         />
-        <Text className="text-xs tabular-nums text-slate-500 dark:text-slate-400">
+        <Text className="text-xs tabular-nums text-ink-muted dark:text-dark-ink-muted">
           {visibleStudents.length} of {activeStudents.length} student
           {activeStudents.length === 1 ? "" : "s"}
         </Text>
@@ -269,10 +269,10 @@ export default function StudentsScreen() {
         const className = enrollment ? classById.get(enrollment.classId) : undefined;
         return (
           <Card key={student.id}>
-            <Text className="text-lg font-semibold text-slate-950 dark:text-slate-50">
+            <Text className="text-lg font-semibold text-ink-primary dark:text-dark-ink-primary">
               {student.full_name}
             </Text>
-            <Text className="text-sm text-slate-500 dark:text-slate-400">
+            <Text className="text-sm text-ink-muted dark:text-dark-ink-muted">
               {className ?? "Not enrolled"}
             </Text>
             {isPrincipal ? (
@@ -305,7 +305,7 @@ export default function StudentsScreen() {
       })}
       {!students.isLoading && !students.error && activeStudents.length === 0 ? (
         <Card>
-          <Text className="text-sm text-slate-600 dark:text-slate-400">
+          <Text className="text-sm text-ink-secondary dark:text-dark-ink-secondary">
             No students yet. Add students, then enroll them into classes.
           </Text>
         </Card>
@@ -314,7 +314,7 @@ export default function StudentsScreen() {
       activeStudents.length > 0 &&
       visibleStudents.length === 0 ? (
         <Card>
-          <Text className="text-sm text-slate-600 dark:text-slate-400">
+          <Text className="text-sm text-ink-secondary dark:text-dark-ink-secondary">
             No students match the current filters.
           </Text>
           {filtersApplied ? (
@@ -332,14 +332,14 @@ export default function StudentsScreen() {
       {inactiveStudents.length > 0 ? (
         <Card>
           <SectionTitle>Inactive</SectionTitle>
-          <Text className="text-sm text-slate-500 dark:text-slate-400">
+          <Text className="text-sm text-ink-muted dark:text-dark-ink-muted">
             History preserved (NFR-INT-02).
           </Text>
           <View className="flex-row flex-wrap gap-2">
             {inactiveStudents.map((student) => (
               <Text
                 key={student.id}
-                className="rounded-lg border border-slate-200 px-2.5 py-1 text-xs font-medium text-slate-700 dark:border-slate-700 dark:text-slate-300"
+                className="rounded-lg border border-hairline px-2.5 py-1 text-xs font-medium text-ink-secondary dark:border-dark-border dark:text-dark-ink-secondary"
               >
                 {student.full_name}
               </Text>

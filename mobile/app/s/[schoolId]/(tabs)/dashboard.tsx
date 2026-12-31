@@ -102,54 +102,54 @@ export default function DashboardScreen() {
 
           <View className="flex-row gap-3">
             <Card className="flex-1">
-              <Text className="text-sm text-slate-600 dark:text-slate-400">Classes</Text>
-              <Text className="tabular-nums text-2xl font-bold text-slate-950 dark:text-slate-50">
+              <Text className="text-sm text-ink-secondary dark:text-dark-ink-secondary">Classes</Text>
+              <Text className="tabular-nums text-2xl font-bold text-ink-primary dark:text-dark-ink-primary">
                 {submittedCount}
-                <Text className="text-lg font-semibold text-slate-400 dark:text-slate-500">
+                <Text className="text-lg font-semibold text-ink-muted dark:text-dark-ink-muted">
                   /{summary.data?.length ?? 0}
                 </Text>
               </Text>
-              <Text className="text-xs text-slate-500 dark:text-slate-400">submitted</Text>
+              <Text className="text-xs text-ink-muted dark:text-dark-ink-muted">submitted</Text>
             </Card>
             <Card className="flex-1">
-              <Text className="text-sm text-slate-600 dark:text-slate-400">Students</Text>
-              <Text className="tabular-nums text-2xl font-bold text-slate-950 dark:text-slate-50">
+              <Text className="text-sm text-ink-secondary dark:text-dark-ink-secondary">Students</Text>
+              <Text className="tabular-nums text-2xl font-bold text-ink-primary dark:text-dark-ink-primary">
                 {studentsMarked}
-                <Text className="text-lg font-semibold text-slate-400 dark:text-slate-500">
+                <Text className="text-lg font-semibold text-ink-muted dark:text-dark-ink-muted">
                   /{rosterTotal}
                 </Text>
               </Text>
-              <Text className="text-xs text-slate-500 dark:text-slate-400">marked today</Text>
+              <Text className="text-xs text-ink-muted dark:text-dark-ink-muted">marked today</Text>
             </Card>
             <Card className="flex-1">
-              <Text className="text-sm text-slate-600 dark:text-slate-400">Teachers</Text>
-              <Text className="tabular-nums text-2xl font-bold text-slate-950 dark:text-slate-50">
+              <Text className="text-sm text-ink-secondary dark:text-dark-ink-secondary">Teachers</Text>
+              <Text className="tabular-nums text-2xl font-bold text-ink-primary dark:text-dark-ink-primary">
                 {teacherTotal === 0 ? "—" : teacherRecords.length}
                 {teacherTotal > 0 ? (
-                  <Text className="text-lg font-semibold text-slate-400 dark:text-slate-500">
+                  <Text className="text-lg font-semibold text-ink-muted dark:text-dark-ink-muted">
                     /{teacherTotal}
                   </Text>
                 ) : null}
               </Text>
-              <Text className="text-xs text-slate-500 dark:text-slate-400">marked</Text>
+              <Text className="text-xs text-ink-muted dark:text-dark-ink-muted">marked</Text>
             </Card>
           </View>
 
           <Card>
             <SectionTitle>Today&apos;s attendance</SectionTitle>
             {(summary.data ?? []).length === 0 && !summary.isLoading ? (
-              <Text className="text-sm text-slate-600 dark:text-slate-400">
+              <Text className="text-sm text-ink-secondary dark:text-dark-ink-secondary">
                 No active classes yet. Create the first class from the Classes tab.
               </Text>
             ) : null}
             {notSubmitted.concat(submitted).map((row) => (
               <View
                 key={row.class_id}
-                className="flex-row items-center justify-between border-t border-slate-100 py-3 dark:border-slate-800"
+                className="flex-row items-center justify-between border-t border-hairline py-3 dark:border-dark-border"
               >
                 <View className="flex-1 pr-3">
-                  <Text className="font-semibold text-slate-900 dark:text-slate-100">{row.class_name}</Text>
-                  <Text className="text-xs text-slate-500 dark:text-slate-400">
+                  <Text className="font-semibold text-ink-primary dark:text-dark-ink-primary">{row.class_name}</Text>
+                  <Text className="text-xs text-ink-muted dark:text-dark-ink-muted">
                     {row.is_submitted
                       ? `${row.present_count ?? 0} present · ${row.absent_count ?? 0} absent · ${row.late_count ?? 0} late`
                       : `${row.total_students ?? 0} students · not submitted`}
@@ -174,8 +174,8 @@ export default function DashboardScreen() {
               accessibilityRole="button"
               onPress={() => router.push(mobileRoutes.students(schoolId))}
             >
-              <View className="flex-row items-center justify-between border-t border-slate-100 py-2.5 dark:border-slate-800">
-                <Text className="font-medium text-slate-900 dark:text-slate-100">Students</Text>
+              <View className="flex-row items-center justify-between border-t border-hairline py-2.5 dark:border-dark-border">
+                <Text className="font-medium text-ink-primary dark:text-dark-ink-primary">Students</Text>
                 <Text className="text-xs font-semibold text-brand-700 dark:text-brand-400">Manage →</Text>
               </View>
             </Pressable>
@@ -183,8 +183,8 @@ export default function DashboardScreen() {
               accessibilityRole="button"
               onPress={() => router.push(mobileRoutes.teachers(schoolId))}
             >
-              <View className="flex-row items-center justify-between border-t border-slate-100 py-2.5 dark:border-slate-800">
-                <Text className="font-medium text-slate-900 dark:text-slate-100">Teachers</Text>
+              <View className="flex-row items-center justify-between border-t border-hairline py-2.5 dark:border-dark-border">
+                <Text className="font-medium text-ink-primary dark:text-dark-ink-primary">Teachers</Text>
                 <Text className="text-xs font-semibold text-brand-700 dark:text-brand-400">Manage →</Text>
               </View>
             </Pressable>
@@ -192,8 +192,8 @@ export default function DashboardScreen() {
               accessibilityRole="button"
               onPress={() => router.push(mobileRoutes.fees(schoolId))}
             >
-              <View className="flex-row items-center justify-between border-t border-slate-100 py-2.5 dark:border-slate-800">
-                <Text className="font-medium text-slate-900 dark:text-slate-100">Fees</Text>
+              <View className="flex-row items-center justify-between border-t border-hairline py-2.5 dark:border-dark-border">
+                <Text className="font-medium text-ink-primary dark:text-dark-ink-primary">Fees</Text>
                 <Text className="text-xs font-semibold text-brand-700 dark:text-brand-400">Manage →</Text>
               </View>
             </Pressable>
@@ -201,8 +201,8 @@ export default function DashboardScreen() {
               accessibilityRole="button"
               onPress={() => router.push(mobileRoutes.reports(schoolId))}
             >
-              <View className="flex-row items-center justify-between border-t border-slate-100 py-2.5 dark:border-slate-800">
-                <Text className="font-medium text-slate-900 dark:text-slate-100">Reports</Text>
+              <View className="flex-row items-center justify-between border-t border-hairline py-2.5 dark:border-dark-border">
+                <Text className="font-medium text-ink-primary dark:text-dark-ink-primary">Reports</Text>
                 <Text className="text-xs font-semibold text-brand-700 dark:text-brand-400">View →</Text>
               </View>
             </Pressable>
@@ -212,7 +212,7 @@ export default function DashboardScreen() {
         <Card>
           <SectionTitle>My assigned classes</SectionTitle>
           {(assignments.data ?? []).length === 0 && !assignments.isLoading ? (
-            <Text className="text-sm text-slate-600 dark:text-slate-400">
+            <Text className="text-sm text-ink-secondary dark:text-dark-ink-secondary">
               No classes are assigned to you in this School.
             </Text>
           ) : null}
@@ -222,8 +222,8 @@ export default function DashboardScreen() {
               href={`${mobileRoutes.attendance(schoolId)}?classId=${assignment.class_id}`}
               asChild
             >
-              <Pressable className="flex-row items-center justify-between border-t border-slate-100 py-3 dark:border-slate-800">
-                <Text className="font-semibold text-slate-900 dark:text-slate-100">
+              <Pressable className="flex-row items-center justify-between border-t border-hairline py-3 dark:border-dark-border">
+                <Text className="font-semibold text-ink-primary dark:text-dark-ink-primary">
                   {assignment.class?.name ?? "Class"}
                 </Text>
                 <Text className="text-sm font-semibold text-brand-700 dark:text-brand-400">

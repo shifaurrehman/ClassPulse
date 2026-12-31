@@ -41,7 +41,7 @@ const CSV_MIME_TYPES = ["text/csv", "text/comma-separated-values", "application/
 
 const STATUS_BADGE: Record<ImportPlanRow["status"], string> = {
   import: "bg-status-present-bg text-status-present-text dark:bg-status-present-dark-bg dark:text-status-present-dark-text",
-  skip: "bg-slate-100 text-slate-600 dark:bg-slate-800 dark:text-slate-300",
+  skip: "bg-subtle text-ink-secondary dark:bg-dark-elevated dark:text-dark-ink-secondary",
   error: "bg-status-absent-bg text-status-absent-text dark:bg-status-absent-dark-bg dark:text-status-absent-dark-text",
 };
 
@@ -57,16 +57,16 @@ const PlanRowCard = memo(function PlanRowCard({ row }: { row: ImportPlanRow }) {
   return (
     <View className="flex-row items-start gap-3 px-0.5 py-2">
       <Text
-        className="w-8 shrink-0 pt-0.5 text-sm text-slate-500 dark:text-slate-400"
+        className="w-8 shrink-0 pt-0.5 text-sm text-ink-muted dark:text-dark-ink-muted"
         style={{ fontVariant: ["tabular-nums"] }}
       >
         {row.row}
       </Text>
       <View className="min-w-0 flex-1 gap-0.5">
-        <Text className="text-sm font-semibold text-slate-950 dark:text-slate-50" numberOfLines={1}>
+        <Text className="text-sm font-semibold text-ink-primary dark:text-dark-ink-primary" numberOfLines={1}>
           {row.studentName || "—"}
         </Text>
-        <Text className="text-[13px] text-slate-600 dark:text-slate-400" numberOfLines={1}>
+        <Text className="text-[13px] text-ink-secondary dark:text-dark-ink-secondary" numberOfLines={1}>
           {row.className || "—"}
         </Text>
         {row.status === "error" && row.error ? (
@@ -307,7 +307,7 @@ export default function ImportStudentsScreen() {
               <Card className="gap-3">
                 <PrimaryButton label="Choose CSV file…" onPress={() => void pickFile()} />
                 <PrimaryButton label="Share template CSV" variant="outline" onPress={() => void shareTemplate()} />
-                <Text className="text-xs leading-5 text-slate-500 dark:text-slate-400">
+                <Text className="text-xs leading-5 text-ink-muted dark:text-dark-ink-muted">
                   The template is a two-column file: class,name. Share it to your files or email,
                   fill it in, then import it here.
                 </Text>
@@ -331,7 +331,7 @@ export default function ImportStudentsScreen() {
             <View className="gap-3 pb-2">
               <Heading title="Preview import" description="Check every row before writing anything." />
               <Text
-                className="text-sm text-slate-600 dark:text-slate-400"
+                className="text-sm text-ink-secondary dark:text-dark-ink-secondary"
                 style={{ fontVariant: ["tabular-nums"] }}
               >
                 {plan.importCount} to import · {plan.newClassNames.length} new class
@@ -341,7 +341,7 @@ export default function ImportStudentsScreen() {
               </Text>
             </View>
           }
-          ItemSeparatorComponent={() => <View className="h-px bg-slate-200 dark:bg-slate-800" />}
+          ItemSeparatorComponent={() => <View className="h-px bg-hairline dark:bg-dark-border" />}
           ListFooterComponent={
             <View className="mt-4 gap-3" style={{ paddingBottom: insets.bottom }}>
               <PrimaryButton
@@ -385,11 +385,11 @@ export default function ImportStudentsScreen() {
                     ].map((tile) => (
                       <View
                         key={tile.label}
-                        className="flex-row items-center justify-between border-b border-slate-200 pb-2 last:border-b-0 last:pb-0 dark:border-slate-800"
+                        className="flex-row items-center justify-between border-b border-hairline pb-2 last:border-b-0 last:pb-0 dark:border-dark-border"
                       >
-                        <Text className="text-sm text-slate-600 dark:text-slate-400">{tile.label}</Text>
+                        <Text className="text-sm text-ink-secondary dark:text-dark-ink-secondary">{tile.label}</Text>
                         <Text
-                          className="text-[15px] font-bold text-slate-950 dark:text-slate-50"
+                          className="text-[15px] font-bold text-ink-primary dark:text-dark-ink-primary"
                           style={{ fontVariant: ["tabular-nums"] }}
                         >
                           {tile.value}

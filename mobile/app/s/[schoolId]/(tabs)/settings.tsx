@@ -146,7 +146,7 @@ function AccountSection() {
   return (
     <Card>
       <SectionTitle>Account</SectionTitle>
-      <Text className="text-sm text-slate-500 dark:text-slate-400">
+      <Text className="text-sm text-ink-muted dark:text-dark-ink-muted">
         Your personal sign-in details.
       </Text>
       <Controller
@@ -258,7 +258,7 @@ function SchoolSection({ schoolId, role }: { schoolId: string; role: Role }) {
       <SectionTitle>School</SectionTitle>
       {isPrincipal ? (
         <>
-          <Text className="text-sm text-slate-500 dark:text-slate-400">
+          <Text className="text-sm text-ink-muted dark:text-dark-ink-muted">
             Name and timezone for this School. The timezone defines the school-local
             today for attendance (AR-08).
           </Text>
@@ -283,13 +283,13 @@ function SchoolSection({ schoolId, role }: { schoolId: string; role: Role }) {
         </>
       ) : (
         <>
-          <Text className="text-sm text-slate-600 dark:text-slate-400">
+          <Text className="text-sm text-ink-secondary dark:text-dark-ink-secondary">
             Only principals can change school settings.
           </Text>
-          <Text className="text-sm font-medium text-slate-900 dark:text-slate-100">
+          <Text className="text-sm font-medium text-ink-primary dark:text-dark-ink-primary">
             {active?.schoolName ?? "School"}
           </Text>
-          <Text className="text-xs tabular-nums text-slate-500 dark:text-slate-400">
+          <Text className="text-xs tabular-nums text-ink-muted dark:text-dark-ink-muted">
             {active?.timezone ?? "UTC"}
           </Text>
         </>
@@ -359,7 +359,7 @@ function BillingSection({ schoolId, isPrincipal }: { schoolId: string; isPrincip
     return (
       <Card>
         <SectionTitle>Billing</SectionTitle>
-        <Text className="text-sm text-slate-600 dark:text-slate-400">
+        <Text className="text-sm text-ink-secondary dark:text-dark-ink-secondary">
           Billing status is unavailable right now.
         </Text>
       </Card>
@@ -371,16 +371,16 @@ function BillingSection({ schoolId, isPrincipal }: { schoolId: string; isPrincip
   return (
     <Card>
       <SectionTitle>Billing</SectionTitle>
-      <Text className="text-sm text-slate-500 dark:text-slate-400">
+      <Text className="text-sm text-ink-muted dark:text-dark-ink-muted">
         PKR 10 per student per month · annual bills 10 months for 12 · manual bank/cash collection.
       </Text>
-      <View className="flex-row items-center justify-between gap-3 border-t border-slate-100 pt-3 dark:border-slate-800">
+      <View className="flex-row items-center justify-between gap-3 border-t border-hairline pt-3 dark:border-dark-border">
         <View className="flex-1">
-          <Text className="text-sm text-slate-600 dark:text-slate-400">
+          <Text className="text-sm text-ink-secondary dark:text-dark-ink-secondary">
             {countdownLine(s)}
           </Text>
           {invoice ? (
-            <Text className="text-xs tabular-nums text-slate-500 dark:text-slate-400">
+            <Text className="text-xs tabular-nums text-ink-muted dark:text-dark-ink-muted">
               Invoice {formatPkr(invoice.amount)} · due {invoice.due_date} · {invoice.status}
             </Text>
           ) : null}
@@ -397,31 +397,31 @@ function BillingSection({ schoolId, isPrincipal }: { schoolId: string; isPrincip
           school); the reference matches the operator's reconciliation
           report (scripts/billing/pending.sh). */}
       {invoice ? (
-        <View className="gap-1 rounded-lg bg-slate-50 p-3 dark:bg-slate-900">
-          <Text className="text-xs font-semibold text-slate-900 dark:text-slate-100">
+        <View className="gap-1 rounded-lg bg-surface p-3 dark:bg-dark-surface">
+          <Text className="text-xs font-semibold text-ink-primary dark:text-dark-ink-primary">
             How to pay
           </Text>
           {paymentDetails ? (
             <>
-              <Text className="text-xs text-slate-600 dark:text-slate-400">
+              <Text className="text-xs text-ink-secondary dark:text-dark-ink-secondary">
                 {paymentDetails.bank} · {paymentDetails.title}
               </Text>
-              <Text className="text-xs font-semibold tabular-nums text-slate-900 dark:text-slate-100">
+              <Text className="text-xs font-semibold tabular-nums text-ink-primary dark:text-dark-ink-primary">
                 {paymentDetails.account}
               </Text>
             </>
           ) : (
-            <Text className="text-xs text-slate-600 dark:text-slate-400">
+            <Text className="text-xs text-ink-secondary dark:text-dark-ink-secondary">
               Your ClassPulse contact will share bank details during onboarding.
             </Text>
           )}
-          <Text className="text-xs text-slate-500 dark:text-slate-400">
+          <Text className="text-xs text-ink-muted dark:text-dark-ink-muted">
             Transfer reference:{" "}
-            <Text className="font-semibold tabular-nums text-slate-900 dark:text-slate-100">
+            <Text className="font-semibold tabular-nums text-ink-primary dark:text-dark-ink-primary">
               {paymentReference(schoolId, invoice.id)}
             </Text>
           </Text>
-          <Text className="text-xs leading-relaxed text-slate-500 dark:text-slate-400">
+          <Text className="text-xs leading-relaxed text-ink-muted dark:text-dark-ink-muted">
             After paying, WhatsApp the payment receipt to your ClassPulse contact — payments
             are recorded within 24 hours and your school unblocks instantly.
           </Text>
@@ -443,14 +443,14 @@ function BillingSection({ schoolId, isPrincipal }: { schoolId: string; isPrincip
                 className={`rounded-lg border px-3 py-1.5 ${
                   seats === preset.seats
                     ? "border-brand bg-brand-soft"
-                    : "border-slate-200 dark:border-slate-700"
+                    : "border-hairline dark:border-dark-border"
                 }`}
               >
                 <Text
                   className={`text-xs font-medium ${
                     seats === preset.seats
                       ? "text-brand-700 dark:text-brand-400"
-                      : "text-slate-700 dark:text-slate-300"
+                      : "text-ink-secondary dark:text-dark-ink-secondary"
                   }`}
                 >
                   {preset.name} · {preset.seats}
@@ -477,7 +477,7 @@ function BillingSection({ schoolId, isPrincipal }: { schoolId: string; isPrincip
               label: value === "monthly" ? "Monthly" : "Annual — 2 months free",
             }))}
           />
-          <Text className="text-sm tabular-nums font-semibold text-slate-900 dark:text-slate-100">
+          <Text className="text-sm tabular-nums font-semibold text-ink-primary dark:text-dark-ink-primary">
             {formatPkr(planPrice(effectiveSeats, cycle))} per {cycle} period
           </Text>
           {error ? <Notice>{error}</Notice> : null}
@@ -487,12 +487,12 @@ function BillingSection({ schoolId, isPrincipal }: { schoolId: string; isPrincip
             loading={selectPlan.isPending}
             disabled={selectPlan.isPending || !effectiveSeats}
           />
-          <Text className="text-xs text-slate-500 dark:text-slate-400">
+          <Text className="text-xs text-ink-muted dark:text-dark-ink-muted">
             An invoice for the new period is issued pending payment.
           </Text>
         </>
       ) : (
-        <Text className="text-xs text-slate-500 dark:text-slate-400">
+        <Text className="text-xs text-ink-muted dark:text-dark-ink-muted">
           Only principals can change the plan. The Principal can review billing here too.
         </Text>
       )}
@@ -500,19 +500,19 @@ function BillingSection({ schoolId, isPrincipal }: { schoolId: string; isPrincip
       {invoices.isLoading ? (
         <LoadingState label="Loading invoices…" />
       ) : (invoices.data ?? []).length === 0 ? (
-        <Text className="text-sm text-slate-600 dark:text-slate-400">No invoices yet.</Text>
+        <Text className="text-sm text-ink-secondary dark:text-dark-ink-secondary">No invoices yet.</Text>
       ) : (
         <View className="gap-1">
           {(invoices.data ?? []).map((row) => (
             <View
               key={row.id}
-              className="flex-row items-center justify-between gap-3 border-t border-slate-100 py-2 dark:border-slate-800"
+              className="flex-row items-center justify-between gap-3 border-t border-hairline py-2 dark:border-dark-border"
             >
               <View className="flex-1">
-                <Text className="tabular-nums text-sm font-medium text-slate-900 dark:text-slate-100">
+                <Text className="tabular-nums text-sm font-medium text-ink-primary dark:text-dark-ink-primary">
                   {formatPkr(row.amount)} · {row.seats} students
                 </Text>
-                <Text className="text-xs tabular-nums text-slate-500 dark:text-slate-400">
+                <Text className="text-xs tabular-nums text-ink-muted dark:text-dark-ink-muted">
                   {row.period_start} → {row.period_end} · due {row.due_date}
                 </Text>
               </View>
@@ -538,7 +538,7 @@ function SupportSection() {
   return (
     <Card>
       <SectionTitle>Support</SectionTitle>
-      <Text className="text-sm text-slate-600 dark:text-slate-400">
+      <Text className="text-sm text-ink-secondary dark:text-dark-ink-secondary">
         {whatsapp
           ? `WhatsApp replies ${SUPPORT_RESPONSE_TARGET}.`
           : "Questions, receipts, and feedback."}
@@ -553,7 +553,7 @@ function SupportSection() {
           }
         />
       ) : (
-        <Text className="text-xs leading-5 text-slate-500 dark:text-slate-400">
+        <Text className="text-xs leading-5 text-ink-muted dark:text-dark-ink-muted">
           WhatsApp support is being set up — until it&rsquo;s live, email us and we&rsquo;ll
           reply as soon as we can.
         </Text>

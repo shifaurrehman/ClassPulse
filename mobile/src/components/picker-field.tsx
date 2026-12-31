@@ -16,8 +16,8 @@ export function PickerField<T extends string>({
 }) {
   return (
     <View className="gap-1.5">
-      <Text className="text-sm font-medium text-slate-800 dark:text-slate-200">{label}</Text>
-      <View className="rounded-xl border border-slate-300 bg-white px-1 dark:border-slate-700 dark:bg-slate-800">
+      <Text className="text-sm font-medium text-ink-primary dark:text-dark-ink-primary">{label}</Text>
+      <View className="rounded-xl border border-hairline bg-surface px-1 dark:border-dark-border dark:bg-dark-elevated">
         <Picker
           selectedValue={value}
           onValueChange={(itemValue) => onValueChange(itemValue as T)}

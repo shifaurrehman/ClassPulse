@@ -51,7 +51,7 @@ const BADGE_COLORS: Record<FeeInvoiceBadge, string> = {
   partial: "bg-status-pending-bg text-status-pending-text dark:bg-status-pending-dark-bg dark:text-status-pending-dark-text",
   pending: "bg-status-pending-bg text-status-pending-text dark:bg-status-pending-dark-bg dark:text-status-pending-dark-text",
   overdue: "bg-status-absent-bg text-status-absent-text dark:bg-status-absent-dark-bg dark:text-status-absent-dark-text",
-  void: "bg-slate-100 text-slate-500 dark:bg-slate-800 dark:text-slate-400",
+  void: "bg-subtle text-ink-muted dark:bg-dark-elevated dark:text-dark-ink-muted",
 };
 
 function plusDaysIso(days: number): string {
@@ -284,7 +284,7 @@ export default function FeesScreen() {
 
         <View className="mt-2 gap-2">
           {(heads.data ?? []).length === 0 ? (
-            <Text className="text-sm text-slate-500 dark:text-slate-400">
+            <Text className="text-sm text-ink-muted dark:text-dark-ink-muted">
               No fee heads yet — create the first one above.
             </Text>
           ) : (
@@ -295,17 +295,17 @@ export default function FeesScreen() {
               return (
                 <View
                   key={head.id}
-                  className="flex-row items-center justify-between gap-2 border-t border-slate-100 pt-2 dark:border-slate-800"
+                  className="flex-row items-center justify-between gap-2 border-t border-hairline pt-2 dark:border-dark-border"
                 >
                   <View className="min-w-0 flex-1">
                     <Text
-                      className="text-sm font-semibold text-slate-950 dark:text-slate-50"
+                      className="text-sm font-semibold text-ink-primary dark:text-dark-ink-primary"
                       numberOfLines={1}
                     >
                       {head.name}
                       {head.archived_at ? " (archived)" : ""}
                     </Text>
-                    <Text className="tabular-nums text-xs text-slate-500 dark:text-slate-400">
+                    <Text className="tabular-nums text-xs text-ink-muted dark:text-dark-ink-muted">
                       {formatPkr(head.default_amount)} · {count} class{count === 1 ? "" : "es"}
                     </Text>
                   </View>
@@ -348,18 +348,18 @@ export default function FeesScreen() {
                 accessibilityState={{ checked: selectedClasses.has(p.cls.id), disabled }}
                 disabled={disabled}
                 onPress={() => toggleClass(p.cls.id)}
-                className="flex-row items-center justify-between border-t border-slate-100 py-2 dark:border-slate-800"
+                className="flex-row items-center justify-between border-t border-hairline py-2 dark:border-dark-border"
               >
                 <Text
                   className={`text-sm font-medium ${
                     disabled
-                      ? "text-slate-400 dark:text-slate-500"
-                      : "text-slate-950 dark:text-slate-50"
+                      ? "text-ink-muted dark:text-dark-ink-muted"
+                      : "text-ink-primary dark:text-dark-ink-primary"
                   }`}
                 >
                   {selectedClasses.has(p.cls.id) ? "☑" : "☐"} {p.cls.name}
                 </Text>
-                <Text className="tabular-nums text-xs text-slate-500 dark:text-slate-400">
+                <Text className="tabular-nums text-xs text-ink-muted dark:text-dark-ink-muted">
                   {p.students} student{p.students === 1 ? "" : "s"} ·{" "}
                   {p.amount > 0 ? `${formatPkr(p.amount)} each` : "no fees assigned"}
                 </Text>
@@ -394,7 +394,7 @@ export default function FeesScreen() {
 
         <View className="gap-2">
           {rows.length === 0 ? (
-            <Text className="text-sm text-slate-500 dark:text-slate-400">
+            <Text className="text-sm text-ink-muted dark:text-dark-ink-muted">
               {view === "defaulters"
                 ? "No defaulters — nothing past due and unpaid."
                 : "No invoices yet — issue a period above."}
@@ -407,17 +407,17 @@ export default function FeesScreen() {
                 0,
               );
               return (
-                <View key={invoice.id} className="gap-1.5 border-t border-slate-100 pt-2.5 dark:border-slate-800">
+                <View key={invoice.id} className="gap-1.5 border-t border-hairline pt-2.5 dark:border-dark-border">
                   <View className="flex-row items-start justify-between gap-2">
                     <View className="min-w-0 flex-1">
                       <Text
-                        className="text-sm font-semibold text-slate-950 dark:text-slate-50"
+                        className="text-sm font-semibold text-ink-primary dark:text-dark-ink-primary"
                         numberOfLines={1}
                       >
                         {invoice.student_name}
                       </Text>
                       <Text
-                        className="tabular-nums text-xs text-slate-500 dark:text-slate-400"
+                        className="tabular-nums text-xs text-ink-muted dark:text-dark-ink-muted"
                         numberOfLines={1}
                       >
                         {invoice.class_name ?? "—"} · {invoice.period_key} · due {invoice.due_on}
@@ -430,7 +430,7 @@ export default function FeesScreen() {
                       </Text>
                     </View>
                   </View>
-                  <Text className="tabular-nums text-xs text-slate-600 dark:text-slate-400">
+                  <Text className="tabular-nums text-xs text-ink-secondary dark:text-dark-ink-secondary">
                     {formatPkr(Number(invoice.paid_amount))} paid of{" "}
                     {formatPkr(Number(invoice.amount))} · {formatPkr(balance)} balance
                   </Text>
@@ -451,7 +451,7 @@ export default function FeesScreen() {
                   </View>
 
                   {recordingId === invoice.id ? (
-                    <View className="mt-1 gap-2 rounded-xl border border-slate-200 p-2.5 dark:border-slate-700">
+                    <View className="mt-1 gap-2 rounded-xl border border-hairline p-2.5 dark:border-dark-border">
                       <TextField
                         label="Amount (PKR)"
                         value={payAmount}
