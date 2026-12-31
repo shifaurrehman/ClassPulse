@@ -21,13 +21,13 @@ export function Dialog({
   return (
     <Modal visible={visible} transparent animationType="fade" onRequestClose={onClose}>
       <View className="flex-1 items-center justify-center bg-ink-primary/40 px-5">
-        <View className="w-full max-w-sm gap-4 rounded-2xl border border-slate-200 bg-white p-5 dark:border-slate-800 dark:bg-slate-900">
+        <View className="w-full max-w-sm gap-4 rounded-2xl border border-hairline bg-surface p-5 dark:border-dark-border dark:bg-dark-surface">
           <View className="gap-1">
-            <Text className="text-lg font-bold tracking-tight text-slate-950 dark:text-slate-50">
+            <Text className="text-lg font-bold tracking-tight text-ink-primary dark:text-dark-ink-primary">
               {title}
             </Text>
             {description ? (
-              <Text className="text-sm leading-5 text-slate-600 dark:text-slate-400">
+              <Text className="text-sm leading-5 text-ink-secondary dark:text-dark-ink-secondary">
                 {description}
               </Text>
             ) : null}

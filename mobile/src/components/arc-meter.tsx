@@ -41,7 +41,7 @@ export function ArcMeter({ value, label }: { value: number | null; label: string
       </Svg>
       {/* Center readout, overlaying the arc's base */}
       <View className="absolute bottom-0 items-center">
-        <Text className="text-2xl font-semibold tabular-nums tracking-tight text-slate-950 dark:text-slate-50">
+        <Text className="text-2xl font-semibold tabular-nums tracking-tight text-ink-primary dark:text-dark-ink-primary">
           {value === null ? "—" : `${Math.round(value)}%`}
         </Text>
         <Text className="mt-0.5 text-[11px] font-medium text-brand-700 dark:text-brand-400">

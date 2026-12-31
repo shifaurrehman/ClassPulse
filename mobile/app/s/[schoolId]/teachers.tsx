@@ -38,7 +38,7 @@ const roleBadgeClasses: Record<Role, string> = {
   vice_principal:
     "bg-status-pending-bg border border-status-pending-bg text-status-pending-text dark:bg-status-pending-dark-bg dark:border-status-pending-dark-bg dark:text-status-pending-dark-text",
   teacher:
-    "border border-slate-200 text-slate-700 dark:border-slate-700 dark:text-slate-300",
+    "border border-hairline text-ink-secondary dark:border-dark-border dark:text-dark-ink-secondary",
 };
 
 /** Teachers (F08/F09, AD-25 parity): members, staff invitations (single-use
@@ -238,7 +238,7 @@ export default function TeachersScreen() {
 
       <Card>
         <SectionTitle>Members</SectionTitle>
-        <Text className="text-sm text-slate-500 dark:text-slate-400">
+        <Text className="text-sm text-ink-muted dark:text-dark-ink-muted">
           Everyone holding a Membership in this School.
         </Text>
         {members.isLoading ? <LoadingState /> : null}
@@ -248,13 +248,13 @@ export default function TeachersScreen() {
         {(members.data ?? []).map((member) => (
           <View
             key={member.id}
-            className="flex-row items-center justify-between gap-3 border-t border-slate-100 py-2.5 dark:border-slate-800"
+            className="flex-row items-center justify-between gap-3 border-t border-hairline py-2.5 dark:border-dark-border"
           >
             <View className="flex-1">
-              <Text className="font-semibold text-slate-900 dark:text-slate-100">
+              <Text className="font-semibold text-ink-primary dark:text-dark-ink-primary">
                 {member.profile?.display_name ?? "—"}
               </Text>
-              <Text className="text-xs text-slate-500 dark:text-slate-400">
+              <Text className="text-xs text-ink-muted dark:text-dark-ink-muted">
                 {member.profile?.email ?? "—"}
               </Text>
             </View>
@@ -267,7 +267,7 @@ export default function TeachersScreen() {
 
       <Card>
         <SectionTitle>Pending invitations</SectionTitle>
-        <Text className="text-sm text-slate-500 dark:text-slate-400">
+        <Text className="text-sm text-ink-muted dark:text-dark-ink-muted">
           Pending invitations grant zero access until accepted (FR-TEACHER-02).
         </Text>
         {invitations.isLoading ? <LoadingState /> : null}
@@ -275,17 +275,17 @@ export default function TeachersScreen() {
           <Notice>{parseClassPulseError(invitations.error).message}</Notice>
         ) : null}
         {!invitations.isLoading && !invitations.error && pending.length === 0 ? (
-          <Text className="text-sm text-slate-600 dark:text-slate-400">
+          <Text className="text-sm text-ink-secondary dark:text-dark-ink-secondary">
             No pending invitations.
           </Text>
         ) : null}
         {pending.map((invitation) => (
           <View
             key={invitation.id}
-            className="gap-1 border-t border-slate-100 py-2.5 dark:border-slate-800"
+            className="gap-1 border-t border-hairline py-2.5 dark:border-dark-border"
           >
             <View className="flex-row items-center justify-between gap-3">
-              <Text className="flex-1 font-semibold text-slate-900 dark:text-slate-100">
+              <Text className="flex-1 font-semibold text-ink-primary dark:text-dark-ink-primary">
                 {invitation.email}
               </Text>
               <Text
@@ -294,7 +294,7 @@ export default function TeachersScreen() {
                 {roleLabel(invitation.role)}
               </Text>
             </View>
-            <Text className="text-xs tabular-nums text-slate-500 dark:text-slate-400">
+            <Text className="text-xs tabular-nums text-ink-muted dark:text-dark-ink-muted">
               {invitation.email_sent_at
                 ? `Sent ${new Date(invitation.email_sent_at).toLocaleDateString()} · `
                 : "Not sent · "}
@@ -313,7 +313,7 @@ export default function TeachersScreen() {
             {finished.map((invitation) => (
               <Text
                 key={invitation.id}
-                className="rounded-lg border border-slate-200 px-2.5 py-1 text-xs font-medium text-slate-700 dark:border-slate-700 dark:text-slate-300"
+                className="rounded-lg border border-hairline px-2.5 py-1 text-xs font-medium text-ink-secondary dark:border-dark-border dark:text-dark-ink-secondary"
               >
                 {invitation.email} ·{" "}
                 {new Date(invitation.expires_at) <= new Date() && invitation.status === "pending"
@@ -327,7 +327,7 @@ export default function TeachersScreen() {
 
       <Card>
         <SectionTitle>Class assignments</SectionTitle>
-        <Text className="text-sm text-slate-500 dark:text-slate-400">
+        <Text className="text-sm text-ink-muted dark:text-dark-ink-muted">
           Active assignments only; ended ones are kept in history.
         </Text>
         {assignments.isLoading ? <LoadingState /> : null}
@@ -335,16 +335,16 @@ export default function TeachersScreen() {
           <Notice>{parseClassPulseError(assignments.error).message}</Notice>
         ) : null}
         {!assignments.isLoading && !assignments.error && activeAssignments.length === 0 ? (
-          <Text className="text-sm text-slate-600 dark:text-slate-400">
+          <Text className="text-sm text-ink-secondary dark:text-dark-ink-secondary">
             No active assignments.
           </Text>
         ) : null}
         {activeAssignments.map((assignment) => (
           <View
             key={assignment.id}
-            className="flex-row items-center justify-between gap-3 border-t border-slate-100 py-2.5 dark:border-slate-800"
+            className="flex-row items-center justify-between gap-3 border-t border-hairline py-2.5 dark:border-dark-border"
           >
-            <Text className="flex-1 text-sm text-slate-900 dark:text-slate-100">
+            <Text className="flex-1 text-sm text-ink-primary dark:text-dark-ink-primary">
               {memberById.get(assignment.membership_id) ?? "Teacher"} →{" "}
               {assignment.class?.name ?? "Class"}
             </Text>
@@ -367,7 +367,7 @@ export default function TeachersScreen() {
       >
         {created ? (
           <View className="gap-3">
-            <Text className="text-sm text-slate-600 dark:text-slate-400">
+            <Text className="text-sm text-ink-secondary dark:text-dark-ink-secondary">
               The invitation for {inviteForm.getValues("email")} exists, but the email
               didn&apos;t go out. You can retry while this sheet is open — after that,
               revoke and re-invite.

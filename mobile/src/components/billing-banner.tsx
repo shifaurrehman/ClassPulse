@@ -25,7 +25,7 @@ export function BillingBanner({ schoolId }: { schoolId: string }) {
   // entry, and cached results make this first-entry-per-school only.
   if (status.isLoading && !s) {
     return (
-      <View className="border-b border-slate-200 bg-subtle px-4 py-2 dark:border-slate-800 dark:bg-slate-900">
+      <View className="border-b border-hairline bg-subtle px-4 py-2 dark:border-dark-border dark:bg-dark-surface">
         <Text className="text-xs leading-4 opacity-0">.</Text>
       </View>
     );
@@ -39,8 +39,8 @@ export function BillingBanner({ schoolId }: { schoolId: string }) {
 
   if (s.state === "trialing") {
     return (
-      <View className="flex-row items-center gap-2 border-b border-slate-200 bg-subtle px-4 py-2 dark:border-slate-800 dark:bg-slate-900">
-        <Text className="flex-1 text-xs leading-4 text-slate-700 dark:text-slate-300">
+      <View className="flex-row items-center gap-2 border-b border-hairline bg-subtle px-4 py-2 dark:border-dark-border dark:bg-dark-surface">
+        <Text className="flex-1 text-xs leading-4 text-ink-secondary dark:text-dark-ink-secondary">
           <Text className="tabular-nums">Trial — {dayText} left.</Text> Choose a plan in
           Settings to keep attendance running after the trial.
         </Text>

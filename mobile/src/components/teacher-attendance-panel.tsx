@@ -94,16 +94,16 @@ export function TeacherAttendancePanel({
           Submitted {attendance.data.session.session_date} at {time} — immutable for the day.
         </Notice>
         {attendance.data.records.length === 0 ? (
-          <Text className="text-sm text-slate-600 dark:text-slate-400">
+          <Text className="text-sm text-ink-secondary dark:text-dark-ink-secondary">
             No teachers were on the roster that day.
           </Text>
         ) : (
           attendance.data.records.map((record) => (
             <View
               key={record.id}
-              className="flex-row items-center justify-between border-t border-slate-100 py-2 dark:border-slate-800"
+              className="flex-row items-center justify-between border-t border-hairline py-2 dark:border-dark-border"
             >
-              <Text className="flex-1 pr-3 font-medium text-slate-900 dark:text-slate-100">
+              <Text className="flex-1 pr-3 font-medium text-ink-primary dark:text-dark-ink-primary">
                 {record.membership?.profile?.display_name ??
                   record.membership?.profile?.email ??
                   "Teacher"}
@@ -126,11 +126,11 @@ export function TeacherAttendancePanel({
   return (
     <Card>
       <SectionTitle>Teacher attendance</SectionTitle>
-      <Text className="text-sm text-slate-600 dark:text-slate-400">
+      <Text className="text-sm text-ink-secondary dark:text-dark-ink-secondary">
         Everyone defaults to present — mark exceptions, then submit. One submission per day.
       </Text>
       {roster.length === 0 ? (
-        <Text className="text-sm text-slate-600 dark:text-slate-400">
+        <Text className="text-sm text-ink-secondary dark:text-dark-ink-secondary">
           No teachers in this School yet — invite one under Teachers.
         </Text>
       ) : (
@@ -142,15 +142,15 @@ export function TeacherAttendancePanel({
             return (
               <View
                 key={member.id}
-                className="flex-row items-center justify-between border-t border-slate-100 py-2 dark:border-slate-800"
+                className="flex-row items-center justify-between border-t border-hairline py-2 dark:border-dark-border"
               >
-                <Text className="flex-1 pr-3 font-medium text-slate-900 dark:text-slate-100">
+                <Text className="flex-1 pr-3 font-medium text-ink-primary dark:text-dark-ink-primary">
                   {name}
                 </Text>
                 <Pressable
                   accessibilityRole="button"
                   accessibilityLabel={`${name}: ${ATTENDANCE_STATUS_META[status].label}. Tap to change status.`}
-                  className={`min-w-28 rounded-lg border border-slate-200 px-3 py-2 dark:border-slate-700 ${
+                  className={`min-w-28 rounded-lg border border-hairline px-3 py-2 dark:border-dark-border ${
                     statusClasses[status].background
                   }`}
                   onPress={() => setDraft((current) => cycleStatus(current, member.id))}
@@ -186,7 +186,7 @@ export function TeacherAttendancePanel({
             }
           />
           {exceptions > 0 ? (
-            <Text className="text-xs tabular-nums text-slate-500 dark:text-slate-400">
+            <Text className="text-xs tabular-nums text-ink-muted dark:text-dark-ink-muted">
               {exceptions} exception{exceptions === 1 ? "" : "s"} marked
             </Text>
           ) : null}

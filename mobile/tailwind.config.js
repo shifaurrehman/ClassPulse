@@ -2,9 +2,11 @@
 // ClassPulse "Ivy Emerald & Warm Stone" design system.
 // NativeWind (Tailwind v3) has no CSS-variable theming, so light values live at
 // the top level and dark values in the `dark.*` namespace (used with `dark:`
-// variants; darkMode follows the system via "media"). `slate` and `gray` are
-// deliberately remapped to the Warm Stone scale so existing neutral classes
-// render on-theme.
+// variants; darkMode follows the system via "media"). Screens consume the
+// SEMANTIC tokens only (`bg-canvas dark:bg-dark-canvas`, `text-ink-primary
+// dark:text-dark-ink-primary`, `border-hairline dark:border-dark-border`, …) —
+// TD-05 closed 2026-12-31. The `slate`/`gray` remap to the Warm Stone scale
+// stays as a safety net for stray literals, not a license to use them.
 const stone = {
   50: "#FAFAF9",
   100: "#F5F5F4",

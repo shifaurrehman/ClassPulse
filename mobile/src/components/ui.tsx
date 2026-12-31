@@ -55,9 +55,9 @@ export function Heading({
 }) {
   return (
     <View className="gap-1">
-      <Text className="text-2xl font-bold tracking-tight text-slate-950 dark:text-slate-50">{title}</Text>
+      <Text className="text-2xl font-bold tracking-tight text-ink-primary dark:text-dark-ink-primary">{title}</Text>
       {description ? (
-        <Text className="text-sm leading-5 text-slate-600 dark:text-slate-400">{description}</Text>
+        <Text className="text-sm leading-5 text-ink-secondary dark:text-dark-ink-secondary">{description}</Text>
       ) : null}
     </View>
   );
@@ -68,7 +68,7 @@ export function Card({
   className = "",
 }: PropsWithChildren<{ className?: string }>) {
   return (
-    <View className={`gap-3 rounded-2xl border border-slate-200 bg-white p-4 dark:border-slate-800 dark:bg-gray-900 ${className}`}>
+    <View className={`gap-3 rounded-2xl border border-hairline bg-surface p-4 dark:border-dark-border dark:bg-dark-surface ${className}`}>
       {children}
     </View>
   );
@@ -89,11 +89,11 @@ export function PrimaryButton({
 }) {
   const colors = {
     primary: "bg-brand-600 dark:bg-brand-500",
-    outline: "border border-slate-300 bg-white dark:border-slate-700 dark:bg-slate-800",
+    outline: "border border-hairline bg-surface dark:border-dark-border dark:bg-dark-elevated",
     danger: "bg-red-600 dark:bg-red-500",
   }[variant];
   const textColor = variant === "outline"
-    ? "text-slate-900 dark:text-slate-100"
+    ? "text-ink-primary dark:text-dark-ink-primary"
     : "text-white";
   const outlineSpinnerColor = useColorScheme() === "dark" ? "#f8fafc" : "#0f172a";
   return (
@@ -139,12 +139,12 @@ export function TextField({
   const colorScheme = useColorScheme();
   return (
     <View className="gap-1.5">
-      <Text className="text-sm font-medium text-slate-800 dark:text-slate-200">{label}</Text>
+      <Text className="text-sm font-medium text-ink-primary dark:text-dark-ink-primary">{label}</Text>
       <TextInput
         accessibilityLabel={label}
         autoCapitalize={autoCapitalize}
         autoCorrect={false}
-        className="min-h-12 rounded-xl border border-slate-300 bg-white px-3 text-base text-slate-950 dark:border-slate-700 dark:bg-slate-800 dark:text-slate-50"
+        className="min-h-12 rounded-xl border border-hairline bg-surface px-3 text-base text-ink-primary dark:border-dark-border dark:bg-dark-elevated dark:text-dark-ink-primary"
         keyboardType={keyboardType}
         onBlur={onBlur}
         onChangeText={onChangeText}
@@ -168,8 +168,8 @@ export function Notice({
       text: "text-status-absent-text dark:text-status-absent-dark-text",
     },
     info: {
-      container: "border-brand-100 bg-brand-50 dark:border-slate-700 dark:bg-slate-800",
-      text: "text-slate-900 dark:text-slate-100",
+      container: "border-brand-100 bg-brand-50 dark:border-dark-border dark:bg-dark-elevated",
+      text: "text-ink-primary dark:text-dark-ink-primary",
     },
     success: {
       container: "border-status-present-bg bg-status-present-bg dark:border-status-present-dark-bg dark:bg-status-present-dark-bg",
@@ -189,7 +189,7 @@ export function LoadingState({ label = "Loading…" }: { label?: string }) {
   return (
     <View className="flex-row items-center gap-3 py-4">
       <ActivityIndicator color={useColorScheme() === "dark" ? "#10b981" : "#059669"} />
-      <Text className="text-sm text-slate-600 dark:text-slate-400">{label}</Text>
+      <Text className="text-sm text-ink-secondary dark:text-dark-ink-secondary">{label}</Text>
     </View>
   );
 }
@@ -210,7 +210,7 @@ export function InlineAction({
       disabled={disabled}
       onPress={onPress}
     >
-      <Text className={`font-semibold ${disabled ? "text-slate-400" : "text-brand-700 dark:text-brand-400"}`}>
+      <Text className={`font-semibold ${disabled ? "text-ink-muted dark:text-dark-ink-muted" : "text-brand-700 dark:text-brand-400"}`}>
         {label}
       </Text>
     </Pressable>
@@ -218,7 +218,7 @@ export function InlineAction({
 }
 
 export function SectionTitle({ children }: { children: ReactNode }) {
-  return <Text className="text-base font-semibold text-slate-900 dark:text-slate-100">{children}</Text>;
+  return <Text className="text-base font-semibold text-ink-primary dark:text-dark-ink-primary">{children}</Text>;
 }
 
 /** Pill-style toggle segment (reports hub categories, dashboard gauge). */
@@ -240,12 +240,12 @@ export function Segment({
       accessibilityState={{ selected: active }}
       onPress={onPress}
       className={`rounded-lg border px-3 py-1.5 ${
-        active ? "border-brand bg-brand-soft" : "border-slate-200 dark:border-slate-700"
+        active ? "border-brand bg-brand-soft" : "border-hairline dark:border-dark-border"
       }`}
     >
       <Text
         className={`text-xs font-medium ${
-          active ? "text-brand-700 dark:text-brand-400" : "text-slate-700 dark:text-slate-300"
+          active ? "text-brand-700 dark:text-brand-400" : "text-ink-secondary dark:text-dark-ink-secondary"
         }`}
       >
         {label}

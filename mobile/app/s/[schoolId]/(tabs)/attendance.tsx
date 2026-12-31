@@ -134,7 +134,7 @@ function SessionRecords({
   }
   if (!records.data?.length) {
     return (
-      <Text className="text-sm text-slate-600 dark:text-slate-400">No records were returned.</Text>
+      <Text className="text-sm text-ink-secondary dark:text-dark-ink-secondary">No records were returned.</Text>
     );
   }
 
@@ -149,7 +149,7 @@ function SessionRecords({
         return (
           <View
             key={record.id}
-            className="flex-row items-start justify-between border-t border-slate-100 py-2 dark:border-slate-800"
+            className="flex-row items-start justify-between border-t border-hairline py-2 dark:border-dark-border"
           >
             <Pressable
               accessibilityRole="button"
@@ -164,7 +164,7 @@ function SessionRecords({
                 {name} · history
               </Text>
               {record.correction_note ? (
-                <Text className="text-xs text-slate-500 dark:text-slate-400">
+                <Text className="text-xs text-ink-muted dark:text-dark-ink-muted">
                   Correction: {record.correction_note}
                 </Text>
               ) : null}
@@ -177,7 +177,7 @@ function SessionRecords({
                   : `${name}: ${ATTENDANCE_STATUS_META[record.status].label}.`
               }
               className={`min-w-28 rounded-lg border px-3 py-2 ${
-                correcting ? "border-slate-200 dark:border-slate-700" : ""
+                correcting ? "border-hairline dark:border-dark-border" : ""
               } ${statusClasses[effective].background}`}
               disabled={!correcting}
               onPress={() => correcting && cycleRecord(record)}
@@ -258,20 +258,20 @@ function StudentHistory({
     return <Notice>{parseClassPulseError(history.error).message}</Notice>;
   }
   if (!history.data?.length) {
-    return <Text className="text-xs text-slate-500 dark:text-slate-400">No recent records for this student.</Text>;
+    return <Text className="text-xs text-ink-muted dark:text-dark-ink-muted">No recent records for this student.</Text>;
   }
 
   return (
-    <View className="rounded-xl bg-slate-50 p-3 dark:bg-slate-800">
-      <Text className="mb-2 text-sm font-semibold text-slate-900 dark:text-slate-100">
+    <View className="rounded-xl bg-surface p-3 dark:bg-dark-elevated">
+      <Text className="mb-2 text-sm font-semibold text-ink-primary dark:text-dark-ink-primary">
         Student history · last 30 days
       </Text>
       {history.data.map((record) => (
         <View
           key={record.id}
-          className="flex-row justify-between border-t border-slate-200 py-2 dark:border-slate-700"
+          className="flex-row justify-between border-t border-hairline py-2 dark:border-dark-border"
         >
-          <Text className="flex-1 pr-2 text-xs text-slate-600 dark:text-slate-400">
+          <Text className="flex-1 pr-2 text-xs text-ink-secondary dark:text-dark-ink-secondary">
             {record.session?.class?.name ?? "Class"} · {record.session?.session_date ?? ""}
           </Text>
           <Text
@@ -419,14 +419,14 @@ export default function AttendanceScreen() {
               className={`rounded-lg border px-3 py-1.5 ${
                 teacherSection === section
                   ? "border-brand bg-brand-soft"
-                  : "border-slate-200 dark:border-slate-700"
+                  : "border-hairline dark:border-dark-border"
               }`}
             >
               <Text
                 className={`text-xs font-medium ${
                   teacherSection === section
                     ? "text-brand-700 dark:text-brand-400"
-                    : "text-slate-700 dark:text-slate-300"
+                    : "text-ink-secondary dark:text-dark-ink-secondary"
                 }`}
               >
                 {section === "students" ? "Students" : "Teachers"}
@@ -452,8 +452,8 @@ export default function AttendanceScreen() {
             <Card key={row.class_id}>
               <View className="flex-row items-start justify-between gap-3">
                 <View className="flex-1">
-                  <Text className="font-semibold text-slate-950 dark:text-slate-50">{row.class_name}</Text>
-                  <Text className="text-sm text-slate-600 dark:text-slate-400">
+                  <Text className="font-semibold text-ink-primary dark:text-dark-ink-primary">{row.class_name}</Text>
+                  <Text className="text-sm text-ink-secondary dark:text-dark-ink-secondary">
                     {row.is_submitted
                       ? `${row.present_count ?? 0} present · ${row.absent_count ?? 0} absent · ${row.late_count ?? 0} late`
                       : `${row.total_students ?? 0} students · not submitted`}
@@ -491,10 +491,10 @@ export default function AttendanceScreen() {
                   onPress={() => setSelectedClassId(assignment.class_id)}
                 >
                   <Card className={isSelected ? "border-brand-500 bg-brand-50 dark:bg-brand-900/40" : ""}>
-                    <Text className="font-semibold text-slate-950 dark:text-slate-50">
+                    <Text className="font-semibold text-ink-primary dark:text-dark-ink-primary">
                       {assignment.class?.name ?? "Class"}
                     </Text>
-                    <Text className="text-xs text-slate-500 dark:text-slate-400">
+                    <Text className="text-xs text-ink-muted dark:text-dark-ink-muted">
                       {isSelected ? "Selected class" : "Tap to select"}
                     </Text>
                   </Card>
@@ -541,15 +541,15 @@ export default function AttendanceScreen() {
                 return (
                   <View
                     key={enrollment.id}
-                    className="flex-row items-center justify-between border-t border-slate-100 py-2 dark:border-slate-800"
+                    className="flex-row items-center justify-between border-t border-hairline py-2 dark:border-dark-border"
                   >
-                    <Text className="flex-1 pr-3 font-medium text-slate-900 dark:text-slate-100">
+                    <Text className="flex-1 pr-3 font-medium text-ink-primary dark:text-dark-ink-primary">
                       {enrollment.student?.full_name ?? "Student"}
                     </Text>
                     <Pressable
                       accessibilityRole="button"
                       accessibilityLabel={`${enrollment.student?.full_name ?? "Student"}: ${ATTENDANCE_STATUS_META[status].label}. Tap to change status.`}
-                      className={`min-w-28 rounded-lg border border-slate-200 px-3 py-2 dark:border-slate-700 ${statusClasses[status].background}`}
+                      className={`min-w-28 rounded-lg border border-hairline px-3 py-2 dark:border-dark-border ${statusClasses[status].background}`}
                       onPress={() =>
                         setStatuses((current) => cycleStatus(current, enrollment.student_id))
                       }
@@ -599,10 +599,10 @@ export default function AttendanceScreen() {
               className={`rounded-lg border px-3 py-1.5 ${
                 historyDays === d
                   ? "border-brand bg-brand-soft"
-                  : "border-slate-200 dark:border-slate-700"
+                  : "border-hairline dark:border-dark-border"
               }`}
             >
-              <Text className="text-xs font-medium text-slate-700 dark:text-slate-300">
+              <Text className="text-xs font-medium text-ink-secondary dark:text-dark-ink-secondary">
                 {d === 365 ? "1 year" : `${d} days`}
               </Text>
             </Pressable>
@@ -613,7 +613,7 @@ export default function AttendanceScreen() {
           <Notice>{parseClassPulseError(history.error).message}</Notice>
         ) : null}
         {!history.isLoading && !history.error && !history.data?.length ? (
-          <Text className="text-sm text-slate-600 dark:text-slate-400">No submitted sessions in this period.</Text>
+          <Text className="text-sm text-ink-secondary dark:text-dark-ink-secondary">No submitted sessions in this period.</Text>
         ) : null}
         {(history.data ?? []).map((session) => (
           <Pressable
@@ -625,12 +625,12 @@ export default function AttendanceScreen() {
               )
             }
           >
-            <View className="flex-row items-center justify-between border-t border-slate-100 py-3 dark:border-slate-800">
+            <View className="flex-row items-center justify-between border-t border-hairline py-3 dark:border-dark-border">
               <View className="flex-1 pr-3">
-                <Text className="font-medium text-slate-900 dark:text-slate-100">
+                <Text className="font-medium text-ink-primary dark:text-dark-ink-primary">
                   {session.class?.name ?? "Class"}
                 </Text>
-                <Text className="text-xs text-slate-500 dark:text-slate-400">{session.session_date}</Text>
+                <Text className="text-xs text-ink-muted dark:text-dark-ink-muted">{session.session_date}</Text>
               </View>
               <Text className="text-xs font-semibold text-brand-700 dark:text-brand-400">
                 {selectedSessionId === session.id ? "Close" : "View"}

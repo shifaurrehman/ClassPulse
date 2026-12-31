@@ -135,10 +135,10 @@ export default function SchoolsScreen() {
           onPress={() => openSchool(membership)}
         >
           <Card>
-            <Text className="text-lg font-semibold text-slate-950 dark:text-slate-50">
+            <Text className="text-lg font-semibold text-ink-primary dark:text-dark-ink-primary">
               {membership.school.name}
             </Text>
-            <Text className="text-sm capitalize text-slate-600 dark:text-slate-400">
+            <Text className="text-sm capitalize text-ink-secondary dark:text-dark-ink-secondary">
               {roleLabel(membership.role)} · {membership.school.timezone}
             </Text>
             <Text className="text-sm font-semibold text-brand-700 dark:text-brand-400">Open workspace →</Text>
@@ -164,8 +164,8 @@ export default function SchoolsScreen() {
           )}
         />
         <View className="gap-1">
-          <Text className="text-sm font-medium text-slate-800 dark:text-slate-200">School timezone</Text>
-          <View className="overflow-hidden rounded-xl border border-slate-300 bg-white dark:border-slate-700 dark:bg-slate-800">
+          <Text className="text-sm font-medium text-ink-primary dark:text-dark-ink-primary">School timezone</Text>
+          <View className="overflow-hidden rounded-xl border border-hairline bg-surface dark:border-dark-border dark:bg-dark-elevated">
             <Controller
               control={form.control}
               name="timezone"
@@ -188,7 +188,7 @@ export default function SchoolsScreen() {
               {form.formState.errors.timezone.message}
             </Text>
           ) : null}
-          <Text className="text-xs leading-5 text-slate-500 dark:text-slate-400">
+          <Text className="text-xs leading-5 text-ink-muted dark:text-dark-ink-muted">
             Attendance uses this School&apos;s local date.
           </Text>
         </View>

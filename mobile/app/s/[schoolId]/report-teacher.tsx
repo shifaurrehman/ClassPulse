@@ -178,33 +178,33 @@ export default function ReportTeacherScreen() {
       {att ? (
         <View className="flex-row gap-3">
           <Card className="flex-1">
-            <Text className="text-sm text-slate-600 dark:text-slate-400">Attendance</Text>
+            <Text className="text-sm text-ink-secondary dark:text-dark-ink-secondary">Attendance</Text>
             <Text
               className={`tabular-nums text-2xl font-bold ${
                 att.rate !== null && att.rate < LOW_ATTENDANCE_THRESHOLD
                   ? "text-status-pending-text dark:text-status-pending-dark-text"
-                  : "text-slate-950 dark:text-slate-50"
+                  : "text-ink-primary dark:text-dark-ink-primary"
               }`}
             >
               {pct(att.rate)}
             </Text>
-            <Text className="tabular-nums text-xs text-slate-500 dark:text-slate-400">
+            <Text className="tabular-nums text-xs text-ink-muted dark:text-dark-ink-muted">
               {att.present} P · {att.late} L · {att.absent} A
             </Text>
           </Card>
           <Card className="flex-1">
-            <Text className="text-sm text-slate-600 dark:text-slate-400">Submissions</Text>
-            <Text className="tabular-nums text-2xl font-bold text-slate-950 dark:text-slate-50">
+            <Text className="text-sm text-ink-secondary dark:text-dark-ink-secondary">Submissions</Text>
+            <Text className="tabular-nums text-2xl font-bold text-ink-primary dark:text-dark-ink-primary">
               {submission ? `${submission.submissions} / ${submission.expected}` : "—"}
             </Text>
-            <Text className="text-xs text-slate-500 dark:text-slate-400">
+            <Text className="text-xs text-ink-muted dark:text-dark-ink-muted">
               {submission?.onTimeRate != null ? `${pct(submission.onTimeRate)} on time` : "No submissions"}
             </Text>
           </Card>
         </View>
       ) : !loading ? (
         <Card>
-          <Text className="text-sm text-slate-600 dark:text-slate-400">
+          <Text className="text-sm text-ink-secondary dark:text-dark-ink-secondary">
             No teacher attendance recorded in this range.
           </Text>
         </Card>
@@ -213,23 +213,23 @@ export default function ReportTeacherScreen() {
       {assignedClasses.length > 0 ? (
         <Card>
           <SectionTitle>Assigned classes</SectionTitle>
-          <Text className="text-xs text-slate-500 dark:text-slate-400">
+          <Text className="text-xs text-ink-muted dark:text-dark-ink-muted">
             Submission discipline per class. Expected = school days × assigned classes.
           </Text>
           {assignedClasses.map((classRow) => (
             <View
               key={classRow.classId}
-              className="flex-row items-center justify-between gap-3 border-t border-slate-100 py-2.5 dark:border-slate-800"
+              className="flex-row items-center justify-between gap-3 border-t border-hairline py-2.5 dark:border-dark-border"
             >
               <View className="flex-1">
-                <Text className="font-medium text-slate-900 dark:text-slate-100">
+                <Text className="font-medium text-ink-primary dark:text-dark-ink-primary">
                   {classRow.className}
                 </Text>
-                <Text className="tabular-nums text-xs text-slate-500 dark:text-slate-400">
+                <Text className="tabular-nums text-xs text-ink-muted dark:text-dark-ink-muted">
                   {classRow.sessionsHeld} sessions · {classRow.onTime} on time
                 </Text>
               </View>
-              <Text className="tabular-nums text-sm text-slate-900 dark:text-slate-100">
+              <Text className="tabular-nums text-sm text-ink-primary dark:text-dark-ink-primary">
                 {pct(classRow.rate)}
               </Text>
             </View>
@@ -240,13 +240,13 @@ export default function ReportTeacherScreen() {
       {ownTimeline.length > 0 ? (
         <Card>
           <SectionTitle>Own attendance by day</SectionTitle>
-          <Text className="text-xs text-slate-500 dark:text-slate-400">Newest first.</Text>
+          <Text className="text-xs text-ink-muted dark:text-dark-ink-muted">Newest first.</Text>
           {ownTimeline.map((entry, index) => (
             <View
               key={`${entry.date}-${index}`}
-              className="flex-row items-center justify-between gap-3 border-t border-slate-100 py-2.5 dark:border-slate-800"
+              className="flex-row items-center justify-between gap-3 border-t border-hairline py-2.5 dark:border-dark-border"
             >
-              <Text className="tabular-nums flex-1 text-sm text-slate-900 dark:text-slate-100">
+              <Text className="tabular-nums flex-1 text-sm text-ink-primary dark:text-dark-ink-primary">
                 {entry.date}
               </Text>
               <Text
@@ -267,7 +267,7 @@ export default function ReportTeacherScreen() {
           disabled={sharingCsv || loading}
         />
       ) : null}
-      <Text className="text-center text-xs text-slate-500 dark:text-slate-400">
+      <Text className="text-center text-xs text-ink-muted dark:text-dark-ink-muted">
         Shares this teacher&apos;s report via the share sheet. PDF export stays on the web (AD-25).
       </Text>
     </Screen>
