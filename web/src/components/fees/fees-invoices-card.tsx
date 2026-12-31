@@ -31,7 +31,12 @@ import {
   TableRow,
 } from "@/components/ui/table";
 import { useFeeInvoices } from "@/lib/api";
-import { parseClassPulseError } from "@classpulse/shared";
+import {
+  feeInvoiceArtifact,
+  parseClassPulseError,
+} from "@classpulse/shared";
+
+import { downloadCsv, downloadPdf } from "@/lib/export";
 
 import { RecordPaymentDialog } from "./record-payment-dialog";
 
@@ -58,10 +63,12 @@ function badgeText(invoice: FeeInvoiceRead): string {
 
 export function FeesInvoicesCard({
   schoolId,
+  schoolName,
   classes,
   canRecord,
 }: {
   schoolId: string;
+  schoolName: string;
   classes: SchoolClass[];
   canRecord: boolean;
 }) {
@@ -191,6 +198,7 @@ export function FeesInvoicesCard({
                   <TableHead className="text-right">Paid</TableHead>
                   <TableHead className="text-right">Due</TableHead>
                   <TableHead>Status</TableHead>
+                  <TableHead className="w-0">Share</TableHead>
                   {canRecord ? <TableHead className="w-0" /> : null}
                 </TableRow>
               </TableHeader>
@@ -219,6 +227,46 @@ export function FeesInvoicesCard({
                       </TableCell>
                       <TableCell>
                         <Badge className={BADGE_CLASS[badge]}>{badgeText(invoice)}</Badge>
+                      </TableCell>
+                      <TableCell>
+                        <div className="flex gap-1">
+                          <Button
+                            variant="ghost"
+                            size="sm"
+                            className="h-7 px-2 text-[11.5px]"
+                            onClick={() => {
+                              const artifact = feeInvoiceArtifact(invoice, schoolName);
+                              downloadCsv(
+                                artifact.filenameStem,
+                                invoice.issued_on,
+                                invoice.due_on,
+                                artifact.headers,
+                                artifact.rows,
+                              );
+                            }}
+                          >
+                            CSV
+                          </Button>
+                          <Button
+                            variant="ghost"
+                            size="sm"
+                            className="h-7 px-2 text-[11.5px]"
+                            onClick={() => {
+                              const artifact = feeInvoiceArtifact(invoice, schoolName);
+                              downloadPdf(
+                                "Fee invoice",
+                                schoolName,
+                                invoice.issued_on,
+                                invoice.due_on,
+                                artifact.headers,
+                                artifact.rows,
+                                artifact.summary,
+                              );
+                            }}
+                          >
+                            PDF
+                          </Button>
+                        </div>
                       </TableCell>
                       {canRecord ? (
                         <TableCell>

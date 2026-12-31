@@ -44,6 +44,8 @@ export const mobileRoutes = {
   teachers: (schoolId: string) => `${schoolBase(schoolId)}/teachers`,
   reports: (schoolId: string) => `${schoolBase(schoolId)}/reports`,
   settings: (schoolId: string) => `${schoolBase(schoolId)}/settings`,
+  // F21 (#98): mobile fee surfaces — principal/VP only.
+  fees: (schoolId: string) => `${schoolBase(schoolId)}/fees`,
   // #73: mobile CSV import — a principal on the phone imports the roster
   // without touching the web app (AD-25 platform-independence).
   importStudents: (schoolId: string) => `${schoolBase(schoolId)}/import-students`,

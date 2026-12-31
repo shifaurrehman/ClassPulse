@@ -23,6 +23,7 @@ import { parseClassPulseError } from "@classpulse/shared";
  *  notice rather than relying on hidden navigation alone. */
 export default function FeesPage() {
   const schoolId = useSchoolStore((s) => s.active?.schoolId) ?? "";
+  const schoolName = useSchoolStore((s) => s.active?.schoolName) ?? "";
   const role = useSchoolStore((s) => s.active?.role) ?? "teacher";
 
   const classes = useClasses(schoolId, { activeOnly: false });
@@ -98,7 +99,12 @@ export default function FeesPage() {
         heads={heads.data ?? []}
         assignments={assignments.data ?? []}
       />
-      <FeesInvoicesCard schoolId={schoolId} classes={classes.data ?? []} canRecord />
+      <FeesInvoicesCard
+        schoolId={schoolId}
+        schoolName={schoolName}
+        classes={classes.data ?? []}
+        canRecord
+      />
     </div>
   );
 }

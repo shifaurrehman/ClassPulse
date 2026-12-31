@@ -63,7 +63,7 @@ function renderCard() {
   const client = new QueryClient({ defaultOptions: { queries: { retry: false } } });
   return render(
     <QueryClientProvider client={client}>
-      <FeesInvoicesCard schoolId={SCHOOL_ID} classes={CLASSES} canRecord />
+      <FeesInvoicesCard schoolId={SCHOOL_ID} schoolName="Demo Valley School" classes={CLASSES} canRecord />
     </QueryClientProvider>,
   );
 }

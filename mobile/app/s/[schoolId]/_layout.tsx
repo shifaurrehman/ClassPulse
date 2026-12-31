@@ -112,6 +112,19 @@ export default function SchoolLayout() {
             },
           }}
         />
+        {/* F21 (#98): mobile fee surfaces — principal/VP only. */}
+        <Stack.Screen
+          name="fees"
+          options={{
+            headerShown: true,
+            title: "Fees",
+            headerBackTitle: "Dashboard",
+            headerTintColor: colorScheme === "dark" ? "#34d399" : "#047857",
+            headerStyle: {
+              backgroundColor: colorScheme === "dark" ? "#1c1917" : "#ffffff",
+            },
+          }}
+        />
         {/* #73: roster CSV import — principal-only stack screen. */}
         <Stack.Screen
           name="import-students"
