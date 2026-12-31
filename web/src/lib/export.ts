@@ -3,8 +3,6 @@
 // RFC-4180 escaping lives in @classpulse/shared (mobile shares it — AD-25).
 
 import { buildCsvText } from "@classpulse/shared";
-import { jsPDF } from "jspdf";
-import autoTable from "jspdf-autotable";
 
 function download(blob: Blob, filename: string) {
   const url = URL.createObjectURL(blob);
@@ -30,7 +28,7 @@ export function downloadCsv(
   download(blob, `classpulse-${reportName}-${fromIso}-to-${toIso}.csv`);
 }
 
-export function downloadPdf(
+export async function downloadPdf(
   reportTitle: string,
   schoolName: string,
   fromIso: string,
@@ -41,6 +39,12 @@ export function downloadPdf(
    *  reports (e.g. a student's) share-ready for parents/staff. */
   summary?: Array<{ label: string; value: string }>,
 ) {
+  // jspdf + autotable are ~450KB of chunks — loaded on the export click,
+  // never on the route. CSV needs no library and stays synchronous.
+  const [{ jsPDF }, { default: autoTable }] = await Promise.all([
+    import("jspdf"),
+    import("jspdf-autotable"),
+  ]);
   const doc = new jsPDF({ orientation: headers.length > 6 ? "landscape" : "portrait" });
   doc.setFontSize(14);
   doc.text(reportTitle, 14, 16);
