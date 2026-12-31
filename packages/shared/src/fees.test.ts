@@ -1,6 +1,12 @@
 import { describe, expect, it } from "vitest";
 
-import { feeInvoiceBadge, feeInvoiceBadgeLabel, monthlyPeriodKey } from "./fees";
+import {
+  feeInvoiceArtifact,
+  feeInvoiceBadge,
+  feeInvoiceBadgeLabel,
+  monthlyPeriodKey,
+  type FeeInvoiceRead,
+} from "./fees";
 
 const base = {
   status: "pending" as const,
@@ -46,5 +52,40 @@ describe("monthlyPeriodKey", () => {
   it("formats the calendar month with zero padding", () => {
     expect(monthlyPeriodKey(new Date(2027, 0, 15))).toBe("2027-01");
     expect(monthlyPeriodKey(new Date(2026, 11, 31))).toBe("2026-12");
+  });
+});
+
+describe("feeInvoiceArtifact (parent share, #98)", () => {
+  const invoice: FeeInvoiceRead = {
+    id: "inv1",
+    student_id: "s1",
+    student_name: "Aisha Khan",
+    class_id: "c1",
+    class_name: "Grade 5 - A",
+    period_key: "2027-01",
+    issued_on: "2027-01-01",
+    due_on: "2027-01-10",
+    amount: 2500,
+    paid_amount: 1000,
+    status: "pending",
+    overdue_days: 0,
+  };
+
+  it("carries every parent-relevant fact with the derived status", () => {
+    const artifact = feeInvoiceArtifact(invoice, "Demo Valley School");
+    expect(artifact.summary).toContainEqual({ label: "Student", value: "Aisha Khan" });
+    expect(artifact.summary).toContainEqual({ label: "Balance", value: "1500.00 PKR" });
+    expect(artifact.summary).toContainEqual({ label: "Status", value: "Partial" });
+    expect(artifact.rows).toHaveLength(10);
+    expect(artifact.filenameStem).toBe("fee-invoice-2027-01-Aisha-Khan");
+  });
+
+  it("reflects the defaulter state when overdue", () => {
+    const artifact = feeInvoiceArtifact(
+      { ...invoice, overdue_days: 5, paid_amount: 0 },
+      "Demo Valley School",
+    );
+    expect(artifact.summary).toContainEqual({ label: "Status", value: "Overdue" });
+    expect(artifact.summary).toContainEqual({ label: "Balance", value: "2500.00 PKR" });
   });
 });

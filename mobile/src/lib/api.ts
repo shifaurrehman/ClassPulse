@@ -23,6 +23,9 @@ import {
   type TeacherAttendanceRecord,
   type TeacherAttendanceSession,
   type TeacherAssignment,
+  type FeeAssignment,
+  type FeeHead,
+  type FeeInvoiceRead,
 } from "@classpulse/shared";
 
 import { useAuth } from "@/lib/auth-context";
@@ -298,6 +301,66 @@ export function useSubmitTeacherAttendance(schoolId: string, isoDate: string) {
 }
 
 // ---- Management surfaces (AD-25 parity — same shapes as the web api) ------
+
+// ---------------------------------------------------------------------------
+// School-side fees (F21 / AD-28, #98 — web parity). Reads ride RLS
+// (heads/assignments) and the canonical read-RPC (invoices).
+
+export function useFeeHeads(schoolId: string) {
+  const supabase = getSupabaseClient();
+  return useQuery({
+    queryKey: qk.school(schoolId).feeHeads,
+    enabled: !!schoolId,
+    queryFn: async (): Promise<FeeHead[]> => {
+      const { data, error } = await supabase
+        .from("fee_heads")
+        .select("*")
+        .eq("school_id", schoolId)
+        .order("name");
+      if (error) throw error;
+      return data ?? [];
+    },
+  });
+}
+
+export function useFeeAssignments(schoolId: string) {
+  const supabase = getSupabaseClient();
+  return useQuery({
+    queryKey: qk.school(schoolId).feeAssignments,
+    enabled: !!schoolId,
+    queryFn: async (): Promise<FeeAssignment[]> => {
+      const { data, error } = await supabase
+        .from("fee_assignments")
+        .select("*, head:fee_heads(id, name, period)")
+        .eq("school_id", schoolId);
+      if (error) throw error;
+      return (data ?? []) as unknown as FeeAssignment[];
+    },
+  });
+}
+
+export interface FeeInvoiceFilters {
+  periodKey?: string;
+  classId?: string;
+}
+
+export function useFeeInvoices(schoolId: string, filters: FeeInvoiceFilters = {}) {
+  const supabase = getSupabaseClient();
+  return useQuery({
+    queryKey: qk.school(schoolId).feeInvoices(filters.periodKey, filters.classId),
+    enabled: !!schoolId,
+    queryFn: async (): Promise<FeeInvoiceRead[]> => {
+      const { data, error } = await supabase.rpc("fee_invoices_read", {
+        p_school_id: schoolId,
+        p_period_key: filters.periodKey ?? null,
+        p_class_id: filters.classId ?? null,
+        p_student_id: null,
+      });
+      if (error) throw error;
+      return (data ?? []) as FeeInvoiceRead[];
+    },
+  });
+}
 
 export function useCurrentYear(schoolId: string) {
   const supabase = getSupabaseClient();

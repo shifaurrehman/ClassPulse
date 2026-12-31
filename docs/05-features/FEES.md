@@ -2,7 +2,7 @@
 
 | | |
 |---|---|
-| **Status** | 🚧 Phases A+B shipped (#96 migration/RLS/RPCs; #97 web surfaces — structure admin, issuing preview, payment recording, defaulters view, E2E journey); Phase C–D tracked as #98–#99 |
+| **Status** | 🚧 Phases A–C shipped (#96 migration/RLS/RPCs; #97 web surfaces; #98 mobile surfaces + per-invoice parent artifact on both platforms — web CSV/PDF, mobile CSV share); Phase D tracked as #99 |
 | **Audience** | Developers, QA, the product owner, and the design-partner school |
 | **Depends on** | [GLOSSARY](../00-foundation/GLOSSARY.md) (planned registry entries), [STUDENT_MANAGEMENT.md](STUDENT_MANAGEMENT.md) (Students, Enrollment), [PRICING_STRATEGY.md](../00-foundation/PRICING_STRATEGY.md) (AD-24 — the manual-collection precedent this module mirrors) |
 | **Feeds** | Planned migration `00012_fees.sql`, web fee surfaces, mobile fee surfaces, defaulter reporting |
