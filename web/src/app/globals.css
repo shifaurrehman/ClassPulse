@@ -25,7 +25,9 @@
   --color-status-absent-bg: var(--status-absent-bg);
   --color-status-absent-text: var(--status-absent-text);
   --font-sans: var(--font-inter);
-  --font-mono: var(--font-geist-mono);
+  /* font-mono maps to Inter: the third family (Geist Mono) cost ~30KB on
+     every route for two cosmetic usages — tabular-nums covers the numbers. */
+  --font-mono: var(--font-inter);
   --font-heading: var(--font-plus-jakarta-sans);
   --font-display: var(--font-plus-jakarta-sans);
   --color-brand: var(--brand-primary);

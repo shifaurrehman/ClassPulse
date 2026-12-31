@@ -36,7 +36,8 @@ import {
   parseClassPulseError,
 } from "@classpulse/shared";
 
-import { downloadCsv, downloadPdf } from "@/lib/export";
+// Lazily imported on click: lib/export pulls jspdf (~450KB) for the PDF path —
+// never bundle it into the fees route. Matches report-toolbar's pattern.
 
 import { RecordPaymentDialog } from "./record-payment-dialog";
 
@@ -236,13 +237,13 @@ export function FeesInvoicesCard({
                             className="h-7 px-2 text-[11.5px]"
                             onClick={() => {
                               const artifact = feeInvoiceArtifact(invoice, schoolName);
-                              downloadCsv(
+                              void import("@/lib/export").then((m) => m.downloadCsv(
                                 artifact.filenameStem,
                                 invoice.issued_on,
                                 invoice.due_on,
                                 artifact.headers,
                                 artifact.rows,
-                              );
+                              ));
                             }}
                           >
                             CSV
@@ -253,7 +254,7 @@ export function FeesInvoicesCard({
                             className="h-7 px-2 text-[11.5px]"
                             onClick={() => {
                               const artifact = feeInvoiceArtifact(invoice, schoolName);
-                              downloadPdf(
+                              void import("@/lib/export").then((m) => m.downloadPdf(
                                 "Fee invoice",
                                 schoolName,
                                 invoice.issued_on,
@@ -261,7 +262,7 @@ export function FeesInvoicesCard({
                                 artifact.headers,
                                 artifact.rows,
                                 artifact.summary,
-                              );
+                              ));
                             }}
                           >
                             PDF

@@ -12,17 +12,30 @@ import {
   UsersIcon,
 } from "lucide-react";
 import { useParams } from "next/navigation";
+import dynamic from "next/dynamic";
 import { useMemo } from "react";
 
 import { cn } from "cn";
 
 import { ActivityFeed } from "@/components/dashboard/activity-feed";
-import { AttendanceTrendChart } from "@/components/dashboard/attendance-trend-chart";
 import { KpiRowSkeleton } from "@/components/dashboard/dashboard-skeletons";
+import { Skeleton } from "@/components/ui/skeleton";
 import { KpiTile, type KpiDelta } from "@/components/dashboard/kpi-tile";
 import { MyClasses } from "@/components/dashboard/my-classes";
 import { Card, CardContent, CardDescription, CardHeader, CardTitle } from "@/components/ui/card";
 import { useAttendanceTrend, useDaySummary, useMyTeacherAssignments, useTeacherAttendance } from "@/lib/api";
+
+// recharts is ~400KB of chunks for one dashboard chart — stream it on
+// demand, with the trend card's skeleton geometry shown meanwhile.
+const AttendanceTrendChart = dynamic(
+  () => import("@/components/dashboard/attendance-trend-chart").then((m) => m.AttendanceTrendChart),
+  {
+    ssr: false,
+    loading: () => (
+      <Skeleton className="h-[260px] w-full" role="status" aria-label="Loading attendance trend" />
+    ),
+  },
+);
 import { useSchoolStore } from "@/lib/school-store";
 
 type Totals = { present: number; late: number; absent: number; total: number };
