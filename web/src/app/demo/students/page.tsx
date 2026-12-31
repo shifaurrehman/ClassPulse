@@ -5,7 +5,7 @@ import { demoRoster, demoSnapshot } from "@/lib/demo-snapshot";
 // Public demo students page (issue #51): the sample school's roster.
 
 export const metadata: Metadata = {
-  title: "Students — ClassPulse demo",
+  title: "Students — demo",
   description: "The student roster in the ClassPulse demo school — read-only.",
 };
 

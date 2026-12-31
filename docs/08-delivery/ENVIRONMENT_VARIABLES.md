@@ -21,6 +21,7 @@ One rule above all: **env files are never committed** (`web/.env*`, `mobile/.env
 | `NEXT_PUBLIC_APP_LINKS_ANDROID_FINGERPRINTS` | SHA-256 certificate fingerprint(s) for `/.well-known/assetlinks.json` — comma-delimited, from `eas credentials -p android` (issue #79) | unset — endpoint 404s; Android App Links stay unverified (browser fallback) | public identifier, no secret |
 | `NEXT_PUBLIC_APP_LINKS_APPLE_TEAM_ID` | Apple Developer team ID for `/.well-known/apple-app-site-association` (issue #79) | unset — endpoint 404s; Universal Links stay unverified | public identifier, no secret |
 | `NEXT_PUBLIC_SUPPORT_WHATSAPP` | WhatsApp support number, digits only (E.164 without `+`) — powers the Settings Support card and the landing footer contact (issue #49) | unset — honest email-only fallback; the response target is NOT published | set when the WhatsApp Business number is live (plain env, no secret) |
+| `NEXT_PUBLIC_SITE_URL` | Canonical origin for `metadataBase`, `robots.ts` and `sitemap.ts` (absolute OG/canonical URLs) | unset — defaults to `https://classpulse-web.vercel.app` | set only if the production origin ever changes (plain env, no secret) |
 
 `web/.env.example` documents the Supabase pair. These are publishable credentials — safe for the browser; RLS is the enforcement layer. Bank details are public information by nature; when unset, the pending-invoice card tells the school their ClassPulse contact will share details during onboarding.
 

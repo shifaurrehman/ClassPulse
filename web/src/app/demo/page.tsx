@@ -20,7 +20,7 @@ import {
 // the read-only demo carries no client JS beyond the shared chrome (icons
 // render inline SVG server-side; KpiTile's count-up is a live-app behavior).
 
-const TITLE = "ClassPulse demo — Demo Valley School";
+const TITLE = "Demo school — Demo Valley School";
 const DESCRIPTION =
   "Walk a full school in the ClassPulse demo: live-style dashboard, attendance day view, roster, and reports — read-only, no signup needed.";
 

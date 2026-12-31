@@ -534,12 +534,14 @@ function ReportsContent() {
               </button>
             ))}
           </div>
-          <div className="flex items-center gap-2">
+          {/* flex-wrap + w-32: the From/To pair is rigid on phones otherwise
+              (two w-36 date inputs + labels = 376px > a 358px track). */}
+          <div className="flex flex-wrap items-center gap-2">
             <label className="flex items-center gap-1.5 text-xs text-ink-muted">
               From
               <Input
                 type="date"
-                className="w-36"
+                className="w-32 sm:w-36"
                 max={today}
                 value={preset === "custom" ? customFrom : range.from}
                 onChange={(e) => {
@@ -553,7 +555,7 @@ function ReportsContent() {
               To
               <Input
                 type="date"
-                className="w-36"
+                className="w-32 sm:w-36"
                 max={today}
                 value={preset === "custom" ? customTo : range.to}
                 onChange={(e) => {
