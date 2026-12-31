@@ -12,7 +12,9 @@ import { getSupabaseServerClient } from "@/lib/supabase/server";
 export const dynamic = "force-dynamic";
 
 export const metadata: Metadata = {
-  title: "ClassPulse — attendance your teachers will actually submit",
+  // absolute: the root default already carries the full tagline — a template
+  // suffix here would read "…actually submit · ClassPulse".
+  title: { absolute: "ClassPulse — attendance your teachers will actually submit" },
   description: `School attendance for schools and tuition centres: 15-minute setup, roll call in seconds on any phone, dashboards and audit-ready reports. PKR ${PRICE_PER_STUDENT} per student / month, ${TRIAL_DAYS}-day free trial.`,
   openGraph: {
     title: "ClassPulse — attendance your teachers will actually submit",

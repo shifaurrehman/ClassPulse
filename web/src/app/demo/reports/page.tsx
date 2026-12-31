@@ -7,7 +7,7 @@ import { demoAtRiskStudents, demoClassRows } from "@/lib/demo-snapshot";
 // (classRows in @classpulse/shared) — the demo can't drift from the math.
 
 export const metadata: Metadata = {
-  title: "Reports — ClassPulse demo",
+  title: "Reports — demo",
   description: "Class comparison and at-risk students in the ClassPulse demo school — read-only.",
 };
 

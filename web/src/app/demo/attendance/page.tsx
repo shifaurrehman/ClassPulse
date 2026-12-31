@@ -13,7 +13,7 @@ import {
 // school's latest day — submitted tallies plus the honest Pending row.
 
 export const metadata: Metadata = {
-  title: "Attendance — ClassPulse demo",
+  title: "Attendance — demo",
   description: "The attendance day view in the ClassPulse demo school — read-only.",
 };
 

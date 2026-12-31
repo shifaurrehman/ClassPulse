@@ -41,7 +41,10 @@ export default function SettingsPage() {
           left, Appearance + About on the right — two cards per side.
           Mockup keeps two columns down to 1081px. */}
       <div className="grid items-start gap-5 min-[1081px]:grid-cols-[1.55fr_1fr]">
-        <div className="space-y-5">
+        {/* min-w-0: grid items default to min-width:auto, which refuses to
+            shrink below content min-content and overflowed phones (384px card
+            in a 358px track). */}
+        <div className="min-w-0 space-y-5">
           <AccountSection initialName={displayName} role={role} />
           <SchoolSection
             schoolId={schoolId}
@@ -50,7 +53,7 @@ export default function SettingsPage() {
             role={role}
           />
         </div>
-        <div className="space-y-5">
+        <div className="min-w-0 space-y-5">
           <AppearanceSection />
           <AboutSection
             schoolId={schoolId}

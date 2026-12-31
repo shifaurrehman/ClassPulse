@@ -17,9 +17,20 @@ const geistMono = Geist_Mono({
   subsets: ["latin"],
 });
 
+// metadataBase makes relative OG/canonical URLs resolve absolutely (Next
+// warns in production builds without it). Override per environment with
+// NEXT_PUBLIC_SITE_URL; default is the production deployment.
+const SITE_URL = process.env.NEXT_PUBLIC_SITE_URL ?? "https://classpulse-web.vercel.app";
+
 export const metadata: Metadata = {
-  title: "ClassPulse",
-  description: "School attendance, effortlessly taken.",
+  metadataBase: new URL(SITE_URL),
+  title: {
+    default: "ClassPulse — attendance your teachers will actually submit",
+    template: "%s · ClassPulse",
+  },
+  description:
+    "School attendance for schools and tuition centres: 15-minute setup, roll call in seconds on any phone, dashboards and audit-ready reports.",
+  applicationName: "ClassPulse",
 };
 
 export default function RootLayout({ children }: LayoutProps<"/">) {
