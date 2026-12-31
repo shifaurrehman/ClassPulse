@@ -134,7 +134,7 @@ export function AccountSection({ initialName, role }: { initialName: string; rol
               <button
                 type="button"
                 aria-label={showPassword ? "Hide password" : "Show password"}
-                className="absolute top-1/2 right-2 -translate-y-1/2 text-ink-muted hover:text-ink-primary"
+                className="absolute top-1/2 right-1.5 grid size-8 -translate-y-1/2 place-items-center rounded-md text-ink-muted hover:text-ink-primary"
                 onClick={() => setShowPassword((v) => !v)}
               >
                 {showPassword ? <EyeOffIcon className="size-4" /> : <EyeIcon className="size-4" />}

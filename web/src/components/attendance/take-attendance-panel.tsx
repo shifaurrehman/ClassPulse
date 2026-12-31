@@ -220,10 +220,14 @@ export function TakeAttendancePanel({ schoolId }: { schoolId: string }) {
                           <TableCell className="text-right">
                             <button
                               type="button"
-                              aria-label={`${name}: ${ATTENDANCE_STATUS_META[status].label}. Click to change status.`}
+                              aria-label={`${name}: ${ATTENDANCE_STATUS_META[status].label}. Tap to change status.`}
                               onClick={() => cycle(enrollment.student_id)}
                               className={cn(
-                                "rounded-md px-2.5 py-1 text-xs font-semibold transition-colors",
+                                // min-h-9: this is the most-tapped control in the
+                                // product (once per student per day) — 24px pills
+                                // were the bare WCAG floor, not a comfortable
+                                // phone target.
+                                "min-h-9 min-w-16 rounded-md px-3 text-xs font-semibold transition-colors",
                                 statusClasses[status],
                               )}
                             >
