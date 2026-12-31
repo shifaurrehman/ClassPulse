@@ -73,6 +73,7 @@ One account can belong to many Schools, with a different role in each. Principal
 | [IMPLEMENTATION_PHASES.md](08-delivery/IMPLEMENTATION_PHASES.md) · [TWO_DAY_EXECUTION_PLAN.md](08-delivery/TWO_DAY_EXECUTION_PLAN.md) | ✅ (pulled forward) |
 | [DEPLOYMENT.md](08-delivery/DEPLOYMENT.md) · [PILOT_CHECKLIST.md](08-delivery/PILOT_CHECKLIST.md) | ✅ (as-built) |
 | [ENVIRONMENT_VARIABLES.md](08-delivery/ENVIRONMENT_VARIABLES.md) · [RELEASE_CHECKLIST.md](08-delivery/RELEASE_CHECKLIST.md) | ✅ (as-built; the planned DEPLOYMENT_GUIDE.md collapsed into DEPLOYMENT.md — see DOCUMENTATION_AUDIT.md) |
+| [PLAY_STORE_LISTING.md](08-delivery/PLAY_STORE_LISTING.md) | 🕘 draft (copy + data-safety answers ready to paste; submission gated on #48's closed-testing clock — issue #52) |
 
 ### 09 — Future
 
