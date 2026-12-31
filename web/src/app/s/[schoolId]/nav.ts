@@ -1,4 +1,5 @@
 import {
+  BanknoteIcon,
   CalendarCheckIcon,
   ChartColumnIcon,
   LayoutDashboardIcon,
@@ -24,7 +25,8 @@ export function navFor(schoolId: string, role: Role): NavItem[] {
   if (role === "principal" || role === "vice_principal") {
     base.splice(2, 0, { href: webRoutes.students(schoolId), label: "Students", icon: UsersIcon });
     base.splice(3, 0, { href: webRoutes.teachers(schoolId), label: "Teachers", icon: UserCogIcon });
-    base.splice(5, 0, { href: webRoutes.reports(schoolId), label: "Reports", icon: ChartColumnIcon });
+    base.splice(4, 0, { href: webRoutes.fees(schoolId), label: "Fees", icon: BanknoteIcon });
+    base.splice(6, 0, { href: webRoutes.reports(schoolId), label: "Reports", icon: ChartColumnIcon });
   }
   return base;
 }
