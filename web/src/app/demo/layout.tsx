@@ -14,7 +14,7 @@ export default function DemoLayout({ children }: LayoutProps<"/demo">) {
       <SiteNav />
       <div className="border-b border-line bg-pulse-soft">
         <div className="mx-auto flex max-w-6xl flex-wrap items-center justify-between gap-x-4 gap-y-1 px-6 py-2.5 sm:px-8">
-          <span className="flex items-center gap-2 text-[12.5px] font-semibold text-pulse">
+          <span className="flex items-center gap-2 text-[12.5px] font-semibold text-pulse-text">
             <FlaskConicalIcon aria-hidden="true" className="size-3.5" />
             Sample school — read-only demo, no signup needed
           </span>

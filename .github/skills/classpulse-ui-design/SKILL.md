@@ -16,7 +16,7 @@ Apply this system whenever working on ClassPulse user interfaces. Preserve the e
 
 ## Color Tokens: Ivy Emerald & Warm Stone
 
-Use these exact values when defining or consuming the theme tokens. Canonical utilities: `bg-canvas`, `bg-surface`, `bg-elevated`, `bg-subtle`, `border-line`, `bg-brand`, `bg-brand-soft`, `text-pulse`, `bg-pulse-soft`, `text-ink-primary`, `text-ink-secondary`, `text-ink-muted`, `shadow-card`.
+Use these exact values when defining or consuming the theme tokens. Canonical utilities: `bg-canvas`, `bg-surface`, `bg-elevated`, `bg-subtle`, `border-line`, `bg-brand`, `bg-brand-soft`, `text-pulse`, `text-pulse-text`, `bg-pulse-soft`, `text-ink-primary`, `text-ink-secondary`, `text-ink-muted`, `shadow-card`.
 
 ### Light Mode (`:root`) — Warm Alabaster & Stone
 
@@ -32,6 +32,7 @@ Use these exact values when defining or consuming the theme tokens. Canonical ut
 | Brand text | `#047857` — small brand-colored TEXT uses this, not Primary (Primary as text is 3.58:1, fails AA) |
 | Brand soft | `rgba(5, 150, 105, 0.09)` |
 | Pulse accent | `#D97706` (Warm Amber 600 — live indicators, active term badges) |
+| Pulse text | `#92400E` — small pulse-colored TEXT uses this, not the accent (accent as text is 3.03:1 on canvas, fails AA; 800 shade is 6.7:1) |
 | Pulse soft | `rgba(217, 119, 6, 0.13)` |
 | Text primary | `#1C1917` |
 | Text secondary | `#57534E` |
@@ -52,6 +53,7 @@ Use these exact values when defining or consuming the theme tokens. Canonical ut
 | Brand text | `#10B981` — same as Primary in dark (7.79:1, passes) |
 | Brand soft | `rgba(16, 185, 129, 0.15)` |
 | Pulse accent | `#FBBF24` (Warm Champagne Gold) |
+| Pulse text | `#FBBF24` — same as the accent (passes AA on every surface) |
 | Pulse soft | `rgba(251, 191, 36, 0.15)` |
 | Text primary | `#FAFAF9` |
 | Text secondary | `#A8A29E` |
