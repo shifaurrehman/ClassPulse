@@ -33,6 +33,7 @@
   --color-brand-text: var(--brand-text);
   --color-brand-soft: var(--brand-soft);
   --color-pulse: var(--brand-pulse);
+  --color-pulse-text: var(--brand-pulse-text);
   --color-pulse-soft: var(--pulse-soft);
   --color-line: var(--border-default);
   --color-ink-primary: var(--text-primary);
@@ -92,6 +93,10 @@
   --brand-text: #047857;
   --brand-soft: rgba(5, 150, 105, 0.09);
   --brand-pulse: #d97706;
+  /* Pulse for TEXT: #d97706 fails WCAG AA (3.03:1) as small text on the light
+     canvas — small pulse text uses the 800 shade (6.7:1). Live-indicator dots
+     and large glyphs keep --brand-pulse. Mirrors the --brand-text pattern. */
+  --brand-pulse-text: #92400e;
   --pulse-soft: rgba(217, 119, 6, 0.13);
   --text-primary: #1c1917;
   --text-secondary: #57534e;
@@ -152,6 +157,7 @@
   --brand-text: #10b981;
   --brand-soft: rgba(16, 185, 129, 0.15);
   --brand-pulse: #fbbf24;
+  --brand-pulse-text: #fbbf24;
   --pulse-soft: rgba(251, 191, 36, 0.15);
   --text-primary: #fafaf9;
   --text-secondary: #a8a29e;
